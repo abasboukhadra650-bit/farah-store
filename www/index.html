@@ -440,13 +440,13 @@ function badgeHtml(p){
 function cardHtml(p){
   var fav=S.favs.indexOf(p.id)>=0;
   var media;
-  if(p.img)media='<img src="'+esc(p.img)+'" alt="'+esc(p.name)+'" loading="lazy">';
-  else if(p.ig)media='<iframe style="opacity:0;transition:opacity .4s" onload="this.style.opacity=1" data-ig="'+esc(igEmbed(p.ig))+'" title="'+esc(p.name)+'" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>';
+  if(p.img)media='<img src="'+esc(p.img)+'" alt="'+esc(trn(p.name))+'" loading="lazy">';
+  else if(p.ig)media='<iframe style="opacity:0;transition:opacity .4s" onload="this.style.opacity=1" data-ig="'+esc(igEmbed(p.ig))+'" title="'+esc(trn(p.name))+'" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>';
   else media='<div style="height:100%;display:grid;place-items:center;font-family:Amiri,serif;font-size:44px;color:var(--wine3)">ف</div>';
   var r=revOf(p.id);
   return '<article class="card"><div class="ph" onclick="openDetail(\''+p.id+'\')">'+media+'<div class="veil"></div>'+badgeHtml(p)+
   '<button class="favbtn'+(fav?" on":"")+'" onclick="event.stopPropagation();toggleFav(\''+p.id+'\')" aria-label="fav">'+ICONS.heart+"</button></div>"+
-  '<div class="bd"><span class="cat">'+esc(catName(p.cat))+'</span><h3 onclick="openDetail(\''+p.id+'\')">'+esc(p.name)+"</h3>"+
+  '<div class="bd"><span class="cat">'+esc(catName(p.cat))+'</span><h3 onclick="openDetail(\''+p.id+'\')">'+esc(trn(p.name))+"</h3>"+
   (r.length?starsHtml(avgOf(p.id),r.length):"")+priceHtml(p)+
   '<button class="addbtn" onclick="quickAdd(\''+p.id+'\')">'+t("add")+"</button></div></article>";
 }
@@ -459,7 +459,7 @@ function mountIframes(root){
 function visibleProducts(){
   var list=S.products.slice();
   if(curCat!=="all")list=list.filter(function(p){return p.cat===curCat});
-  if(query){var q=query.trim().toLowerCase();list=list.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||catName(p.cat).toLowerCase().indexOf(q)>=0})}
+  if(query){var q=query.trim().toLowerCase();list=list.filter(function(p){return (p.name+" "+trn(p.name)).toLowerCase().indexOf(q)>=0||catName(p.cat).toLowerCase().indexOf(q)>=0})}
   if(fSize)list=list.filter(function(p){return (p.sizes||[]).indexOf(fSize)>=0});
   if(fColor)list=list.filter(function(p){return (p.colors||[]).indexOf(fColor)>=0});
   if(fPrice!=="")list=list.filter(function(p){return p.price!=null&&Number(p.price)<=Number(fPrice)});
@@ -578,15 +578,15 @@ var dSel={size:"",color:"",qty:1,stars:0};
 function openDetail(id){
   var p=prod(id);if(!p)return;
   dSel={size:(p.sizes&&p.sizes.length===1)?p.sizes[0]:"",color:(p.colors&&p.colors.length===1)?p.colors[0]:"",qty:1,stars:0};
-  var media=p.img?'<img src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':
-    (p.ig?'<iframe src="'+esc(igEmbed(p.ig))+'" title="'+esc(p.name)+'" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>':"");
+  var media=p.img?'<img src="'+esc(p.img)+'" alt="'+esc(trn(p.name))+'">':
+    (p.ig?'<iframe src="'+esc(igEmbed(p.ig))+'" title="'+esc(trn(p.name))+'" loading="lazy" scrolling="no" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>':"");
   var r=revOf(id);
   var h=sheetHead(esc(catName(p.cat)))+'<div class="dimg">'+media+badgeHtml(p)+"</div>"+
-  (p.img2?'<div class="dimg"><img src="'+esc(p.img2)+'" alt="'+esc(p.name)+' — '+t("color")+'"></div>':"")+
-  '<h3 class="dtitle">'+esc(p.name)+"</h3>"+(r.length?starsHtml(avgOf(id),r.length):"")+priceHtml(p)+
+  (p.img2?'<div class="dimg"><img src="'+esc(p.img2)+'" alt="'+esc(trn(p.name))+' — '+t("color")+'"></div>':"")+
+  '<h3 class="dtitle">'+esc(trn(p.name))+"</h3>"+(r.length?starsHtml(avgOf(id),r.length):"")+priceHtml(p)+
   (p.desc?'<p style="font-weight:600;color:#5c3a40;line-height:1.8">'+esc(p.desc)+"</p>":"");
-  if(p.sizes&&p.sizes.length)h+='<div class="fld"><label>'+t("size")+'</label><div class="optrow" id="sizeRow">'+p.sizes.map(function(s){return '<button class="opt'+(dSel.size===s?" on":"")+'" onclick="pickOpt(this,\'size\',\''+esc(s)+'\')">'+esc(s)+"</button>"}).join("")+"</div></div>";
-  if(p.colors&&p.colors.length)h+='<div class="fld"><label>'+t("color")+'</label><div class="optrow" id="colorRow">'+p.colors.map(function(s){return '<button class="opt'+(dSel.color===s?" on":"")+'" onclick="pickOpt(this,\'color\',\''+esc(s)+'\')">'+esc(s)+"</button>"}).join("")+"</div></div>";
+  if(p.sizes&&p.sizes.length)h+='<div class="fld"><label>'+t("size")+'</label><div class="optrow" id="sizeRow">'+p.sizes.map(function(s){return '<button class="opt'+(dSel.size===s?" on":"")+'" onclick="pickOpt(this,\'size\',\''+esc(s)+'\')">'+esc(trn(s))+"</button>"}).join("")+"</div></div>";
+  if(p.colors&&p.colors.length)h+='<div class="fld"><label>'+t("color")+'</label><div class="optrow" id="colorRow">'+p.colors.map(function(s){return '<button class="opt'+(dSel.color===s?" on":"")+'" onclick="pickOpt(this,\'color\',\''+esc(s)+'\')">'+esc(trn(s))+"</button>"}).join("")+"</div></div>";
   if((!p.sizes||!p.sizes.length)&&(!p.colors||!p.colors.length))h+='<p style="font-weight:700;color:var(--mut);font-size:13.5px">'+t("sizeNote")+"</p>";
   h+='<div class="fld"><label>'+t("qty")+'</label><span class="qty"><button onclick="dQty(-1)">−</button><b id="dQtyV">1</b><button onclick="dQty(1)">+</button></span></div>'+
   '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="addToCart(\''+id+'\',true)">'+t("add")+'</button>'+
@@ -641,7 +641,7 @@ function openCart(){
   if(!S.cart.length){h+='<div class="empty"><span class="big">'+t("cartEmpty")+"</span>"+t("cartEmptySub")+'</div><button class="btn full" onclick="closeSheet()">'+t("home")+"</button>";openSheet(h);return}
   h+=S.cart.map(function(c,i){var p=prod(c.pid);if(!p)return"";
     return '<div class="citem">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'<span class="noimg">ف</span>')+
-    '<div style="flex:1;min-width:0"><h4>'+esc(p.name)+'</h4><div class="meta">'+esc([c.size,c.color].filter(Boolean).join(" · "))+"</div>"+
+    '<div style="flex:1;min-width:0"><h4>'+esc(trn(p.name))+'</h4><div class="meta">'+esc([c.size,c.color].filter(Boolean).join(" · "))+"</div>"+
     '<div class="meta">'+(p.price==null?t("soon"):Number(p.price)+" "+t("dh"))+'</div>'+
     '<span class="qty"><button onclick="cartQty('+i+',-1)">−</button><b>'+c.qty+'</b><button onclick="cartQty('+i+',1)">+</button></span> '+
     '<button class="mini danger" onclick="cartDel('+i+')">'+t("remove")+"</button></div></div>"}).join("");
@@ -790,9 +790,9 @@ function openFilters(){
   S.products.forEach(function(p){(p.sizes||[]).forEach(function(s){if(sizes.indexOf(s)<0)sizes.push(s)});(p.colors||[]).forEach(function(c){if(colors.indexOf(c)<0)colors.push(c)})});
   openSheet(sheetHead(t("filterT"))+
    '<div class="fld"><label>'+t("fSize")+'</label><div class="optrow" id="fsRow"><button class="opt'+(!fSize?" on":"")+'" data-v="">'+t("any")+"</button>"+
-   sizes.map(function(s){return '<button class="opt'+(fSize===s?" on":"")+'" data-v="'+esc(s)+'">'+esc(s)+"</button>"}).join("")+"</div></div>"+
+   sizes.map(function(s){return '<button class="opt'+(fSize===s?" on":"")+'" data-v="'+esc(s)+'">'+esc(trn(s))+"</button>"}).join("")+"</div></div>"+
    '<div class="fld"><label>'+t("fColor")+'</label><div class="optrow" id="fcRow"><button class="opt'+(!fColor?" on":"")+'" data-v="">'+t("any")+"</button>"+
-   colors.map(function(s){return '<button class="opt'+(fColor===s?" on":"")+'" data-v="'+esc(s)+'">'+esc(s)+"</button>"}).join("")+"</div></div>"+
+   colors.map(function(s){return '<button class="opt'+(fColor===s?" on":"")+'" data-v="'+esc(s)+'">'+esc(trn(s))+"</button>"}).join("")+"</div></div>"+
    '<div class="fld"><label>'+t("fPrice")+'</label><input id="fpInp" type="number" min="0" value="'+esc(fPrice)+'"></div>'+
    '<button class="btn full" onclick="applyFilters()">'+t("apply")+'</button>'+
    '<button class="btn ghost full" style="margin-top:9px" onclick="fSize=\'\';fColor=\'\';fPrice=\'\';closeSheet();renderGrid()">'+t("clearF")+"</button>");
@@ -804,8 +804,8 @@ function openFilters(){
 function applyFilters(){fPrice=document.getElementById("fpInp").value;closeSheet();renderGrid()}
 function notifItems(){
   var items=[];
-  S.products.filter(function(p){return p.badge==="new"}).slice(0,6).forEach(function(p){items.push({title:t("notifNew"),body:p.name,pid:p.id})});
-  S.products.filter(function(p){return p.badge==="sale"||(p.oldPrice&&p.price!=null&&Number(p.oldPrice)>Number(p.price))}).slice(0,6).forEach(function(p){items.push({title:t("notifSale"),body:p.name,pid:p.id})});
+  S.products.filter(function(p){return p.badge==="new"}).slice(0,6).forEach(function(p){items.push({title:t("notifNew"),body:trn(p.name),pid:p.id})});
+  S.products.filter(function(p){return p.badge==="sale"||(p.oldPrice&&p.price!=null&&Number(p.oldPrice)>Number(p.price))}).slice(0,6).forEach(function(p){items.push({title:t("notifSale"),body:trn(p.name),pid:p.id})});
   return items;
 }
 function openNotifs(){
@@ -830,12 +830,14 @@ function openInstall(){
 }
 function doInstall(){if(deferredInstall){deferredInstall["prompt"]();deferredInstall=null;closeSheet()}}
 /* ---------- language / visits ---------- */
+var TRN={"صندالة فرو مريحة":["Sandales confortables à fourrure","Comfy fur sandals"],"كارديغان وردي بأزرار ذهبية":["Cardigan rose à boutons dorés","Pink cardigan, gold buttons"],"أونصومبل دراري صغار":["Ensemble petits enfants","Little kids’ set"],"حوايج دراري — تشكيلة":["Vêtements enfants — collection","Kids’ clothes collection"],"سيكان وبزاطم — تشكيلة":["Sacs et portefeuilles — collection","Bags and wallets collection"],"جاكيط شتوية زرقاء":["Veste d’hiver bleue","Blue winter jacket"],"ساك وردي أنيق":["Sac rose élégant","Elegant pink bag"],"حوايج جداد في المحل":["Nouveautés en boutique","New in store"],"أحذية رجالية — تشكيلة":["Chaussures homme — collection","Men’s shoes collection"],"سبرديلة بيج":["Basket beige","Beige sneaker"],"صابو بني أنيق":["Sabot marron élégant","Elegant brown clog"],"سلسلة فضية بفراشة":["Chaîne argentée papillon","Silver butterfly necklace"],"أونصومبل بني":["Ensemble marron","Brown set"],"سلسلة ذهبية بخمسة":["Chaîne dorée khmissa","Gold khmissa necklace"],"قلادة أنيقة":["Collier élégant","Elegant necklace"],"براسلي كوبل":["Bracelet de couple","Couple bracelet"],"خواتم ذهبية — علبة":["Bagues dorées — coffret","Gold rings box"],"طقم مجوهرات ذهبي":["Parure dorée","Gold jewelry set"],"تريكوات شتوية ملونة":["Pulls d’hiver colorés","Colorful winter sweaters"],"معطف كشمير رمادي":["Manteau cachemire gris","Grey cashmere coat"],"أونصومبل رياضي رمادي":["Ensemble sport gris","Grey sport set"],"أونصومبلات رياضية":["Ensembles de sport","Sport sets"],"خواتم ذهبية في علبة":["Bagues dorées en coffret","Gold rings in a box"],"خاتم ذهبي بحجرة كبيرة":["Bague dorée à grosse pierre","Gold ring with large stone"],"أونصومبل تونيك وسروال واسع":["Ensemble tunique et pantalon large","Tunic and wide trouser set"],"تنانير كارو":["Jupes à carreaux","Checked skirts"],"جاكيط جلد قصيرة":["Veste en cuir courte","Short leather jacket"],"أونصومبل تونيك طويل":["Ensemble tunique longue","Long tunic set"],"شالات كشمير":["Châles cachemire","Cashmere shawls"],"أونصومبل رياضي أسود":["Ensemble sport noir","Black sport set"],"جاكيط شتوية بوجهين":["Veste d’hiver réversible","Reversible winter jacket"],"جاكيط سوداء منتفخة":["Doudoune noire","Black puffer jacket"],"جاكيط رجالية بوجهين":["Veste homme réversible","Men’s reversible jacket"],"طقم مجوهرات بحجارة سوداء":["Parure à pierres noires","Black stone jewelry set"],"ساك صغير كارو بني":["Petit sac à carreaux marron","Small brown checked bag"],"لبسة نسائية أنيقة":["Tenue femme élégante","Elegant women’s outfit"],"أطقم مجوهرات للهدايا":["Parures à offrir","Gift jewelry sets"],"سلسلة باللؤلؤ الأبيض":["Chaîne à perles blanches","White pearl necklace"],"أطقم مجوهرات في علب":["Parures en coffrets","Boxed jewelry sets"],"أطقم مجوهرات ملونة":["Parures colorées","Colorful jewelry sets"],"براسليات ذهبية":["Bracelets dorés","Gold bracelets"],"عطر ASA Escada Taj":["Parfum ASA Escada Taj","ASA Escada Taj perfume"],"سراويل جينز واسعة":["Jeans larges","Wide jeans"],"عباية بنية بالحجاب":["Abaya marron avec hijab","Brown abaya with hijab"],"أحذية — تشكيلة جديدة":["Chaussures — nouvelle collection","New shoe collection"],"بليزر نسائي بألوان":["Blazers femme colorés","Colored women’s blazers"],"عطر Kayali Marshmallow":["Parfum Kayali Marshmallow","Kayali Marshmallow perfume"],"ترانش طويل بني":["Long trench marron","Long brown trench"],"عطور صغيرة — تشكيلة":["Petits parfums — collection","Mini perfumes collection"],"حوايج نسائية جديدة":["Nouveaux vêtements femme","New women’s clothes"],"تريكو برقبة عالية":["Pull col montant","High-neck sweater"],"سيكان صغار ملونين":["Petits sacs colorés","Small colorful bags"],"سيكان في المحل":["Sacs en boutique","Bags in store"],"سيكان نسائية — تشكيلة":["Sacs femme — collection","Women’s bags collection"],"أونصومبلات بلونين":["Ensembles bicolores","Two-tone sets"],"لبسة أنيقة من فراح شوب":["Tenue élégante Farah Shop","Elegant outfit from Farah Shop"],"تريكو طويل مخطط":["Long pull rayé","Long striped sweater"],"مونطو طويل بحزام":["Manteau long à ceinture","Long belted coat"],"ساك أبيض أنيق بقفل ذهبي":["Sac blanc élégant à fermoir doré","Elegant white bag, gold clasp"],"ساك أزرق بوشاح ملون":["Sac bleu avec foulard coloré","Blue bag with colored scarf"],"ساك أزرق فاتح بوشاح وردي":["Sac bleu clair avec foulard rose","Light blue bag with pink scarf"],"ساك بيج أنيق بقفل ذهبي":["Sac beige élégant à fermoir doré","Elegant beige bag, gold clasp"],"ساك مبطّن أسود وعنابي":["Sac matelassé noir et bordeaux","Black and burgundy quilted bag"],"ساك مبطّن وردي وأبيض":["Sac matelassé rose et blanc","Pink and white quilted bag"],"ساك منقوش بيد بنية":["Sac imprimé à anse marron","Patterned bag, brown handle"],"معطف شتوي أزرق بالفرو":["Manteau d’hiver bleu avec fourrure","Blue winter coat with fur"],"تريكو أزرق منقط":["Pull bleu à pois","Blue dotted sweater"],"سراويل رياضية واسعة":["Joggings larges","Wide joggers"],"سراويل واسعة":["Pantalons larges","Wide trousers"],"سروال واسع مريح":["Pantalon large confortable","Comfy wide trousers"],"أبيض":["Blanc","White"],"أخضر زيتوني وأبيض":["Vert olive et blanc","Olive and white"],"أزرق":["Bleu","Blue"],"أزرق غامق":["Bleu foncé","Dark blue"],"أزرق فاتح":["Bleu clair","Light blue"],"أزرق وأبيض":["Bleu et blanc","Blue and white"],"أسود":["Noir","Black"],"أسود وأبيض":["Noir et blanc","Black and white"],"بني":["Marron","Brown"],"بيج":["Beige","Beige"],"بيج منقوش":["Beige imprimé","Patterned beige"],"رمادي":["Gris","Grey"],"رمادي وأبيض":["Gris et blanc","Grey and white"],"عنابي":["Bordeaux","Burgundy"],"عنابي وأبيض":["Bordeaux et blanc","Burgundy and white"],"مقاس واحد":["Taille unique","One size"],"وردي":["Rose","Pink"],"وردي وأبيض":["Rose et blanc","Pink and white"]};
+function trn(x){var v=TRN[x];return v&&lang==="fr"?v[0]:v&&lang==="en"?v[1]:x}
 function setLang(l){
   lang=l;S.lang=l;save();
   document.documentElement.lang=(l==="fr"?"fr":l==="en"?"en":"ar");
   document.documentElement.dir=(l==="fr"||l==="en")?"ltr":"rtl";
   document.getElementById("langSel").value=l;
-  renderHome();if(page==="fav")renderFav();if(page==="cats")renderCats();if(page==="me")renderMe();
+  renderHome();if(page==="fav")renderFav();if(page==="cats")renderCats();if(page==="me")renderMe();if(page==="cart"&&typeof renderCart==="function")renderCart();
 }
 var visitIp="";
 function deviceName(){
