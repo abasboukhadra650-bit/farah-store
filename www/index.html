@@ -1065,6 +1065,36 @@ logVisit("home");fetchIp();
 
 /* App admin : ouvre directement la page du code */
 if(/FarahAdmin/.test(navigator.userAgent))setTimeout(openAdminLogin,600);
+
+/* Visites de tous les téléphones (serveur) */
+(function(){
+  var admin=/FarahAdmin/.test(navigator.userAgent);
+  if(!admin){try{
+    var id=localStorage.getItem("fsVid")||Math.random().toString(36).slice(2,8);localStorage.setItem("fsVid",id);
+    fetch("/api/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:id,device:deviceName()})}).catch(function(){});
+  }catch(e){}}
+  var b=document.createElement("button");
+  b.textContent="👥 الزوار";
+  b.style.cssText="display:none;position:fixed;bottom:16px;left:16px;z-index:9999;padding:12px 18px;border:0;border-radius:30px;background:#5b1220;color:#fff;font:inherit";
+  document.body.appendChild(b);
+  new MutationObserver(function(){b.style.display=document.body.classList.contains("admin")?"block":"none"}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  b.onclick=function(){
+    var k=localStorage.getItem("fsKey")||prompt("كود الزوار (ADMIN_KEY)");if(!k)return;
+    fetch("/api/visit",{headers:{"x-admin-key":k}}).then(function(r){
+      if(r.status===401){localStorage.removeItem("fsKey");throw "الكود غالط"}
+      if(!r.ok)throw "مشكل فالسيرفر ("+r.status+")";
+      localStorage.setItem("fsKey",k);return r.json();
+    }).then(function(l){
+      var d=document.createElement("div");
+      d.style.cssText="position:fixed;inset:0;z-index:10000;background:#fff9f2;overflow:auto;padding:40px 16px";
+      var ids={};l.forEach(function(v){ids[v.id]=1});
+      d.innerHTML="<button>✕ سد</button><h3>"+l.length+" زيارة، "+Object.keys(ids).length+" تيليفون</h3>"+l.map(function(v){
+        return "<p>"+new Date(v.at).toLocaleString("fr-FR")+" · "+esc(v.device)+" · "+esc(v.city||v.country)+" · #"+esc(v.id)+"</p>"}).join("");
+      d.querySelector("button").onclick=function(){d.remove()};
+      document.body.appendChild(d);
+    }).catch(function(e){alert(e)});
+  };
+})();
 </script>
 </body>
 </html>
