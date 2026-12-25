@@ -1,0 +1,7 @@
+{
+  "appId": "com.farahshop.app",
+  "appName": "Farah Shop",
+  "webDir": "www",
+  "backgroundColor": "#fff9f2",
+  "android": { "allowMixedContent": false }
+}
