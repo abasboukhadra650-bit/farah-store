@@ -1060,6 +1060,9 @@ try{
 document.getElementById("langSel").value=lang;
 setLang(lang);
 logVisit("home");fetchIp();
+
+/* App admin : ouvre directement la page du code */
+if(/FarahAdmin/.test(navigator.userAgent))setTimeout(openAdminLogin,600);
 </script>
 </body>
 </html>
