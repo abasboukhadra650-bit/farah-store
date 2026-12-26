@@ -218,11 +218,15 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
 @media(max-width:560px){.hero img{display:none}.logo .nm{display:none}.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 #printArea{display:none}
+.copts .optrow{gap:4px}.copts .opt{padding:2px 8px;font-size:11px;min-height:26px;border-width:1px}
+html.dark{filter:invert(.92) hue-rotate(180deg);background:#111}
+html.dark img,html.dark video,html.dark iframe{filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body>
 <div id="storeView">
 <div class="topbar" id="topbar"></div>
+<div id="getApp" style="text-align:center;padding:8px"><a class="btn" style="display:inline-block;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">⬇️ تحميل تطبيق فراح شوب (Android)</a></div>
 <header class="site"><div class="wrap">
   <div class="hrow">
     <a class="logo" href="#" onclick="onLogoTap(event)"><img src="assets/logo.jpg" alt="Farah Shop"><span class="nm"><b>فراح شوب</b><span>FARAH SHOP</span></span></a>
@@ -231,6 +235,7 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
       <option value="da">دارجة</option><option value="ar">عربية</option><option value="fr">FR</option><option value="en">EN</option>
     </select>
     <div class="hicons">
+      <button class="iconbtn" onclick="toggleDark()" aria-label="Dark mode">🌓</button>
       <button class="iconbtn" onclick="openNotifs()" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="notifBdg" style="display:none"></span></button>
       <button class="iconbtn" onclick="showPage('fav')" aria-label="Favorites"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.8 4.6a5 5 0 0 0-7.1 0L12 5.3l-.7-.7a5 5 0 1 0-7.1 7.1L12 19.5l7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="bdg" id="favBdg" style="display:none"></span></button>
       <button class="iconbtn" onclick="openCart()" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg><span class="bdg" id="cartBdg" style="display:none"></span></button>
@@ -247,7 +252,7 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
       <p id="heroSub"></p>
       <div class="cta">
         <button class="btn gold" onclick="document.getElementById('shopSec').scrollIntoView({behavior:'smooth'})" id="heroCta"></button>
-        <button class="btn soft" onclick="openInstall()" id="installBtn"></button>
+        
       </div>
     </div>
     <img src="assets/logo.jpg" alt="Farah Shop">
@@ -281,13 +286,7 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
 </main>
 
 <footer class="site"><div class="wrap">
-<div id="getApp" style="text-align:center;margin-bottom:24px">
-<button class="btn" onclick="var b=document.getElementById('getChoice');b.hidden=!b.hidden">⬇️ حمّلي التطبيق · Télécharger l’application</button>
-<div id="getChoice" hidden style="margin-top:12px">
-<a class="btn" style="margin:4px;display:inline-block;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">Android</a>
-<button class="btn" style="margin:4px" onclick="document.getElementById('iosHelp').hidden=false">iPhone</button>
-<p id="iosHelp" hidden>فـ iPhone: حلي الموقع فـ Safari، ضغطي على زر المشاركة (Partager)، ومن بعد «Sur l’écran d’accueil» (على الشاشة الرئيسية).</p>
-</div></div>
+
   <div class="fl">فراح شوب</div>
   <p id="footAddr"></p>
   <p id="footHours"></p>
@@ -303,8 +302,8 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
 "use strict";
 var WA="212646529098", MAIL="bakhouyafatima2@gmail.com";
 var I18N={
-da:{top:"التوصيل <b>مجاني</b> فوق 500 درهم مع 3 منتوجات أو أكثر — للمغرب كامل",search:"قلّبي على منتوج…",heroKick:"القباب · حي المصلى",heroTitle:"أناقتك تبدا من هنا",heroSub:"حوايج نساء، سيكان، أحذية وأكسسوارات مختارين بعناية. طلبي من الموقع أو الواتساب، والتوصيل حتى لباب دارك.",heroCta:"تسوّقي دابا",install:"ثبّتي الموقع في تليفونك",
-perk1:"توصيل للمغرب كامل",perk2:"الدفع عند التوصيل",perk3:"تبديل في 3 أيام",perk4:"طلب بالواتساب",
+da:{top:"التوصيل <b>مجاني</b> فوق 500 درهم مع 3 منتوجات أو أكثر — للمغرب كامل",search:"قلّبي على منتوج…",heroKick:"القباب · حي المصلى",heroTitle:"أناقتك تبدا من هنا",heroSub:"حوايج نساء، سيكان، أحذية وأكسسوارات مختارين بعناية. طلبي من الموقع، والتوصيل حتى لباب دارك.",heroCta:"تسوّقي دابا",install:"ثبّتي الموقع في تليفونك",
+perk1:"توصيل للمغرب كامل",perk2:"الدفع عند التوصيل",perk3:"تبديل في 3 أيام",perk4:"طلب من الموقع",
 newT:"جديد <i>وصل</i>",saleT:"تخفيضات <i>اليوم</i>",shopT:"كل <i>المنتوجات</i>",filter:"فلتر",all:"الكل",women:"نساء",men:"رجال",kids:"دراري",shoes:"أحذية",accessories:"أكسسوارات",underwear:"ملابس داخلية",
 sortNew:"الأجدد",sortPop:"الأكثر مبيعًا",sortLow:"الثمن: من الصغير",sortHigh:"الثمن: من الكبير",soon:"الثمن قريبًا",dh:"درهم",add:"زيدي للسلة",added:"تزاد للسلة",fav:"المفضلة",favEmpty:"المفضلة خاوية",favEmptySub:"ضغطي على القلب في أي منتوج باش يبقى هنا.",
 cats:"الأقسام",home:"الرئيسية",cart:"السلة",me:"حسابي",newB:"جديد",saleB:"تخفيض",bestB:"الأكثر مبيعًا",noRes:"ما لقينا حتى منتوج",noResSub:"جرّبي كلمة أخرى أو بدّلي الفلتر.",
@@ -322,8 +321,8 @@ about:"على المحل",aboutTx:"فراح شوب محل حوايج نسائي�
 hours:"أوقات العمل",hoursTx:"كل نهار: 10:00 – 12:00 و14:00 – 22:00",contact:"تواصلي معانا",delInfo:"التوصيل والتبديل",delTx:"التوصيل على حساب البعد: 30 / 50 / 70 / 100 درهم، ومجاني فوق 500 درهم مع 3 منتوجات أو أكثر. مدة التوصيل على حساب المدينة وشركة التوصيل. التبديل ممكن في حدود 3 أيام.",
 footAddr:"حي المصلى، الشارع الرئيسي، القباب — إقليم خنيفرة",footHours:"كل نهار 10:00–12:00 و14:00–22:00 · +212 646-529098",
 meSub:"معلوماتك كتبقى في تليفونك وكتعمر ليك الطلب بوحدها.",save:"حفظي",saved:"تحفظات معلوماتك.",myOrders:"طلباتي",filterT:"فلتر",fSize:"بالمقاس",fColor:"باللون",fPrice:"الثمن حتى (درهم)",apply:"طبّقي",clearF:"مسحي الفلتر",any:"الكل",products:"منتوج"},
-ar:{top:"التوصيل <b>مجاني</b> فوق 500 درهم مع 3 منتجات أو أكثر — لكل المغرب",search:"ابحثي عن منتج…",heroKick:"القباب · حي المصلى",heroTitle:"أناقتك تبدأ من هنا",heroSub:"ملابس نسائية وحقائب وأحذية وإكسسوارات مختارة بعناية. اطلبي من الموقع أو واتساب، والتوصيل حتى باب منزلك.",heroCta:"تسوقي الآن",install:"ثبّتي الموقع في هاتفك",
-perk1:"توصيل لكل المغرب",perk2:"الدفع عند التوصيل",perk3:"تبديل خلال 3 أيام",perk4:"طلب عبر واتساب",
+ar:{top:"التوصيل <b>مجاني</b> فوق 500 درهم مع 3 منتجات أو أكثر — لكل المغرب",search:"ابحثي عن منتج…",heroKick:"القباب · حي المصلى",heroTitle:"أناقتك تبدأ من هنا",heroSub:"ملابس نسائية وحقائب وأحذية وإكسسوارات مختارة بعناية. اطلبي من الموقع، والتوصيل حتى باب منزلك.",heroCta:"تسوقي الآن",install:"ثبّتي الموقع في هاتفك",
+perk1:"توصيل لكل المغرب",perk2:"الدفع عند التوصيل",perk3:"تبديل خلال 3 أيام",perk4:"طلب عبر الموقع",
 newT:"وصل <i>حديثًا</i>",saleT:"تخفيضات <i>اليوم</i>",shopT:"كل <i>المنتجات</i>",filter:"تصفية",all:"الكل",women:"نساء",men:"رجال",kids:"أطفال",shoes:"أحذية",accessories:"إكسسوارات",underwear:"ملابس داخلية",
 sortNew:"الأحدث",sortPop:"الأكثر مبيعًا",sortLow:"الثمن: من الأقل",sortHigh:"الثمن: من الأعلى",soon:"الثمن قريبًا",dh:"درهم",add:"أضيفي إلى السلة",added:"أُضيف إلى السلة",fav:"المفضلة",favEmpty:"المفضلة فارغة",favEmptySub:"اضغطي على القلب في أي منتج ليبقى هنا.",
 cats:"الأقسام",home:"الرئيسية",cart:"السلة",me:"حسابي",newB:"جديد",saleB:"تخفيض",bestB:"الأكثر مبيعًا",noRes:"لم نجد أي منتج",noResSub:"جرّبي كلمة أخرى أو غيّري التصفية.",
@@ -341,8 +340,8 @@ about:"عن المحل",aboutTx:"فراح شوب محل ملابس نسائية 
 hours:"أوقات العمل",hoursTx:"كل يوم: 10:00 – 12:00 و14:00 – 22:00",contact:"تواصلي معنا",delInfo:"التوصيل والتبديل",delTx:"التوصيل حسب البعد: 30 / 50 / 70 / 100 درهم، ومجاني فوق 500 درهم مع 3 منتجات أو أكثر. مدة التوصيل حسب المدينة وشركة التوصيل. التبديل ممكن خلال 3 أيام.",
 footAddr:"حي المصلى، الشارع الرئيسي، القباب — إقليم خنيفرة",footHours:"كل يوم 10:00–12:00 و14:00–22:00 · +212 646-529098",
 meSub:"معلوماتك تبقى في هاتفك وتملأ طلبك تلقائيًا.",save:"حفظ",saved:"حُفظت معلوماتك.",myOrders:"طلباتي",filterT:"تصفية",fSize:"بالمقاس",fColor:"باللون",fPrice:"الثمن حتى (درهم)",apply:"تطبيق",clearF:"مسح التصفية",any:"الكل",products:"منتج"},
-fr:{top:"Livraison <b>gratuite</b> dès 500 DH avec 3 articles ou plus — partout au Maroc",search:"Rechercher un article…",heroKick:"El Kbabe · Hay El Massala",heroTitle:"Votre élégance commence ici",heroSub:"Vêtements femmes, sacs, chaussures et accessoires choisis avec soin. Commandez sur le site ou WhatsApp, livraison à domicile.",heroCta:"Acheter",install:"Installer sur mon téléphone",
-perk1:"Livraison partout au Maroc",perk2:"Paiement à la livraison",perk3:"Échange sous 3 jours",perk4:"Commande WhatsApp",
+fr:{top:"Livraison <b>gratuite</b> dès 500 DH avec 3 articles ou plus — partout au Maroc",search:"Rechercher un article…",heroKick:"El Kbabe · Hay El Massala",heroTitle:"Votre élégance commence ici",heroSub:"Vêtements femmes, sacs, chaussures et accessoires choisis avec soin. Commandez sur le site, livraison à domicile.",heroCta:"Acheter",install:"Installer sur mon téléphone",
+perk1:"Livraison partout au Maroc",perk2:"Paiement à la livraison",perk3:"Échange sous 3 jours",perk4:"Commande en ligne",
 newT:"Nouveautés",saleT:"Promotions",shopT:"Tous les articles",filter:"Filtrer",all:"Tout",women:"Femmes",men:"Hommes",kids:"Enfants",shoes:"Chaussures",accessories:"Accessoires",underwear:"Sous-vêtements",
 sortNew:"Nouveautés",sortPop:"Meilleures ventes",sortLow:"Prix croissant",sortHigh:"Prix décroissant",soon:"Prix bientôt",dh:"DH",add:"Ajouter au panier",added:"Ajouté au panier",fav:"Favoris",favEmpty:"Aucun favori",favEmptySub:"Touchez le cœur d'un article pour le garder ici.",
 cats:"Catégories",home:"Accueil",cart:"Panier",me:"Mon compte",newB:"Nouveau",saleB:"Promo",bestB:"Top vente",noRes:"Aucun article trouvé",noResSub:"Essayez un autre mot ou filtre.",
@@ -360,8 +359,8 @@ about:"La boutique",aboutTx:"Farah Shop, boutique de vêtements femmes à Hay El
 hours:"Horaires",hoursTx:"Tous les jours : 10h00 – 12h00 et 14h00 – 22h00",contact:"Contact",delInfo:"Livraison & échange",delTx:"Livraison selon la distance : 30 / 50 / 70 / 100 DH, gratuite dès 500 DH avec 3 articles ou plus. Délai selon la ville et le transporteur. Échange sous 3 jours.",
 footAddr:"Hay El Massala, rue principale, El Kbabe — Khénifra",footHours:"Tous les jours 10h–12h et 14h–22h · +212 646-529098",
 meSub:"Vos informations restent sur votre téléphone.",save:"Enregistrer",saved:"Enregistré.",myOrders:"Mes commandes",filterT:"Filtrer",fSize:"Par taille",fColor:"Par couleur",fPrice:"Prix max (DH)",apply:"Appliquer",clearF:"Effacer",any:"Tout",products:"articles"},
-en:{top:"<b>Free</b> delivery over 500 DH with 3+ items — all over Morocco",search:"Search items…",heroKick:"El Kbabe · Hay El Massala",heroTitle:"Your elegance starts here",heroSub:"Women's clothing, bags, shoes and accessories picked with care. Order on the site or WhatsApp, delivered to your door.",heroCta:"Shop now",install:"Install on my phone",
-perk1:"Delivery across Morocco",perk2:"Cash on delivery",perk3:"Exchange within 3 days",perk4:"WhatsApp ordering",
+en:{top:"<b>Free</b> delivery over 500 DH with 3+ items — all over Morocco",search:"Search items…",heroKick:"El Kbabe · Hay El Massala",heroTitle:"Your elegance starts here",heroSub:"Women's clothing, bags, shoes and accessories picked with care. Order on the site, delivered to your door.",heroCta:"Shop now",install:"Install on my phone",
+perk1:"Delivery across Morocco",perk2:"Cash on delivery",perk3:"Exchange within 3 days",perk4:"Online ordering",
 newT:"New in",saleT:"Today's deals",shopT:"All items",filter:"Filter",all:"All",women:"Women",men:"Men",kids:"Kids",shoes:"Shoes",accessories:"Accessories",underwear:"Underwear",
 sortNew:"Newest",sortPop:"Best sellers",sortLow:"Price: low to high",sortHigh:"Price: high to low",soon:"Price soon",dh:"DH",add:"Add to cart",added:"Added to cart",fav:"Favorites",favEmpty:"No favorites yet",favEmptySub:"Tap the heart on any item to keep it here.",
 cats:"Categories",home:"Home",cart:"Cart",me:"My account",newB:"New",saleB:"Sale",bestB:"Best seller",noRes:"No items found",noResSub:"Try another word or filter.",
@@ -495,7 +494,7 @@ function renderHome(){
   document.getElementById("heroTitle").textContent=t("heroTitle");
   document.getElementById("heroSub").textContent=t("heroSub");
   document.getElementById("heroCta").textContent=t("heroCta");
-  document.getElementById("installBtn").textContent=t("install");
+  
   document.getElementById("perks").innerHTML=[[ICONS.truck,"perk1"],[ICONS.cash,"perk2"],[ICONS.swap,"perk3"],[ICONS.chat,"perk4"]].map(function(x){return '<div class="perk">'+x[0]+t(x[1])+"</div>"}).join("");
   var tabs=[{id:"all",name:t("all")}].concat(S.cats.map(function(c){return{id:c.id,name:catName(c.id)}}));
   document.getElementById("catTabs").innerHTML=tabs.map(function(c){return '<button class="tab'+(curCat===c.id?" on":"")+'" onclick="setCat(\''+c.id+'\')">'+esc(c.name)+"</button>"}).join("");
@@ -688,18 +687,28 @@ function openCheckout(){
   '<div class="fld"><label>'+t("fName")+'</label><input id="coName" value="'+esc(pr.name)+'" autocomplete="name"></div>'+
   '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="coPhone" type="tel" value="'+esc(pr.phone)+'" autocomplete="tel"></div>'+
   '<div class="fld"><label>'+t("fCity")+'</label><input id="coCity" value="'+esc(pr.city)+'"></div></div>'+
-  '<div class="fld"><label>'+t("fAddr")+'</label><input id="coAddr" value="'+esc(pr.addr)+'"></div>'+
+  '<div class="fld"><label>'+t("fAddr")+'</label><input id="coAddr" value="'+esc(pr.addr)+'"><button type="button" class="btn soft" style="margin-top:6px" onclick="useGps(this)">📍 حددي موقعي بـ GPS</button></div>'+
   '<div class="fld"><label>'+t("fNote")+'</label><textarea id="coNote" rows="2"></textarea></div>'+
   '<div class="fld"><label>'+t("pay")+'</label><div id="payRow"></div><div id="bankBox"></div></div>'+
-  '<div class="fld"><label>'+t("sendVia")+'</label><div id="viaRow"></div></div>'+
   '<div id="coSum"></div><div class="err" id="coErr"></div>'+
   '<button class="btn gold full" onclick="confirmOrder()">'+t("confirmOrder")+"</button>";
   openSheet(h);renderCoOpts();["coCity","coAddr"].forEach(function(i){document.getElementById(i).addEventListener("input",renderCoOpts)});logVisit("checkout");
 }
 function radioCard(on,fn,title,sub){return '<div class="radio-card'+(on?" on":"")+'" onclick="'+fn+'"><span class="dot"></span><span>'+title+(sub?"<small>"+sub+"</small>":"")+"</span></div>"}
+function useGps(b){
+  if(!navigator.geolocation)return toast("GPS ما خدامش، كتبي العنوان.");
+  b.textContent="...";
+  navigator.geolocation.getCurrentPosition(function(p){
+    var la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5),c=document.getElementById("coCity"),a=document.getElementById("coAddr");
+    a.value="https://maps.google.com/?q="+la+","+lo;if(!c.value)c.value="موقع GPS";
+    b.textContent="✅ تحدد الموقع";renderCoOpts();
+  },function(){b.textContent="📍 حددي موقعي بـ GPS";toast("ما قدرناش نحددو الموقع، كتبي العنوان.")},{enableHighAccuracy:true,timeout:15000});
+}
 function zoneOf(){
   function n(id){var e=document.getElementById(id);return (e?e.value:"").toLowerCase().replace(/[أإآ]/g,"ا")}
   var c=n("coCity"),all=c+" "+n("coAddr");
+  var g=all.match(/\?q=(-?[\d.]+),(-?[\d.]+)/);
+  if(g){var km=Math.hypot((g[1]-32.74)*111,(g[2]+5.52)*94);return km<6?0:km<60?1:km<220?2:3}
   if(/القباب|kbab/.test(all))return 0;
   if(/خنيفرة|khenifra|كروشن|kerrouchen|تيغسالين|tighassaline|مريرت|mrirt|اكلموس|aguelmous/.test(c))return 1;
   if(/بني ملال|beni.?mellal|ميدلت|midelt|مكناس|meknes|فاس|\bfes\b|ازرو|azrou|خريبكة|khouribga/.test(c))return 2;
@@ -711,9 +720,7 @@ function renderCoOpts(){
   document.getElementById("payRow").innerHTML=pays.map(function(p){
     return radioCard(co.pay===p[0],"co.pay='"+p[0]+"';renderCoOpts()",t(p[1]),"")}).join("");
   document.getElementById("bankBox").innerHTML=co.pay==="bank"?'<div class="freebar">'+(S.settings.bank?esc(S.settings.bank).replace(/\n/g,"<br>"):t("bankSoon"))+"</div>":"";
-  var vias=[["wa","viaWa","viaWaSub"],["mail","viaMail","viaMailSub"],["admin","viaAdmin","viaAdminSub"]];
-  document.getElementById("viaRow").innerHTML=vias.map(function(v){
-    return radioCard(co.via===v[0],"co.via='"+v[0]+"';renderCoOpts()",t(v[1]),t(v[2]))}).join("");
+  co.via="admin";
   var tot=cartTotals(co.zone);
   document.getElementById("coSum").innerHTML=freeBarHtml(tot)+
    '<div class="sumrow"><span>'+t("subtotal")+" ("+tot.qty+")</span><b>"+tot.sub+" "+t("dh")+'</b></div>'+
@@ -740,12 +747,10 @@ function confirmOrder(){
     zone:co.zone,pay:co.pay,via:co.via,status:0,subtotal:tot.sub,delivery:tot.delivery,total:tot.total,
     items:S.cart.map(function(c){var p=prod(c.pid);return{pid:c.pid,name:p?p.name:"",size:c.size,color:c.color,qty:c.qty,price:p?p.price:null}})};
   S.orders.push(o);
-  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice){o.invoice=x.invoice;save()}}).catch(function(){toast("الطلب ما وصلش للمتجر، صيفطيه فواتساب.")});
+  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice){o.invoice=x.invoice;save()}}).catch(function(){S.cart=bak;S.orders=S.orders.filter(function(x){return x!==o});save();badges();closeSheet();toast("الطلب ما وصلش. تأكدي من الأنترنت وعاودي.")});
   S.profile={name:name,phone:phone,city:city,addr:addr,gmail:S.profile.gmail||""};
-  S.cart=[];save();badges();renderBnav();
+  var bak=S.cart;S.cart=[];save();badges();renderBnav();
   var txt=orderText(o);
-  if(co.via==="wa")window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(txt),"_blank");
-  else if(co.via==="mail")window.location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("طلب "+o.code+" — فراح شوب")+"&body="+encodeURIComponent(txt);
   openSheet(sheetHead(t("orderDone"))+
    '<div class="empty"><span class="big">'+t("orderCode")+": "+o.code+"</span>"+t("trackHint")+"</div>"+
    stepsHtml(0)+
@@ -755,14 +760,16 @@ function confirmOrder(){
 function stepsHtml(st){
   return '<div class="steps">'+[0,1,2,3].map(function(i){return '<div class="step'+(i<=st?" done":"")+'">'+t("st"+i)+"</div>"}).join("")+"</div>";
 }
-function invoiceHtml(o){
-  var rows=o.items.map(function(it){return "<tr><td>"+esc(it.name)+"</td><td>"+esc([it.size,it.color].filter(Boolean).join(" · "))+"</td><td>"+it.qty+"</td><td>"+(it.price!=null?(it.price*it.qty)+" درهم":"يؤكد")+"</td></tr>"}).join("");
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+o.code+'</title><style>body{font-family:sans-serif;padding:32px;color:#2b1418}h1{color:#5b1220}table{width:100%;border-collapse:collapse;margin:18px 0}td,th{border:1px solid #e8ccd2;padding:9px;text-align:right}.tot{font-size:19px;font-weight:bold;color:#5b1220}</style></head><body>'+
-  "<h1>فراح شوب — Farah Shop</h1><p>حي المصلى، الشارع الرئيسي، القباب — إقليم خنيفرة<br>+212 646-529098 · "+MAIL+"</p>"+
-  "<p><b>فاتورة رقم:</b> "+esc(o.invoice||o.code)+"<br><b>رقم الطلب:</b> "+o.code+"<br><b>التاريخ:</b> "+new Date(o.at).toLocaleString("fr-MA")+"<br><b>الزبونة:</b> "+esc(o.name)+"<br><b>الهاتف:</b> "+esc(o.phone)+"<br><b>العنوان:</b> "+esc(o.addr)+"، "+esc(o.city)+"</p>"+
-  "<table><tr><th>المنتوج</th><th>المقاس/اللون</th><th>الكمية</th><th>الثمن</th></tr>"+rows+"</table>"+
-  "<p>مجموع المنتوجات: "+o.subtotal+" درهم<br>التوصيل: "+(o.delivery===0?"مجاني":o.delivery+" درهم")+"</p>"+
-  '<p class="tot">المجموع: '+o.total+" درهم</p><p>شكرًا على ثقتك في فراح شوب.</p></body></html>";
+function ticket(o,book){
+  var rows=o.items.map(function(it){return "<tr><td>"+it.qty+"× "+esc(it.name)+" "+esc([it.size,it.color].filter(Boolean).join(" · "))+"</td><td>"+(it.price!=null?it.price*it.qty:"—")+"</td></tr>"}).join("");
+  return '<div class="tk"><b>فراح شوب — Farah Shop</b><br>'+(book?"نسخة دفتر المبيعات":"حي المصلى، القباب<br>+212 646-529098")+
+    "<hr>"+esc(o.invoice||o.code)+" · "+o.code+"<br>"+new Date(o.at).toLocaleString("fr-MA")+"<br>"+esc(o.name)+" · "+esc(o.phone)+
+    (book?"":"<br>"+esc(o.city)+" — "+esc(o.addr))+"<hr><table>"+rows+"</table><hr>"+
+    (book?"":"المنتوجات: "+o.subtotal+" DH<br>التوصيل: "+o.delivery+" DH<br>")+"<b>المجموع: "+o.total+" DH</b>"+(book?"":"<br>شكرًا على ثقتك")+"</div>";
+}
+function invoiceHtml(o,both){
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(o.invoice||o.code)+'</title><style>@page{size:80mm auto;margin:0}body{margin:0;font:12px sans-serif;color:#000}.tk{width:72mm;margin:auto;padding:4mm;text-align:center;overflow-wrap:anywhere}table{width:100%;text-align:start}hr{border:0;border-top:1px dashed #000}.tk+.tk{page-break-before:always;border-top:2px dashed #000}</style></head><body>'+
+    ticket(o)+(both?ticket(o,true):"")+"</body></html>";
 }
 function downloadInvoice(id){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
@@ -787,7 +794,7 @@ function renderMe(){
   '<div class="apanel"><h3>'+t("track")+'</h3><div class="fld"><input id="trackInp" placeholder="'+t("trackPh")+'"></div>'+
   '<button class="btn soft full" onclick="doTrack()">'+t("trackBtn")+'</button><div id="trackRes"></div></div>'+
   (my.length?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+my.slice().reverse().map(orderCardHtml).join("")+"</div>":"")+
-  '<button class="btn ghost full" onclick="openInstall()">'+t("install")+"</button>";
+  "";
 }
 function orderCardHtml(o){
   return '<div style="border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px"><b>'+o.code+"</b> · "+o.total+" "+t("dh")+
@@ -905,12 +912,12 @@ function syncOrders(){
 }
 function exitAdmin(){document.body.classList.remove("admin");renderHome();showPage("home")}
 function renderAdmin(){
-  var tabs=[["stats","نظرة عامة"],["products","المنتوجات"],["cats","الأقسام"],["orders","الطلبات"],["reviews","الآراء"],["visitors","الزوار"],["settings","الإعدادات"]];
+  var tabs=[["stats","نظرة عامة"],["products","المنتوجات"],["cats","الأقسام"],["orders","الطلبات"],["reviews","الآراء"],["visitors","الزوار"],["stock","📦 المخزون"],["chat","💬 المحادثة"],["settings","الإعدادات"]];
   var h='<div class="abar"><div class="wrap"><img src="assets/logo.jpg" alt=""><div style="flex:1"><h2>أدمين فاطمة</h2><small>فراح شوب — القباب</small></div>'+
    '<button class="mini goldb" onclick="exitAdmin()">المتجر</button><button class="mini" onclick="adminLogout()">خروج</button></div></div>'+
    '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="aTab=\''+x[0]+'\';renderAdmin()">'+x[1]+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
   document.getElementById("adminView").innerHTML=h;
-  ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,settings:aSettings}[aTab]||aStats)();associateLabels();
+  ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,stock:aStock,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
 }
 function aStats(){
   var sales=S.orders.reduce(function(a,o){return a+o.total},0);
@@ -1025,7 +1032,7 @@ function setOrderStatus(id,v){
 function printInvoice(id){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
   var w=window.open("","_blank");
-  if(w){w.document.write(invoiceHtml(o));w.document.close();w.focus();setTimeout(function(){w.print()},400)}
+  if(w){w.document.write(invoiceHtml(o,true));w.document.close();w.focus();setTimeout(function(){w.print()},400)}
   else downloadInvoice(id);
 }
 function aReviews(){
@@ -1119,6 +1126,67 @@ refreshOrders();
 
 /* pas de bouton de téléchargement à l'intérieur de l'application */
 if(/FarahClient|FarahAdmin|; wv\)/.test(navigator.userAgent))document.getElementById("getApp").remove();
+
+function toggleDark(){var d=document.documentElement.classList.toggle("dark");localStorage.setItem("fsDark",d?"1":"")}
+if(localStorage.getItem("fsDark"))document.documentElement.classList.add("dark");
+
+/* ---------- رسم المبيعات ---------- */
+function salesChart(){
+  var days=[],max=1;
+  for(var i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
+    var v=S.orders.filter(function(o){return new Date(o.at).toDateString()===d.toDateString()}).reduce(function(a,o){return a+o.total},0);
+    days.push([d.getDate(),v]);if(v>max)max=v}
+  document.getElementById("aBody").insertAdjacentHTML("afterbegin",'<div class="apanel" style="margin-top:12px"><h3>المبيعات فآخر 14 يوم (DH)</h3><div style="display:flex;gap:3px;align-items:flex-end;height:150px;direction:ltr">'+
+    days.map(function(x){return '<div style="flex:1;text-align:center;font-size:10px">'+(x[1]||"")+'<div style="height:'+Math.round(x[1]/max*110)+'px;background:var(--wine);border-radius:4px 4px 0 0"></div>'+x[0]+"</div>"}).join("")+"</div></div>");
+}
+/* ---------- المخزون ---------- */
+function aStock(){
+  var box=document.getElementById("aBody");box.innerHTML="...";
+  function show(st){
+    if(aTab!=="stock")return;
+    var list=S.products.map(function(p){return {n:p.name,q:st[p.name]}});
+    list.sort(function(a,b){return (a.q==null?1e9:+a.q)-(b.q==null?1e9:+b.q)});
+    var low=list.filter(function(x){return x.q!=null&&x.q<=3}).length;
+    box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>📦 المخزون — '+low+' قربو يساليو</h3>'+list.map(function(x){
+      return '<div style="display:flex;gap:8px;align-items:center;padding:4px 0'+(x.q!=null&&x.q<=3?";color:#c0182f;font-weight:800":"")+'"><span style="flex:1">'+esc(x.n)+(x.q!=null&&x.q<=3?" ⚠️ كوموندي":"")+'</span><input type="number" min="0" style="width:70px" data-n="'+esc(x.n)+'" value="'+(x.q!=null?+x.q:"")+'"></div>'}).join("")+"</div>";
+    box.querySelectorAll("input").forEach(function(i){i.onchange=function(){
+      adminApi("/api/stock",{method:"POST",body:{name:i.dataset.n,qty:i.value}}).then(show).catch(toast)}});
+  }
+  adminApi("/api/stock").then(show).catch(function(e){box.textContent=e});
+}
+/* ---------- المحادثة ---------- */
+function bubbles(m,admin){
+  return m.map(function(x){var mine=admin?x.f!=="c":x.f==="c";
+    return '<div style="margin:6px 0;text-align:'+(mine?"left":"right")+'"><span style="display:inline-block;max-width:85%;padding:7px 11px;border-radius:14px;white-space:pre-wrap;background:'+(mine?"var(--pink)":"#eee")+';color:#222">'+(x.f==="ai"?"🤖 ":"")+esc(x.t)+"</span></div>"}).join("");
+}
+function aChat(){
+  var box=document.getElementById("aBody");
+  adminApi("/api/chat").then(function(l){
+    if(aTab!=="chat")return;
+    box.innerHTML=l.length?l.map(function(c){return '<div class="apanel" style="margin-top:12px">'+bubbles(c.m.slice(-10),true)+'<div style="display:flex;gap:6px"><input style="flex:1" data-c="'+c.id+'" placeholder="جاوبي..."><button class="btn" data-s="'+c.id+'">صيفطي</button></div></div>'}).join(""):'<div class="apanel" style="margin-top:12px">ما كاين حتى رسالة.</div>';
+    box.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){
+      var i=box.querySelector('[data-c="'+b.dataset.s+'"]');if(!i.value.trim())return;
+      adminApi("/api/chat",{method:"POST",body:{id:b.dataset.s,text:i.value,admin:true}}).then(function(){i.value="";aChat()}).catch(toast)}});
+  }).catch(function(e){box.textContent=e});
+}
+setInterval(function(){
+  var typing=Array.prototype.some.call(document.querySelectorAll("#aBody input"),function(i){return i.value||i===document.activeElement});
+  if(adminIn&&aTab==="chat"&&!typing&&!document.hidden&&document.body.classList.contains("admin"))aChat()},10000);
+(function(){
+  if(/FarahAdmin/.test(navigator.userAgent))return;
+  var id=localStorage.getItem("fsChat");
+  if(!id){id="c"+Array.from(crypto.getRandomValues(new Uint8Array(20)),function(n){return (n%36).toString(36)}).join("");localStorage.setItem("fsChat",id)}
+  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60">💬</button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:#fff;border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
+  var box=document.getElementById("chatBox"),log=document.getElementById("chatLog"),inp=document.getElementById("chatIn"),last="";
+  function show(m){var h=bubbles([{f:"ai",t:"مرحبا 🌸 كيفاش نقدر نعاونك؟"}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
+  function load(){if(!box.hidden&&!document.hidden)api("/api/chat?id="+id).then(show).catch(function(){})}
+  document.getElementById("chatBtn").onclick=function(){box.hidden=!box.hidden;show([]);load()};
+  function send(){var v=inp.value.trim();if(!v)return;inp.value="";
+    api("/api/chat",{method:"POST",body:{id:id,text:v}}).then(show).catch(function(){inp.value=v;toast("الرسالة ما وصلاتش.")})}
+  document.getElementById("chatSend").onclick=send;
+  inp.onkeydown=function(e){if(e.key==="Enter")send()};
+  setInterval(load,8000);
+})();
 </script>
 </body>
 </html>
