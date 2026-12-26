@@ -1,4 +1,4 @@
-const { db, cors, isAdmin, body } = require('./_lib');
+const { db, cors, isAdmin, body, notify, mail } = require('./_lib');
 // numéro de facture unique et croissant
 async function number(r, o) {
   if (!o.invoice) o.invoice = 'F-' + new Date(o.at).getFullYear() + '-' + String(await r.incr('invoiceSeq')).padStart(5, '0');
@@ -21,6 +21,12 @@ module.exports = async (req, res) => {
       if (old) return res.status(200).json({ ok: true, invoice: JSON.parse(old).invoice });
       delete o.invoice;
       await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
+      for (const i of o.items) {
+        const n = String(i.name).slice(0, 120);
+        if (await r.hExists('stock', n)) await r.hIncrBy('stock', n, -i.qty);
+      }
+      await mail('🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH', 'دخلي للأدمن باش تشوفي الطلب:\nhttps://farah-shop-www.vercel.app');
+      await notify('🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH\nhttps://farah-shop-www.vercel.app');
       return res.status(200).json({ ok: true, invoice: o.invoice });
     }
     // suivi public : seulement le statut et le numéro de facture
