@@ -281,6 +281,13 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
 </main>
 
 <footer class="site"><div class="wrap">
+<div id="getApp" style="text-align:center;margin-bottom:24px">
+<button class="btn" onclick="var b=document.getElementById('getChoice');b.hidden=!b.hidden">⬇️ حمّلي التطبيق · Télécharger l’application</button>
+<div id="getChoice" hidden style="margin-top:12px">
+<a class="btn" style="margin:4px;display:inline-block;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">Android</a>
+<button class="btn" style="margin:4px" onclick="document.getElementById('iosHelp').hidden=false">iPhone</button>
+<p id="iosHelp" hidden>فـ iPhone: حلي الموقع فـ Safari، ضغطي على زر المشاركة (Partager)، ومن بعد «Sur l’écran d’accueil» (على الشاشة الرئيسية).</p>
+</div></div>
   <div class="fl">فراح شوب</div>
   <p id="footAddr"></p>
   <p id="footHours"></p>
@@ -733,7 +740,7 @@ function confirmOrder(){
     zone:co.zone,pay:co.pay,via:co.via,status:0,subtotal:tot.sub,delivery:tot.delivery,total:tot.total,
     items:S.cart.map(function(c){var p=prod(c.pid);return{pid:c.pid,name:p?p.name:"",size:c.size,color:c.color,qty:c.qty,price:p?p.price:null}})};
   S.orders.push(o);
-  api("/api/orders",{method:"POST",body:o}).catch(function(){toast("الطلب ما وصلش للمتجر، صيفطيه فواتساب.")});
+  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice){o.invoice=x.invoice;save()}}).catch(function(){toast("الطلب ما وصلش للمتجر، صيفطيه فواتساب.")});
   S.profile={name:name,phone:phone,city:city,addr:addr,gmail:S.profile.gmail||""};
   S.cart=[];save();badges();renderBnav();
   var txt=orderText(o);
@@ -752,7 +759,7 @@ function invoiceHtml(o){
   var rows=o.items.map(function(it){return "<tr><td>"+esc(it.name)+"</td><td>"+esc([it.size,it.color].filter(Boolean).join(" · "))+"</td><td>"+it.qty+"</td><td>"+(it.price!=null?(it.price*it.qty)+" درهم":"يؤكد")+"</td></tr>"}).join("");
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+o.code+'</title><style>body{font-family:sans-serif;padding:32px;color:#2b1418}h1{color:#5b1220}table{width:100%;border-collapse:collapse;margin:18px 0}td,th{border:1px solid #e8ccd2;padding:9px;text-align:right}.tot{font-size:19px;font-weight:bold;color:#5b1220}</style></head><body>'+
   "<h1>فراح شوب — Farah Shop</h1><p>حي المصلى، الشارع الرئيسي، القباب — إقليم خنيفرة<br>+212 646-529098 · "+MAIL+"</p>"+
-  "<p><b>فاتورة رقم:</b> "+o.code+"<br><b>التاريخ:</b> "+new Date(o.at).toLocaleString("fr-MA")+"<br><b>الزبونة:</b> "+esc(o.name)+"<br><b>الهاتف:</b> "+esc(o.phone)+"<br><b>العنوان:</b> "+esc(o.addr)+"، "+esc(o.city)+"</p>"+
+  "<p><b>فاتورة رقم:</b> "+esc(o.invoice||o.code)+"<br><b>رقم الطلب:</b> "+o.code+"<br><b>التاريخ:</b> "+new Date(o.at).toLocaleString("fr-MA")+"<br><b>الزبونة:</b> "+esc(o.name)+"<br><b>الهاتف:</b> "+esc(o.phone)+"<br><b>العنوان:</b> "+esc(o.addr)+"، "+esc(o.city)+"</p>"+
   "<table><tr><th>المنتوج</th><th>المقاس/اللون</th><th>الكمية</th><th>الثمن</th></tr>"+rows+"</table>"+
   "<p>مجموع المنتوجات: "+o.subtotal+" درهم<br>التوصيل: "+(o.delivery===0?"مجاني":o.delivery+" درهم")+"</p>"+
   '<p class="tot">المجموع: '+o.total+" درهم</p><p>شكرًا على ثقتك في فراح شوب.</p></body></html>";
@@ -760,7 +767,7 @@ function invoiceHtml(o){
 function downloadInvoice(id){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
   var blob=new Blob([invoiceHtml(o)],{type:"text/html;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="facture-"+o.code+".html";a.click();
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="facture-"+(o.invoice||o.code)+".html";a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- account / tracking ---------- */
@@ -1044,6 +1051,7 @@ function aVisitors(){
 }
 function aSettings(){
   document.getElementById("aBody").innerHTML=
+   '<div class="apanel" style="margin-top:12px"><h3>تطبيق الأدمن (Android)</h3><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahAdmin.apk">⬇️ حمّلي تطبيق الأدمن</a></div>'+
    '<div class="apanel" style="margin-top:12px"><h3>معلومات البنك</h3>'+
    '<div class="fld"><label>البنك والـRIB (كيبانو للزبونة ملي تختار تحويل بنكي)</label><textarea id="setBank" rows="3" placeholder="اسم البنك…&#10;RIB: …">'+esc(S.settings.bank)+"</textarea></div>"+
    '<button class="btn full" onclick="S.settings.bank=document.getElementById(\'setBank\').value.trim();save();toast(\'تحفظات معلومات البنك.\')">حفظي</button></div>'+
@@ -1088,6 +1096,29 @@ if(!/FarahAdmin/.test(navigator.userAgent)){
   var vid=localStorage.getItem("fsVid")||Math.random().toString(36).slice(2,8);localStorage.setItem("fsVid",vid);
   api("/api/visit",{method:"POST",body:{id:vid,device:deviceName(),src:/FarahClient|; wv\)/.test(navigator.userAgent)||location.hostname==="localhost"?"app":"web"}}).catch(function(){});
 }
+
+/* Suivi : le statut choisi par l'admin arrive chez la cliente */
+function refreshOrders(){
+  if(document.hidden)return;
+  if(adminIn){if(document.body.classList.contains("admin")&&aTab==="orders"&&document.activeElement.tagName!=="SELECT")syncOrders();return}
+  var ids=S.orders.slice(-30).map(function(o){return o.id});if(!ids.length)return;
+  api("/api/orders?ids="+ids.join(",")).then(function(list){
+    var changed=false;
+    list.forEach(function(x){S.orders.forEach(function(o){
+      if(o.id===x.id&&(o.status!==x.status||o.invoice!==x.invoice)){o.status=x.status;o.invoice=x.invoice;changed=true}
+    })});
+    if(!changed)return;
+    save();
+    var el=document.activeElement;
+    if(page==="me"&&!(el&&el.tagName==="INPUT"))renderMe();
+  }).catch(function(){});
+}
+setInterval(refreshOrders,15000);
+document.addEventListener("visibilitychange",refreshOrders);
+refreshOrders();
+
+/* pas de bouton de téléchargement à l'intérieur de l'application */
+if(/FarahClient|FarahAdmin|; wv\)/.test(navigator.userAgent))document.getElementById("getApp").remove();
 </script>
 </body>
 </html>
