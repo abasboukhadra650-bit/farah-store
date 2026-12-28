@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#5b1220">
+<script>try{if(localStorage.getItem("fsDark"))document.documentElement.classList.add("dark")}catch(e){}</script>
 <link rel="icon" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
 <title>Farah Shop — فراح شوب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--wine:#5b1220;--wine2:#7a1e2e;--wine3:#96283c;--cream:#fff9f2;--pink:#fbe9ee;--pink2:#f6d3dd;--gold:#c9a24b;--gold2:#e6c87a;--ink:#2b1418;--mut:#8a6a70;--line:#f0dde1;--ok:#1d7a4f;--shadow:0 10px 30px rgba(91,18,32,.14)}
+:root{--wine:#5b1220;--wine2:#7a1e2e;--wine3:#96283c;--cream:#fff9f2;--surface:#fff;--headerbg:rgba(255,249,242,.96);--adminbg:#f7ecec;--body2:#5c3a40;--pink:#fbe9ee;--pink2:#f6d3dd;--gold:#c9a24b;--gold2:#e6c87a;--ink:#2b1418;--mut:#8a6a70;--line:#f0dde1;--ok:#1d7a4f;--shadow:0 10px 30px rgba(91,18,32,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}html,body{overflow-x:clip;max-width:100%}
 body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -23,24 +24,24 @@ a{color:inherit;text-decoration:none}
 /* header */
 .topbar{background:var(--wine);color:#ffe9ee;font-size:12.5px;font-weight:700;text-align:center;padding:7px 10px}
 .topbar b{color:var(--gold2)}
-header.site{position:sticky;top:0;z-index:60;background:rgba(255,249,242,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.site{position:sticky;top:0;z-index:60;background:var(--headerbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:10px;padding:10px 0 8px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:9px;flex:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;min-height:46px;padding:2px 0}
 .logo img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
 .logo .nm{line-height:1.05}
 .logo .nm b{font-family:Amiri,serif;font-size:21px;color:var(--wine);display:block}
 .logo .nm span{font-family:"Playfair Display",serif;font-size:10.5px;letter-spacing:3px;color:var(--gold);font-weight:700}
-.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--pink2);border-radius:999px;padding:0 14px;min-height:44px}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--pink2);border-radius:999px;padding:0 14px;min-height:44px}
 .search svg{flex:none;color:var(--wine3)}
 .search input{border:0;outline:0;flex:1;background:none;font-size:14.5px;min-width:0}
 .hicons{display:flex;gap:2px;flex:none}
 .iconbtn{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--wine)}
 .iconbtn:hover{background:var(--pink)}
 .iconbtn .bdg{position:absolute;top:2px;inset-inline-start:2px;background:var(--wine3);color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
-.langsel{border:1.5px solid var(--pink2);background:#fff;border-radius:999px;padding:7px 9px;font-weight:800;font-size:13px;color:var(--wine);min-height:38px}
+.langsel{border:1.5px solid var(--pink2);background:var(--surface);border-radius:999px;padding:7px 9px;font-weight:800;font-size:13px;color:var(--wine);min-height:38px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--wine2);background:#fff;border:1.5px solid var(--line);min-height:38px}
+.tab{flex:none;padding:8px 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--wine2);background:var(--surface);border:1.5px solid var(--line);min-height:38px}
 .tab.on{background:var(--wine);color:#fff;border-color:var(--wine)}
 /* hero */
 .hero{margin:14px 0 6px;border-radius:24px;overflow:hidden;background:linear-gradient(120deg,var(--wine) 0%,var(--wine2) 55%,#a03a4e 100%);color:#fff;display:flex;align-items:center;box-shadow:var(--shadow)}
@@ -53,13 +54,13 @@ header.site{position:sticky;top:0;z-index:60;background:rgba(255,249,242,.96);ba
 .btn:hover{background:var(--wine2)}
 .btn.gold{background:linear-gradient(120deg,var(--gold),var(--gold2));color:var(--wine)}
 .btn.soft{background:var(--pink);color:var(--wine)}
-.btn.ghost{background:#fff;color:var(--wine);border:1.5px solid var(--pink2)}
+.btn.ghost{background:var(--surface);color:var(--wine);border:1.5px solid var(--pink2)}
 .btn.wa{background:#1faa55;color:#fff}
 .btn.full{width:100%}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .hero img{width:min(300px,38vw);height:100%;object-fit:cover;align-self:stretch;min-height:210px}
 .perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 4px}
-.perk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 8px;text-align:center;font-size:12px;font-weight:800;color:var(--wine2)}
+.perk{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px 8px;text-align:center;font-size:12px;font-weight:800;color:var(--wine2)}
 .perk svg{display:block;margin:0 auto 5px;color:var(--gold)}
 /* sections */
 .sec{margin:22px 0 6px}
@@ -69,12 +70,12 @@ header.site{position:sticky;top:0;z-index:60;background:rgba(255,249,242,.96);ba
 .sec-h .more{font-weight:800;color:var(--wine3);font-size:13.5px;padding:8px 4px}
 .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:8px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:13.5px;color:var(--wine2);min-height:38px}
+.chip{flex:none;padding:8px 15px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-weight:800;font-size:13.5px;color:var(--wine2);min-height:38px}
 .chip.on{background:var(--pink);border-color:var(--gold);color:var(--wine)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.perks{grid-template-columns:repeat(4,1fr)}}
-.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
 .card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
 .ph{position:relative;aspect-ratio:4/5;background:var(--pink);overflow:hidden;cursor:pointer}
 .ph img{width:100%;height:100%;object-fit:cover}
@@ -101,9 +102,9 @@ header.site{position:sticky;top:0;z-index:60;background:rgba(255,249,242,.96);ba
 /* info / footer */
 .info{display:grid;gap:12px;margin:26px 0}
 @media(min-width:760px){.info{grid-template-columns:1.2fr 1fr 1fr}}
-.ibox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.ibox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
 .ibox h3{font-family:Amiri,serif;color:var(--wine);margin:0 0 9px;font-size:20px}
-.ibox p,.ibox li{font-size:14px;font-weight:600;color:#5c3a40;line-height:1.9}
+.ibox p,.ibox li{font-size:14px;font-weight:600;color:var(--body2);line-height:1.9}
 .ibox ul{margin:0;padding-inline-start:18px}
 .soc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .soc a{background:var(--pink);color:var(--wine);font-weight:800;font-size:13px;padding:9px 15px;border-radius:999px;min-height:38px;display:inline-flex;align-items:center}
@@ -111,7 +112,7 @@ footer.site{background:var(--wine);color:#f2d7dc;margin-top:30px;padding:26px 0 
 footer.site .fl{font-family:Amiri,serif;font-size:26px;color:#fff}
 footer.site p{font-size:13px;font-weight:600;margin:5px 0}
 /* bottom nav */
-.bnav{position:fixed;bottom:0;left:0;right:0;z-index:70;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:70;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .bnav button{flex:1;padding:8px 2px 7px;font-size:11.5px;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-height:56px}
 .bnav button.on{color:var(--wine3)}
 .bnav .bdg{position:absolute;top:4px;inset-inline-end:calc(50% - 22px);background:var(--wine3);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
@@ -125,14 +126,14 @@ footer.site p{font-size:13px;font-weight:600;margin:5px 0}
 .xbtn{width:40px;height:40px;border-radius:50%;background:var(--pink);display:grid;place-items:center;color:var(--wine);font-size:17px;font-weight:900;flex:none}
 .fld{margin-bottom:12px}
 .fld label{display:block;font-weight:800;font-size:13.5px;color:var(--wine2);margin-bottom:5px}
-.fld input,.fld select,.fld textarea{width:100%;border:1.5px solid var(--pink2);border-radius:13px;padding:11px 13px;background:#fff;font-size:15px;outline:0;min-height:46px}
+.fld input,.fld select,.fld textarea{width:100%;border:1.5px solid var(--pink2);border-radius:13px;padding:11px 13px;background:var(--surface);font-size:15px;outline:0;min-height:46px}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--gold)}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .err{color:#b3261e;font-weight:800;font-size:13px;min-height:18px}
 .optrow{display:flex;gap:8px;flex-wrap:wrap}
-.opt{padding:9px 16px;border:1.5px solid var(--pink2);background:#fff;border-radius:999px;font-weight:800;font-size:13.5px;min-height:40px;color:var(--wine2)}
+.opt{padding:9px 16px;border:1.5px solid var(--pink2);background:var(--surface);border-radius:999px;font-weight:800;font-size:13.5px;min-height:40px;color:var(--wine2)}
 .opt.on{background:var(--wine);color:#fff;border-color:var(--wine)}
-.radio-card{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font-weight:800;font-size:14.5px;min-height:52px}
+.radio-card{display:flex;gap:10px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:15px;padding:13px 14px;margin-bottom:9px;cursor:pointer;font-weight:800;font-size:14.5px;min-height:52px}
 .radio-card.on{border-color:var(--gold);background:#fff7e8}
 .radio-card small{display:block;color:var(--mut);font-weight:600;font-size:12.5px}
 .radio-card .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--pink2);flex:none;display:grid;place-items:center}
@@ -143,14 +144,14 @@ footer.site p{font-size:13px;font-weight:600;margin:5px 0}
 .dimg img{width:100%;height:100%;object-fit:cover}
 .dimg iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .dtitle{font-size:20px;font-weight:900;color:var(--wine);margin:0 0 4px}
-.rev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
+.rev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px}
 .rev .who{font-weight:900;font-size:13.5px;color:var(--wine2)}
 .rev p{margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.7}
 .star-pick{display:flex;gap:4px}
-.star-pick button{font-size:30px;color:#e3c9ce;padding:4px;line-height:1}
+.star-pick button{font-size:30px;color:var(--pink2);padding:4px;line-height:1}
 .star-pick button.on{color:var(--gold)}
 /* cart */
-.citem{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px;margin-bottom:10px;align-items:center}
+.citem{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px;margin-bottom:10px;align-items:center}
 .citem img{width:64px;height:76px;object-fit:cover;border-radius:11px;background:var(--pink);flex:none}
 .citem .noimg{width:64px;height:76px;border-radius:11px;background:linear-gradient(140deg,var(--pink),var(--pink2));display:grid;place-items:center;color:var(--wine3);font-family:Amiri,serif;font-size:22px;flex:none}
 .citem h4{margin:0;font-size:14px;font-weight:800}
@@ -158,28 +159,28 @@ footer.site p{font-size:13px;font-weight:600;margin:5px 0}
 .qty{display:inline-flex;align-items:center;gap:2px;background:var(--pink);border-radius:999px;padding:2px}
 .qty button{width:34px;height:34px;border-radius:50%;font-weight:900;color:var(--wine);font-size:16px}
 .qty b{min-width:24px;text-align:center}
-.sumrow{display:flex;justify-content:space-between;font-weight:800;font-size:14.5px;padding:6px 2px;color:#5c3a40}
+.sumrow{display:flex;justify-content:space-between;font-weight:800;font-size:14.5px;padding:6px 2px;color:var(--body2)}
 .sumrow.tot{font-size:17px;color:var(--wine);border-top:1.5px dashed var(--pink2);margin-top:7px;padding-top:11px}
 .freebar{background:var(--pink);border-radius:13px;padding:11px 13px;font-weight:800;font-size:13px;color:var(--wine2);margin:10px 0}
-.freebar .bar{height:8px;background:#fff;border-radius:99px;margin-top:7px;overflow:hidden}
+.freebar .bar{height:8px;background:var(--surface);border-radius:99px;margin-top:7px;overflow:hidden}
 .freebar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--wine3));border-radius:99px;transition:.3s}
 /* tracking */
 .steps{display:flex;margin:16px 0}
 .step{flex:1;text-align:center;position:relative;font-size:11.5px;font-weight:800;color:var(--mut);padding-top:26px}
-.step:before{content:"";position:absolute;top:6px;inset-inline-start:50%;transform:translateX(50%);width:15px;height:15px;border-radius:50%;background:#ecd3d9;z-index:2}
+.step:before{content:"";position:absolute;top:6px;inset-inline-start:50%;transform:translateX(50%);width:15px;height:15px;border-radius:50%;background:var(--pink2);z-index:2}
 [dir=ltr] .step:before{transform:translateX(-50%)}
-.step:after{content:"";position:absolute;top:12px;inset-inline-start:50%;width:100%;height:3px;background:#ecd3d9}
+.step:after{content:"";position:absolute;top:12px;inset-inline-start:50%;width:100%;height:3px;background:var(--pink2)}
 .step:last-child:after{display:none}
 .step.done{color:var(--wine)}
 .step.done:before{background:var(--gold);box-shadow:0 0 0 4px var(--pink)}
 .step.done:after{background:var(--gold)}
 .toast{position:fixed;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%) translateY(20px);background:var(--wine);color:#fff;font-weight:800;font-size:14px;padding:12px 22px;border-radius:999px;z-index:200;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
-.notif{display:flex;gap:11px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:9px;align-items:center}
+.notif{display:flex;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:9px;align-items:center}
 .notif .ic{width:42px;height:42px;border-radius:50%;background:var(--pink);display:grid;place-items:center;color:var(--wine3);flex:none}
 .notif b{font-size:14px}.notif p{margin:1px 0 0;font-size:12.5px;color:var(--mut);font-weight:600}
 /* admin */
-#adminView{display:none;background:#f7ecec;min-height:100dvh}
+#adminView{display:none;background:var(--adminbg);min-height:100dvh}
 body.admin #storeView,body.admin .bnav{display:none}
 body.admin #adminView{display:block}
 body.admin{padding-bottom:0}
@@ -190,14 +191,14 @@ body.admin{padding-bottom:0}
 .abar small{color:#eecdd4;font-weight:700}
 .atabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .atabs::-webkit-scrollbar{display:none}
-.atab{flex:none;padding:9px 17px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:13.5px;color:var(--wine2);min-height:40px}
+.atab{flex:none;padding:9px 17px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-weight:800;font-size:13.5px;color:var(--wine2);min-height:40px}
 .atab.on{background:var(--wine);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
-.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:16px}
 .stat .v{font-size:26px;font-weight:900;color:var(--wine)}
 .stat .l{font-size:12.5px;font-weight:800;color:var(--mut)}
-.apanel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
+.apanel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
 .apanel h3{font-family:Amiri,serif;color:var(--wine);margin:0 0 12px;font-size:20px}
 .arow{display:flex;gap:11px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}
 .arow:last-child{border-bottom:0}
@@ -208,7 +209,7 @@ body.admin{padding-bottom:0}
 .mini{padding:8px 14px;border-radius:999px;font-weight:800;font-size:12.5px;background:var(--pink);color:var(--wine);min-height:38px;flex:none}
 .mini.danger{background:#fde8e8;color:#b3261e}
 .mini.goldb{background:#fff3d6;color:#8a6414}
-.stsel{border:1.5px solid var(--pink2);border-radius:999px;padding:8px 10px;font-weight:800;font-size:12.5px;background:#fff;color:var(--wine);min-height:38px}
+.stsel{border:1.5px solid var(--pink2);border-radius:999px;padding:8px 10px;font-weight:800;font-size:12.5px;background:var(--surface);color:var(--wine);min-height:38px}
 table.vis{width:100%;border-collapse:collapse;font-size:13px;font-weight:700}
 table.vis th{text-align:start;color:var(--mut);font-size:12px;padding:7px 6px;border-bottom:1.5px solid var(--line)}
 table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -218,9 +219,39 @@ table.vis td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:
 @media(max-width:560px){.hero img{display:none}.logo .nm{display:none}.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body>*{display:none!important}#printArea{display:block!important}}
 #printArea{display:none}
-.copts .optrow{gap:4px}.copts .opt{padding:2px 8px;font-size:11px;min-height:26px;border-width:1px}
-html.dark{filter:invert(.92) hue-rotate(180deg);background:#111}
-html.dark img,html.dark video,html.dark iframe{filter:invert(1) hue-rotate(180deg)}
+.copts{margin:5px 0 2px}.copts .optrow{gap:5px;margin:0}
+.copts .opt{padding:2px 8px;font-size:11px;min-height:24px;border-width:1px}
+.swatch{width:22px;height:22px;min-height:22px;border-radius:50%;border:1.5px solid rgba(0,0,0,.18);padding:0;flex:none;position:relative}
+.swatch.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--wine3)}
+.swatch.on:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.cselname{font-size:11px;font-weight:800;color:var(--mut);margin-top:4px;line-height:1.4}
+.opt .cdot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.2);vertical-align:-2px;margin-inline-end:6px}
+/* الوضع الليلي: ألوان حقيقية متناسقة، ماشي قلب للألوان */
+html.dark{--wine:#f0b9c6;--wine2:#f4cdd6;--wine3:#ff9db2;--cream:#171013;--surface:#25181e;--headerbg:rgba(23,16,19,.96);--adminbg:#1d1217;--body2:#e6cbd2;--pink:#33212b;--pink2:#4d3542;--gold:#dcba66;--gold2:#eed18c;--ink:#f7ecef;--mut:#c9a7b1;--line:#402c36;--ok:#5fce96;--shadow:0 10px 30px rgba(0,0,0,.45);color-scheme:dark}
+html.dark body{background:var(--cream)}
+html.dark .topbar,html.dark footer.site,html.dark .abar{background:#3d0d18;color:#ffe9ee}
+html.dark .tab.on,html.dark .atab.on,html.dark .opt.on{background:#8a2438;border-color:#8a2438;color:#fff}
+html.dark .btn{background:#8a2438;color:#fff}
+html.dark .btn:hover{background:#a02c42}
+html.dark .btn.gold{background:linear-gradient(120deg,var(--gold),var(--gold2));color:#3d0d18}
+html.dark .btn.soft,html.dark .addbtn,html.dark .mini,html.dark .soc a,html.dark .xbtn,html.dark .chip.on{background:var(--pink);color:var(--wine)}
+html.dark .addbtn:hover{background:#8a2438;color:#fff}
+html.dark .hero{background:linear-gradient(120deg,#3d0d18 0%,#5b1220 55%,#7a2438 100%)}
+html.dark .badge{color:#3d0d18}
+html.dark .badge.sale{background:#b0304c;color:#fff}
+html.dark .badge.best{background:#3d0d18;color:var(--gold2)}
+html.dark .favbtn{background:rgba(37,24,30,.92);color:var(--wine3)}
+html.dark .favbtn.on{background:#b0304c;color:#fff}
+html.dark .iconbtn .bdg,html.dark .bnav .bdg{background:#b0304c;color:#fff}
+html.dark .toast{background:#3d0d18;color:#fff;border:1px solid var(--line)}
+html.dark .overlay{background:rgba(0,0,0,.68)}
+html.dark .radio-card.on{background:#33291c;border-color:var(--gold)}
+html.dark .mini.danger{background:#3d1a20;color:#ff9d9d}
+html.dark .mini.goldb{background:#38301c;color:var(--gold2)}
+html.dark .err{color:#ff9d9d}
+html.dark .swatch{border-color:rgba(255,255,255,.35)}
+html.dark input,html.dark select,html.dark textarea{color:var(--ink)}
+html.dark ::placeholder{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -393,7 +424,7 @@ var BAGS=[
 {id:"bag7",name:"ساك أزرق فاتح بوشاح وردي",cat:"accessories",price:null,oldPrice:null,img:"assets/bag7.jpg",ig:"",sizes:["مقاس واحد"],colors:["أزرق فاتح"],badge:"",likes:0,desc:""}];
 var IGSEED=[{"id": "ig0", "name": "معطف شتوي أزرق بالفرو", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/Dg3C7Mltvw4/", "sizes": [], "colors": [], "badge": "new", "likes": 22, "desc": ""}, {"id": "ig1", "name": "صندالة فرو مريحة", "cat": "shoes", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/Det4A83Oj7O/", "sizes": [], "colors": [], "badge": "new", "likes": 9, "desc": ""}, {"id": "ig2", "name": "تريكو أزرق منقط", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/DeXXlGJObNl/", "sizes": [], "colors": [], "badge": "new", "likes": 14, "desc": ""}, {"id": "ig3", "name": "كارديغان وردي بأزرار ذهبية", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/DeXXa_oubXA/", "sizes": [], "colors": [], "badge": "new", "likes": 24, "desc": ""}, {"id": "ig4", "name": "أونصومبل دراري صغار", "cat": "kids", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/DeXXLf5uva9/", "sizes": [], "colors": [], "badge": "new", "likes": 17, "desc": ""}, {"id": "ig5", "name": "حوايج دراري — تشكيلة", "cat": "kids", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/DePrWsijgLj/", "sizes": [], "colors": [], "badge": "new", "likes": 20, "desc": ""}, {"id": "ig6", "name": "سيكان وبزاطم — تشكيلة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/p/DeIHLMAjqTp/", "sizes": [], "colors": [], "badge": "new", "likes": 31, "desc": ""}, {"id": "ig7", "name": "جاكيط شتوية زرقاء", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Dg3C3bAtQ_Z/", "sizes": [], "colors": [], "badge": "", "likes": 24, "desc": ""}, {"id": "ig8", "name": "ساك وردي أنيق", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DgdVHBgAcrX/", "sizes": [], "colors": [], "badge": "", "likes": 58, "desc": ""}, {"id": "ig9", "name": "حوايج جداد في المحل", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DgQiHLJu3f3/", "sizes": [], "colors": [], "badge": "", "likes": 6, "desc": ""}, {"id": "ig10", "name": "أحذية رجالية — تشكيلة", "cat": "men", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DgGRqImOUik/", "sizes": [], "colors": [], "badge": "", "likes": 16, "desc": ""}, {"id": "ig11", "name": "سبرديلة بيج", "cat": "shoes", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DgDGyLxuDyX/", "sizes": [], "colors": [], "badge": "", "likes": 8, "desc": ""}, {"id": "ig12", "name": "صابو بني أنيق", "cat": "shoes", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DgDFWKGud-g/", "sizes": [], "colors": [], "badge": "", "likes": 9, "desc": ""}, {"id": "ig13", "name": "سلسلة فضية بفراشة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Df8KsGxOqwD/", "sizes": [], "colors": [], "badge": "", "likes": 12, "desc": ""}, {"id": "ig14", "name": "أونصومبل بني", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Df8KO36uwXi/", "sizes": [], "colors": [], "badge": "", "likes": 13, "desc": ""}, {"id": "ig15", "name": "سلسلة ذهبية بخمسة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Df24o5IO3Z6/", "sizes": [], "colors": [], "badge": "", "likes": 11, "desc": ""}, {"id": "ig16", "name": "قلادة أنيقة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Df22BsAOoa7/", "sizes": [], "colors": [], "badge": "", "likes": 4, "desc": ""}, {"id": "ig17", "name": "براسلي كوبل", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Df21GTXuDNE/", "sizes": [], "colors": [], "badge": "", "likes": 13, "desc": ""}, {"id": "ig18", "name": "خواتم ذهبية — علبة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Dfpj2XMuvE6/", "sizes": [], "colors": [], "badge": "", "likes": 11, "desc": ""}, {"id": "ig19", "name": "طقم مجوهرات ذهبي", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Dfnc_P-O4ys/", "sizes": [], "colors": [], "badge": "", "likes": 11, "desc": ""}, {"id": "ig20", "name": "تريكوات شتوية ملونة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfkjSJfONpE/", "sizes": [], "colors": [], "badge": "", "likes": 16, "desc": ""}, {"id": "ig21", "name": "معطف كشمير رمادي", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfaKNr3OhYz/", "sizes": [], "colors": [], "badge": "", "likes": 11, "desc": ""}, {"id": "ig22", "name": "أونصومبل رياضي رمادي", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfS54xMO5tN/", "sizes": [], "colors": [], "badge": "", "likes": 11, "desc": ""}, {"id": "ig23", "name": "أونصومبلات رياضية", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfS5sOWOc0F/", "sizes": [], "colors": [], "badge": "", "likes": 14, "desc": ""}, {"id": "ig24", "name": "خواتم ذهبية في علبة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfSaPTyu4Qn/", "sizes": [], "colors": [], "badge": "", "likes": 16, "desc": ""}, {"id": "ig25", "name": "خاتم ذهبي بحجرة كبيرة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfSaDnUOrzF/", "sizes": [], "colors": [], "badge": "", "likes": 16, "desc": ""}, {"id": "ig26", "name": "أونصومبل تونيك وسروال واسع", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DfIkgTfuBF2/", "sizes": [], "colors": [], "badge": "", "likes": 19, "desc": ""}, {"id": "ig28", "name": "تنانير كارو", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DewjdVRuHX3/", "sizes": [], "colors": [], "badge": "", "likes": 22, "desc": ""}, {"id": "ig29", "name": "جاكيط جلد قصيرة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Deu-OgMoXC8/", "sizes": [], "colors": [], "badge": "", "likes": 23, "desc": ""}, {"id": "ig30", "name": "أونصومبل تونيك طويل", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Depql94Ozop/", "sizes": [], "colors": [], "badge": "", "likes": 14, "desc": ""}, {"id": "ig31", "name": "شالات كشمير", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/Delx6JYue95/", "sizes": [], "colors": [], "badge": "", "likes": 21, "desc": ""}, {"id": "ig32", "name": "أونصومبل رياضي أسود", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DejO3iyukbt/", "sizes": [], "colors": [], "badge": "", "likes": 15, "desc": ""}, {"id": "ig33", "name": "جاكيط شتوية بوجهين", "cat": "men", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DeczdyFOhqb/", "sizes": [], "colors": [], "badge": "", "likes": 19, "desc": ""}, {"id": "ig35", "name": "جاكيط سوداء منتفخة", "cat": "men", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DeP5rrWOBFf/", "sizes": [], "colors": [], "badge": "", "likes": 24, "desc": ""}, {"id": "ig36", "name": "جاكيط رجالية بوجهين", "cat": "men", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DeP3aUEufQf/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}, {"id": "ig37", "name": "سروال واسع مريح", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DeP28uzu1qA/", "sizes": [], "colors": [], "badge": "", "likes": 17, "desc": ""}, {"id": "ig38", "name": "سراويل واسعة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DePdVAIuzJJ/", "sizes": [], "colors": [], "badge": "", "likes": 19, "desc": ""}, {"id": "ig39", "name": "سراويل رياضية واسعة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DePcUW2O-mT/", "sizes": [], "colors": [], "badge": "", "likes": 30, "desc": ""}, {"id": "ig40", "name": "طقم مجوهرات بحجارة سوداء", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DeIMjgnOXOr/", "sizes": [], "colors": [], "badge": "", "likes": 34, "desc": ""}, {"id": "ig43", "name": "ساك صغير كارو بني", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdttmpkuDoL/", "sizes": [], "colors": [], "badge": "", "likes": 29, "desc": ""}, {"id": "ig44", "name": "لبسة نسائية أنيقة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdtsrNhOf8M/", "sizes": [], "colors": [], "badge": "", "likes": 26, "desc": ""}, {"id": "ig45", "name": "أطقم مجوهرات للهدايا", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdkOT1AtFMb/", "sizes": [], "colors": [], "badge": "", "likes": 31, "desc": ""}, {"id": "ig46", "name": "سلسلة باللؤلؤ الأبيض", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdkOG_TN8sh/", "sizes": [], "colors": [], "badge": "", "likes": 27, "desc": ""}, {"id": "ig47", "name": "أطقم مجوهرات في علب", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdkN-33Nm6R/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}, {"id": "ig48", "name": "أطقم مجوهرات ملونة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdkNp95N6c6/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}, {"id": "ig49", "name": "براسليات ذهبية", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdkNRAmN7z9/", "sizes": [], "colors": [], "badge": "", "likes": 18, "desc": ""}, {"id": "ig51", "name": "عطر ASA Escada Taj", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdcDEmouArX/", "sizes": [], "colors": [], "badge": "", "likes": 14, "desc": ""}, {"id": "ig52", "name": "سراويل جينز واسعة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdZ-FouNQRB/", "sizes": [], "colors": [], "badge": "", "likes": 16, "desc": ""}, {"id": "ig53", "name": "عباية بنية بالحجاب", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdZ5HkNO6sw/", "sizes": [], "colors": [], "badge": "", "likes": 15, "desc": ""}, {"id": "ig54", "name": "أحذية — تشكيلة جديدة", "cat": "shoes", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdUvka0NhIk/", "sizes": [], "colors": [], "badge": "", "likes": 18, "desc": ""}, {"id": "ig55", "name": "بليزر نسائي بألوان", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdUbSjUuODZ/", "sizes": [], "colors": [], "badge": "", "likes": 21, "desc": ""}, {"id": "ig56", "name": "عطر Kayali Marshmallow", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdUOedpOG4L/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}, {"id": "ig57", "name": "ترانش طويل بني", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdTeGUKOzfY/", "sizes": [], "colors": [], "badge": "", "likes": 24, "desc": ""}, {"id": "ig58", "name": "عطور صغيرة — تشكيلة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdSLAaENE-x/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}, {"id": "ig59", "name": "حوايج نسائية جديدة", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdSJN54uhng/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}, {"id": "ig60", "name": "تريكو برقبة عالية", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdREmWnudVB/", "sizes": [], "colors": [], "badge": "", "likes": 23, "desc": ""}, {"id": "ig61", "name": "سيكان صغار ملونين", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdPpfhltsbq/", "sizes": [], "colors": [], "badge": "", "likes": 23, "desc": ""}, {"id": "ig62", "name": "سيكان في المحل", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdPpOlVNDyj/", "sizes": [], "colors": [], "badge": "", "likes": 21, "desc": ""}, {"id": "ig63", "name": "سيكان نسائية — تشكيلة", "cat": "accessories", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdPoH7vtrgx/", "sizes": [], "colors": [], "badge": "", "likes": 27, "desc": ""}, {"id": "ig64", "name": "أونصومبلات بلونين", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdPnKQGt1xW/", "sizes": [], "colors": [], "badge": "", "likes": 29, "desc": ""}, {"id": "ig65", "name": "لبسة أنيقة من فراح شوب", "cat": "women", "price": null, "oldPrice": null, "img": "", "ig": "https://www.instagram.com/reel/DdPlt0ttl9c/", "sizes": [], "colors": [], "badge": "", "likes": 25, "desc": ""}];
 function seedState(){return{v:1,products:NEWARRIVALS.concat(BAGS,IGSEED),cats:CATS0.slice(),orders:[],reviews:[],cart:[],favs:[],profile:{name:"",phone:"",city:"",addr:"",gmail:""},
-settings:{bank:"",delivery:[30,50,70,100]},adminHash:"",visits:[],lang:"da",notifOn:false,seenNotif:0}}
+settings:{bank:"",delivery:[30,50,70,100],notifyEmail:"",notifyPhone:""},adminHash:"",visits:[],lang:"da",notifOn:false,seenNotif:0}}
 var S;
 try{S=JSON.parse(localStorage.getItem("farahshop_v1"))||seedState()}catch(e){S=seedState()}
 if(!S.products||!S.products.length)S=seedState();
@@ -567,7 +598,7 @@ function renderCats(){
   document.getElementById("catList").innerHTML=S.cats.map(function(c){
     var n=S.products.filter(function(p){return p.cat===c.id}).length;
     var first=S.products.filter(function(p){return p.cat===c.id&&p.img})[0];
-    return '<button class="arow" style="width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px" onclick="setCat(\''+c.id+'\')">'+
+    return '<button class="arow" style="width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px" onclick="setCat(\''+c.id+'\')">'+
     (first?'<img src="'+esc(first.img)+'" alt="">':'<span class="noimg">ف</span>')+
     '<span class="grow"><h4>'+esc(catName(c.id))+'</h4><span class="meta">'+n+" "+t("products")+'</span></span><b style="color:var(--gold)">‹</b></button>'}).join("");
 }
@@ -586,10 +617,28 @@ function sizesOf(p){
   if(p.sizes&&p.sizes.length)return p.sizes;
   return {women:["S","M","L","XL","XXL"],men:["S","M","L","XL","XXL"],underwear:["S","M","L","XL"],shoes:["36","37","38","39","40","41","42","43","44"],kids:["2","4","6","8","10","12"]}[p.cat]||[];
 }
+var COLOR_HEX={"عنابي":"#6d1220","أبيض":"#ffffff","أسود":"#1c1c1e","أزرق غامق":"#1e3a5f","أزرق فاتح":"#9fc7e8","أزرق":"#2f6fb2","وردي":"#f2a7bb","رمادي":"#9a9a9a","أخضر زيتوني":"#6b7c3f","أخضر":"#3d7a44","بني":"#7a4a2b","بيج منقوش":"#d9c3a5","بيج":"#dcc7a8","أحمر":"#b3261e","أصفر":"#e8c33a","ذهبي":"#c9a24b","فضي":"#c0c0c8","بنفسجي":"#7a4a9e","برتقالي":"#e07b2a","كريمي":"#f3e9d2","زيتوني":"#6b7c3f"};
+function colorBg(name){
+  var parts=String(name).split(/\s+و(?=[\u0600-\u06FF])|\s+و\s+/).map(function(x){return x.trim()}).filter(Boolean);
+  var hex=parts.map(function(x){return COLOR_HEX[x]});
+  if(hex.some(function(x){return !x}))return "";
+  if(hex.length===1)return hex[0];
+  return "linear-gradient(135deg,"+hex[0]+" 50%,"+hex[1]+" 50%)";
+}
 function cardOpts(p){
   var cs=p.colors||[],sz=sizesOf(p),c=cSel[p.id]||(cSel[p.id]={color:cs.length===1?cs[0]:"",size:sz.length===1?sz[0]:""});
-  function row(k,list){return '<div class="optrow" style="margin:6px 0">'+list.map(function(v){return '<button class="opt'+(c[k]===v?" on":"")+'" onclick="cardPick(this,\''+p.id+"','"+k+"','"+esc(v)+'\')">'+esc(trn(v))+"</button>"}).join("")+"</div>"}
-  return '<div class="copts">'+(cs.length?row("color",cs):"")+(sz.length&&(!cs.length||c.color)?row("size",sz):"")+"</div>";
+  var h='<div class="copts">';
+  if(cs.length){
+    h+='<div class="optrow">'+cs.map(function(v){
+      var bg=colorBg(v);
+      if(bg)return '<button class="swatch'+(c.color===v?" on":"")+'" style="background:'+bg+'" title="'+esc(trn(v))+'" aria-label="'+esc(trn(v))+'" onclick="cardPick(this,\''+p.id+"','color','"+esc(v)+'\')"></button>';
+      return '<button class="opt'+(c.color===v?" on":"")+'" onclick="cardPick(this,\''+p.id+"','color','"+esc(v)+'\')">'+esc(trn(v))+"</button>";
+    }).join("")+"</div>";
+    h+='<div class="cselname">'+esc(c.color?trn(c.color):t("chooseColor"))+"</div>";
+  }
+  if(sz.length&&(!cs.length||c.color))
+    h+='<div class="optrow" style="margin-top:5px">'+sz.map(function(v){return '<button class="opt'+(c.size===v?" on":"")+'" onclick="cardPick(this,\''+p.id+"','size','"+esc(v)+'\')">'+esc(trn(v))+"</button>"}).join("")+"</div>";
+  return h+"</div>";
 }
 function cardPick(btn,id,k,v){cSel[id][k]=v;btn.closest(".copts").outerHTML=cardOpts(prod(id))}
 function openDetail(id){
@@ -601,9 +650,9 @@ function openDetail(id){
   var h=sheetHead(esc(catName(p.cat)))+'<div class="dimg">'+media+badgeHtml(p)+"</div>"+
   (p.img2?'<div class="dimg"><img src="'+esc(p.img2)+'" alt="'+esc(trn(p.name))+' — '+t("color")+'"></div>':"")+
   '<h3 class="dtitle">'+esc(trn(p.name))+"</h3>"+(r.length?starsHtml(avgOf(id),r.length):"")+priceHtml(p)+
-  (p.desc?'<p style="font-weight:600;color:#5c3a40;line-height:1.8">'+esc(p.desc)+"</p>":"");
+  (p.desc?'<p style="font-weight:600;color:var(--body2);line-height:1.8">'+esc(p.desc)+"</p>":"");
   if(sizesOf(p).length)h+='<div class="fld"><label>'+t("size")+'</label><div class="optrow" id="sizeRow">'+sizesOf(p).map(function(s){return '<button class="opt'+(dSel.size===s?" on":"")+'" onclick="pickOpt(this,\'size\',\''+esc(s)+'\')">'+esc(trn(s))+"</button>"}).join("")+"</div></div>";
-  if(p.colors&&p.colors.length)h+='<div class="fld"><label>'+t("color")+'</label><div class="optrow" id="colorRow">'+p.colors.map(function(s){return '<button class="opt'+(dSel.color===s?" on":"")+'" onclick="pickOpt(this,\'color\',\''+esc(s)+'\')">'+esc(trn(s))+"</button>"}).join("")+"</div></div>";
+  if(p.colors&&p.colors.length)h+='<div class="fld"><label>'+t("color")+'</label><div class="optrow" id="colorRow">'+p.colors.map(function(s){var bg=colorBg(s);return '<button class="opt'+(dSel.color===s?" on":"")+'" onclick="pickOpt(this,\'color\',\''+esc(s)+'\')">'+(bg?'<span class="cdot" style="background:'+bg+'"></span>':"")+esc(trn(s))+"</button>"}).join("")+"</div></div>";
   if(!sizesOf(p).length&&(!p.colors||!p.colors.length))h+='<p style="font-weight:700;color:var(--mut);font-size:13.5px">'+t("sizeNote")+"</p>";
   h+='<div class="fld"><label>'+t("qty")+'</label><span class="qty"><button onclick="dQty(-1)">−</button><b id="dQtyV">1</b><button onclick="dQty(1)">+</button></span></div>'+
   '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="addToCart(\''+id+'\',true)">'+t("add")+'</button>'+
@@ -993,7 +1042,7 @@ function saveProduct(){
 function delProduct(id){
   var p=prod(id);
   openSheet(sheetHead("مسح منتوج")+'<p style="font-weight:800">متأكدة تمسحي «'+esc(p.name)+'»؟</p>'+
-   '<button class="btn full" style="background:#b3261e" onclick="S.products=S.products.filter(function(x){return x.id!==\''+id+'\'});save();closeSheet();renderAdmin();pushCatalog()">إيه، مسحي</button>'+
+   '<button class="btn full" style="background:#b3261e;color:#fff" onclick="S.products=S.products.filter(function(x){return x.id!==\''+id+'\'});save();closeSheet();renderAdmin();pushCatalog()">إيه، مسحي</button>'+
    '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا</button>');
 }
 function aCats(){
@@ -1019,7 +1068,7 @@ function aOrders(){
      return '<div style="border-bottom:1px solid var(--line);padding:12px 0"><b>'+o.code+" — "+esc(o.name)+'</b>'+
      '<div class="meta" style="color:var(--mut);font-weight:700;font-size:13px;line-height:1.9">'+esc(o.phone)+" · "+esc(o.city)+" · "+esc(o.addr)+"<br>"+o.items.map(function(it){return esc(it.name)+" × "+it.qty}).join("، ")+
      "<br>المجموع: "+o.total+" درهم · الدفع: "+({cod:"كاش عند التوصيل",before:"قبل التوصيل",bank:"تحويل بنكي"}[o.pay])+
-     (o.note?"<br>ملاحظة: "+esc(o.note):"")+"</div>"+
+     (o.note?"<br>ملاحظة: "+esc(o.note):"")+(o.notify?"<br>الإشعار: "+esc(notifyText(o.notify)):"")+"</div>"+
      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><select class="stsel" onchange="setOrderStatus(\''+o.id+'\',this.value)">'+
      [0,1,2,3].map(function(i){return '<option value="'+i+'"'+(o.status===i?" selected":"")+">"+t("st"+i)+"</option>"}).join("")+"</select>"+
      '<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">الفاتورة</button>'+
@@ -1067,7 +1116,31 @@ function aSettings(){
    '<div class="apanel"><h3>أثمنة التوصيل (درهم)</h3><div class="frow">'+
    ["قريب","متوسط","بعيد","بعيد بزاف"].map(function(z,i){return '<div class="fld"><label>'+z+'</label><input id="del'+i+'" type="number" min="0" value="'+S.settings.delivery[i]+'"></div>'}).join("")+"</div>"+
    '<button class="btn full" onclick="saveDelivery()">حفظي</button></div>'+
+   '<div class="apanel"><h3>إشعار الطلبات الجديدة</h3>'+
+   '<p style="font-weight:700;color:var(--mut);font-size:13.5px;line-height:1.9">ملي يوصل طلب جديد، كيتصيفط إشعار للجيمايل. أول مرة غادي توصلك رسالة تفعيل من FormSubmit: بركي على Activate Form مرة وحدة وصافي. الواتساب كيخدم ملي يتحط مفتاح CallMeBot في Vercel.</p>'+
+   '<div class="fld"><label>جيمايل الإشعارات</label><input id="setNotifyEmail" type="email" placeholder="bakhouyafatima2@gmail.com" value="'+esc(S.settings.notifyEmail||"")+'"></div>'+
+   '<div class="fld"><label>نمرة واتساب الإشعارات</label><input id="setNotifyPhone" type="tel" placeholder="+212 646-529098" value="'+esc(S.settings.notifyPhone||"")+'"></div>'+
+   '<button class="btn full" onclick="saveNotifySettings()">حفظي</button>'+
+   '<button class="btn soft full" style="margin-top:9px" onclick="testNotify(this)">صيفطي إشعار تجريبي</button>'+
+   '<div id="notifyResult" style="font-weight:800;font-size:13.5px;margin-top:10px;line-height:1.9"></div></div>'+
    '<div class="apanel"><h3>كود الأدمين</h3><p>الكود هو ADMIN_KEY. بدليه من Vercel.</p></div>';
+}
+function saveNotifySettings(){
+  S.settings.notifyEmail=document.getElementById("setNotifyEmail").value.trim();
+  S.settings.notifyPhone=document.getElementById("setNotifyPhone").value.trim();
+  save();pushCatalog();toast("تحفظات إعدادات الإشعارات.");
+}
+function notifyText(n){
+  if(!n)return "";
+  var m={sent:"تصيفط ✓",activation:"خاص التفعيل من الجيمايل (Activate Form)",failed:"ما تصيفطش",off:"مطفي","needs-key":"خاص مفتاح CallMeBot في Vercel"};
+  return "الجيمايل: "+(m[n.email]||n.email||"—")+" · واتساب: "+(m[n.whatsapp]||n.whatsapp||"—");
+}
+function testNotify(btn){
+  btn.disabled=true;
+  adminApi("/api/orders",{method:"POST",body:{action:"testNotify"}}).then(function(r){
+    document.getElementById("notifyResult").textContent=notifyText(r.notify);
+    btn.disabled=false;
+  }).catch(function(e){document.getElementById("notifyResult").textContent=e;btn.disabled=false});
 }
 function saveDelivery(){
   S.settings.delivery=[0,1,2,3].map(function(i){return Number(document.getElementById("del"+i).value)||0});
@@ -1154,7 +1227,7 @@ refreshOrders();
 /* pas de bouton de téléchargement à l'intérieur de l'application */
 if(/FarahClient|FarahAdmin|; wv\)/.test(navigator.userAgent))document.getElementById("getApp").remove();
 
-function toggleDark(){var d=document.documentElement.classList.toggle("dark");localStorage.setItem("fsDark",d?"1":"")}
+function toggleDark(){var d=document.documentElement.classList.toggle("dark");localStorage.setItem("fsDark",d?"1":"");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"#171013":"#5b1220"}
 if(localStorage.getItem("fsDark"))document.documentElement.classList.add("dark");
 
 /* ---------- رسم المبيعات ---------- */
@@ -1203,7 +1276,7 @@ setInterval(function(){
   if(/FarahAdmin/.test(navigator.userAgent))return;
   var id=localStorage.getItem("fsChat");
   if(!id){id="c"+Array.from(crypto.getRandomValues(new Uint8Array(20)),function(n){return (n%36).toString(36)}).join("");localStorage.setItem("fsChat",id)}
-  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60">💬</button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:#fff;border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
+  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60">💬</button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:var(--surface);border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
   var box=document.getElementById("chatBox"),log=document.getElementById("chatLog"),inp=document.getElementById("chatIn"),last="";
   function show(m){var h=bubbles([{f:"ai",t:"مرحبا 🌸 كيفاش نقدر نعاونك؟"}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
   function load(){if(!box.hidden&&!document.hidden)api("/api/chat?id="+id).then(show).catch(function(){})}

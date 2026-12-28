@@ -1,4 +1,4 @@
-const { db, cors, isAdmin, body, notify, mail, rateLimit, getCatalog } = require('./_lib');
+const { db, cors, isAdmin, body, notifyOrder, rateLimit, getCatalog } = require('./_lib');
 // numéro de facture unique et croissant
 async function number(r, o) {
   if (!o.invoice) o.invoice = 'F-' + new Date(o.at).getFullYear() + '-' + String(await r.incr('invoiceSeq')).padStart(5, '0');
@@ -22,8 +22,16 @@ module.exports = async (req, res) => {
   try {
     const r = await db();
     if (req.method === 'POST') {
-      if (!(await rateLimit(r, req, 'order', 10, 3600))) return res.status(429).json({ error: 'limit' });
       const input = body(req);
+      if (input.action === 'testNotify') {
+        if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+        if (!(await rateLimit(r, req, 'testNotify', 5, 3600))) return res.status(429).json({ error: 'limit' });
+        const catalog = await getCatalog(r);
+        const notify = await notifyOrder(catalog && catalog.settings,
+          '🔔 إشعار تجريبي — فراح شوب', ['هادي غير تجربة: إشعارات الطلبات الجديدة خدامة.']);
+        return res.status(200).json({ ok: true, notify });
+      }
+      if (!(await rateLimit(r, req, 'order', 10, 3600))) return res.status(429).json({ error: 'limit' });
       if (!/^o\d+$/.test(input.id) || !input.name || !input.phone || !Array.isArray(input.items) ||
           !input.items.length || input.items.length > 50 || JSON.stringify(input).length > 8000)
         return res.status(400).json({ error: 'data' });
@@ -64,8 +72,12 @@ module.exports = async (req, res) => {
       await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
       for (const [name, qty] of Object.entries(wanted))
         if (stock[name] != null) await r.hIncrBy('stock', name, -qty);
-      await mail('🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH', 'دخلي للأدمن باش تشوفي الطلب:\nhttps://farah-shop-www.vercel.app');
-      await notify('🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH\nhttps://farah-shop-www.vercel.app');
+      o.notify = await notifyOrder(catalog.settings,
+        '🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH',
+        ['رقم الطلب: ' + o.code, 'المجموع: ' + o.total + ' درهم (التوصيل ' + o.delivery + ')',
+         'المنتوجات: ' + items.map(i => i.name + (i.color ? ' — ' + i.color : '') + (i.size ? ' — ' + i.size : '') + ' × ' + i.qty).join('، '),
+         'دخلي للأدمين باش تشوفي التفاصيل.']);
+      await r.hSet('orders', o.id, JSON.stringify(o));
       return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal, delivery, zone });
     }
     // suivi public : seulement le statut et le numéro de facture

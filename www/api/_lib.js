@@ -61,24 +61,68 @@ exports.sanitizeCatalog = input => {
     gmail: str(r.gmail, 120), stars: Math.min(5, Math.max(1, parseInt(r.stars, 10) || 0)),
     text: str(r.text, 600), at: Number(r.at) || Date.now()
   })).filter(r => r.id && r.pid && r.text);
-  return { products, cats, settings: { bank: str((c.settings || {}).bank, 600), delivery }, reviews, updatedAt: Date.now() };
+  const notifyEmail = str((c.settings || {}).notifyEmail, 120).trim().toLowerCase();
+  const notifyPhone = str((c.settings || {}).notifyPhone, 30).replace(/[^+\d]/g, '');
+  return { products, cats, settings: { bank: str((c.settings || {}).bank, 600), delivery,
+    notifyEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notifyEmail) ? notifyEmail : '',
+    notifyPhone: notifyPhone.replace(/\D/g, '').length >= 9 ? notifyPhone : '' }, reviews, updatedAt: Date.now() };
 };
 
-// message WhatsApp à la propriétaire ; sans donnée personnelle de la cliente
-exports.notify = async text => {
-  const { WA_PHONE: p, WA_APIKEY: k } = process.env;
-  if (!p || !k) return;
+// إشعار طلب جديد للمالكة: جيمايل فابور بلا مفتاح (FormSubmit، تفعيل مرة وحدة
+// من جيمايلها) + واتساب CallMeBot إلا تحط المفتاح في Vercel + Gmail SMTP إلا تضبط.
+// بلا معلومات شخصية ديال الزبونة: غير رقم الطلب والمجموع والمنتوجات.
+const SITE = 'https://farah-shop-www.vercel.app';
+const DEFAULT_EMAIL = 'bakhouyafatima2@gmail.com';
+const DEFAULT_PHONE = '212646529098';
+
+async function mailFormSubmit(to, subject, lines) {
   try {
-    await fetch('https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(p) + '&apikey=' + encodeURIComponent(k) + '&text=' + encodeURIComponent(text), { signal: AbortSignal.timeout(6000) });
-  } catch (e) {}
-};
+    const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(process.env.FORMSUBMIT_ALIAS || to), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+        Origin: SITE, Referer: SITE + '/', 'User-Agent': 'FarahShop/1.0' },
+      body: JSON.stringify({ _subject: subject, _template: 'table', _captcha: 'false', _url: SITE,
+        'الطلب': lines.join('\n'), 'الأدمين': SITE }),
+      signal: AbortSignal.timeout(8000)
+    });
+    const data = await r.json().catch(() => ({}));
+    if (String(data.success) === 'true') return 'sent';
+    if (/activ/i.test(String(data.message || ''))) return 'activation';
+    return 'failed';
+  } catch (e) { return 'failed'; }
+}
 
-// e-mail à la propriétaire via son propre compte Gmail
-exports.mail = async (subject, text) => {
+async function mailGmail(subject, text) {
   const { GMAIL_USER: user, GMAIL_APP_PASSWORD: pass } = process.env;
-  if (!user || !pass) return;
+  if (!user || !pass) return 'off';
   try {
     const t = require('nodemailer').createTransport({ service: 'gmail', auth: { user, pass: pass.replace(/\s/g, '') } });
     await t.sendMail({ from: user, to: user, subject, text });
-  } catch (e) { console.error('mail', e.message); }
+    return 'sent';
+  } catch (e) { console.error('mail', e.message); return 'failed'; }
+}
+
+async function whatsApp(phone, text) {
+  const k = process.env.WA_APIKEY;
+  if (!k) return 'needs-key';
+  try {
+    const r = await fetch('https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(phone) +
+      '&apikey=' + encodeURIComponent(k) + '&text=' + encodeURIComponent(text),
+      { signal: AbortSignal.timeout(8000) });
+    return r.ok ? 'sent' : 'failed';
+  } catch (e) { return 'failed'; }
+}
+
+// settings: إعدادات الكتالوج (notifyEmail / notifyPhone)؛ الفراغ = النمرة والجيمايل اللي في الصفحة
+exports.notifyOrder = async (settings, subject, lines) => {
+  const st = settings || {};
+  const email = process.env.NOTIFY_EMAIL || st.notifyEmail || DEFAULT_EMAIL;
+  const phone = String(process.env.WA_PHONE || st.notifyPhone || DEFAULT_PHONE).replace(/\D/g, '');
+  const text = lines.join('\n') + '\n' + SITE;
+  const [gmail, form, wa] = await Promise.all([
+    mailGmail(subject, text),
+    mailFormSubmit(email, subject, lines),
+    whatsApp(phone, subject + '\n' + text)
+  ]);
+  return { email: gmail === 'sent' ? 'sent' : form, whatsapp: wa, at: Date.now() };
 };
