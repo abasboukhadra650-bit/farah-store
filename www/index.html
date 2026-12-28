@@ -455,8 +455,6 @@ html.dark .missbar{background:#38301c;color:#eed18c}
     <div class="hicons">
       <button class="iconbtn" onclick="toggleDark()" aria-label="Dark mode"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></button>
       <button class="iconbtn" onclick="openNotifs()" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="notifBdg" style="display:none"></span></button>
-      <button class="iconbtn" onclick="showPage('fav')" aria-label="Favorites"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.8 4.6a5 5 0 0 0-7.1 0L12 5.3l-.7-.7a5 5 0 1 0-7.1 7.1L12 19.5l7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="bdg" id="favBdg" style="display:none"></span></button>
-      <button class="iconbtn" onclick="openCart()" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg><span class="bdg" id="cartBdg" style="display:none"></span></button>
     </div>
   </div>
   <nav class="tabs" id="catTabs"></nav>
@@ -475,11 +473,10 @@ html.dark .missbar{background:#38301c;color:#eed18c}
     </div>
     <img src="assets/logo.jpg" alt="Farah Shop">
   </section>
-  <div class="circles" id="catCircles"></div>
   <div class="perks" id="perks"></div>
   <section id="offerBanner"></section>
 
-  <section id="couponSec"></section><section class="sec" id="forYouSec"></section><section class="sec" id="popSec"></section><section class="sec" id="newSec"></section>
+  <section class="sec" id="forYouSec"></section><section class="sec" id="popSec"></section><section class="sec" id="newSec"></section>
   <section class="sec" id="saleSec"></section>
 
   <section class="sec" id="shopSec">
@@ -671,11 +668,10 @@ search:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="curr
 bell:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'};
 function cartCount(){return S.cart.reduce(function(a,c){return a+c.qty},0)}
 function badges(){
-  var cb=document.getElementById("cartBdg"),fb=document.getElementById("favBdg"),nb=document.getElementById("notifBdg");
-  cb.style.display=cartCount()?"grid":"none";cb.textContent=cartCount();
-  fb.style.display=S.favs.length?"grid":"none";fb.textContent=S.favs.length;
-  var nn=notifItems().length-(S.seenNotif||0);nb.style.display=nn>0?"grid":"none";nb.textContent=nn>0?nn:"";
+  var nb=document.getElementById("notifBdg");
+  if(nb){var nn=notifItems().length-(S.seenNotif||0);nb.style.display=nn>0?"grid":"none";nb.textContent=nn>0?nn:""}
   var bc=document.getElementById("bnavCart");if(bc){bc.style.display=cartCount()?"grid":"none";bc.textContent=cartCount()}
+  var bf=document.getElementById("bnavFav");if(bf){bf.style.display=S.favs.length?"grid":"none";bf.textContent=S.favs.length}
 }
 function priceHtml(p){
   if(p.price==null||p.price==="")return '<div class="price"><span class="soon">'+t("soon")+"</span></div>";
@@ -771,19 +767,6 @@ var _phIdx=0;setInterval(function(){var i=document.getElementById("searchInp");i
   var names=S.products.map(function(p){return trn(p.name)}).filter(Boolean);if(!names.length)return;
   i.placeholder=t2("searchFor")+" \u00ab"+names[_phIdx++%names.length]+"\u00bb"},3200);
 function circleImg(list){var p=list.filter(function(x){return x.img})[0];return p?p.img:""}
-function renderCircles(){
-  var el=document.getElementById("catCircles");if(!el)return;
-  var items=[];
-  var news=S.products.filter(function(p){return p.badge==="new"});
-  if(news.length)items.push({k:"new",name:t("newB"),img:circleImg(news),act:"setBrowse('new')",on:fBrowse==="new"});
-  var sales=S.products.filter(function(p){return discPct(p)>0});
-  if(sales.length)items.push({k:"sale",name:t("saleB"),img:circleImg(sales),act:"setBrowse('sale')",on:fBrowse==="sale"});
-  S.cats.forEach(function(c){var list=S.products.filter(function(p){return p.cat===c.id});
-    if(list.length)items.push({k:c.id,name:catName(c.id),img:circleImg(list),act:"setCat('"+c.id+"')",on:curCat===c.id&&!fBrowse})});
-  el.innerHTML=items.map(function(x){return '<button class="circle'+(x.on?" on":"")+'" onclick="'+x.act+'"><span class="ring">'+
-    (x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy">':'<span class="cinit">'+esc(x.name.slice(0,1))+'</span>')+
-    '</span>'+esc(x.name)+'</button>'}).join("");
-}
 function setBrowse(b){fBrowse=b;curCat="all";showPage("home");renderHome();document.getElementById("shopSec").scrollIntoView({behavior:"smooth"})}
 function renderBanner(){
   var el=document.getElementById("offerBanner");if(!el)return;
@@ -791,16 +774,10 @@ function renderBanner(){
   var sales=S.products.filter(function(p){return discPct(p)>0});
   var claim=/تخفيض|خصم|تنزيل|%|solde|promo|sale|discount/i.test((b.title||"")+" "+(b.text||""));
   if(b.on&&b.title&&!(claim&&!sales.length&&!pr))slides.push({title:b.title,text:b.text||"",img:circleImg(sales.length?sales:S.products),act:sales.length?"setBrowse('sale')":"document.getElementById('shopSec').scrollIntoView({behavior:'smooth'})",go:t(sales.length?"shopSale":"shopNow2")});
-  var news=S.products.filter(function(p){return p.badge==="new"});
-  if(news.length)slides.push({title:t("newT").replace(/<[^>]+>/g,""),text:catName(news[0].cat),img:circleImg(news),act:"setBrowse('new')",go:t("shopNow2")});
-  if(sales.length)slides.push({title:t("saleT").replace(/<[^>]+>/g,""),text:"−"+Math.max.apply(null,sales.map(discPct))+"%",img:circleImg(sales),act:"setBrowse('sale')",go:t("shopSale")});
-  if(pr)slides.push({title:"−"+Number(pr.percent)+"%",text:pr.text||t2("coupon"),img:circleImg(S.products),act:"copyPromo()",go:pr.code});
-  if(!slides.length){el.innerHTML="";document.getElementById("couponSec").innerHTML="";return}
+  if(!slides.length){el.innerHTML="";return}
   el.innerHTML='<div class="carousel" id="heroCar" onscroll="carDots(this)">'+slides.map(function(x){
     return '<button class="slide" onclick="'+x.act+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy">':"")+'<span class="shade"></span><span class="tx2"><h2>'+esc(x.title)+'</h2><p>'+esc(x.text)+'</p><span class="go">'+esc(x.go)+"</span></span></button>"}).join("")+
     '</div><div class="dots" id="carDots">'+slides.map(function(_,i){return '<i class="'+(i===0?"on":"")+'"></i>'}).join("")+"</div>";
-  var cp=document.getElementById("couponSec");
-  cp.innerHTML=pr?'<div class="coupon"><div><b>−'+Number(pr.percent)+'%</b> '+t2("off")+'<div style="font-weight:800;color:var(--mut);font-size:13px">'+t2("coupon")+(pr.minTotal?" · "+t("promoMin")+" "+Number(pr.minTotal)+" "+t("dh"):"")+(pr.endsAt?' · '+t("endsIn")+" "+countdownText(pr.endsAt):"")+'</div></div><button class="code" onclick="copyPromo()">'+esc(pr.code)+"</button></div>":"";
 }
 function carDots(el){var i=Math.round(el.scrollLeft/(el.clientWidth*0.88));var d=document.getElementById("carDots");if(d)Array.prototype.forEach.call(d.children,function(x,j){x.classList.toggle("on",j===Math.abs(i))})}
 function renderHome(){
@@ -811,7 +788,7 @@ function renderHome(){
   document.getElementById("heroSub").textContent=t("heroSub");
   document.getElementById("heroCta").textContent=t("heroCta");
   
-  renderCircles();renderBanner();
+  renderBanner();
   document.getElementById("perks").innerHTML=[[ICONS.truck,"perk1"],[ICONS.cash,"perk2"],[ICONS.swap,"perk3"],[ICONS.chat,"perk4"]].map(function(x){return '<div class="perk">'+x[0]+t(x[1])+"</div>"}).join("")+(S.settings.deliveryDays?'<div class="perk" style="grid-column:1/-1">'+t2("delEst")+" "+esc(S.settings.deliveryDays)+" "+t2("days")+"</div>":"");
   var tabs=[{id:"all",name:t("all")}].concat(S.cats.filter(function(c){return S.products.some(function(p){return p.cat===c.id})}).map(function(c){return{id:c.id,name:catName(c.id)}}));
   document.getElementById("catTabs").innerHTML=tabs.map(function(c){return '<button class="tab'+(curCat===c.id?" on":"")+'" onclick="setCat(\''+c.id+'\')">'+esc(c.name)+"</button>"}).join("");
@@ -844,14 +821,10 @@ function renderHome(){
   if((curSort==="pop"&&!_ordered)||((curSort==="low"||curSort==="high")&&_priced<2))curSort="new";
   document.getElementById("filterBtn").style.display="none";
   document.getElementById("sortChips").innerHTML='<button class="tool" onclick="openFilters()">'+t2("filters")+(_fa?" ("+_fa+")":"")+"</button>"+
-   sorts.map(function(s){return '<button class="tool'+(curSort===s[0]?" on":"")+'" onclick="setSort(\''+s[0]+'\')">'+t(s[1])+"</button>"}).join("")+
-   (sales.length?'<button class="tool'+(fBrowse==="sale"?" on":"")+'" onclick="setBrowse(\'sale\')">'+t2("offers")+"</button>":"");
+   sorts.map(function(s){return '<button class="tool'+(curSort===s[0]?" on":"")+'" onclick="setSort(\''+s[0]+'\')">'+t(s[1])+"</button>"}).join("");
   renderGrid();mountIframes(document.getElementById("newSec"));mountIframes(document.getElementById("saleSec"));
   document.getElementById("infoSec").innerHTML=
-   '<div class="ibox"><h3>'+t("about")+"</h3><p>"+t("aboutTx")+'</p><div class="soc">'+
-   '<a href="https://www.instagram.com/bakhouyafatima2" target="_blank" rel="noopener">Instagram @bakhouyafatima2</a>'+
-   '<a href="https://www.facebook.com/share/1AL12JJwH3/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a>'+
-   '<a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp</a></div></div>'+
+   '<div class="ibox"><h3>'+t("about")+"</h3><p>"+t("aboutTx")+'</p></div>'+
    '<div class="ibox"><h3>'+t("hours")+"</h3><p>"+t("hoursTx")+"</p><h3 style=\"margin-top:14px\">"+t("contact")+"</h3><p>+212 646-529098<br>"+MAIL+"</p></div>"+
    '<div class="ibox"><h3>'+t("delInfo")+"</h3><p>"+t("delTx")+"</p></div>";
   document.getElementById("footAddr").textContent=t("footAddr");
@@ -862,12 +835,13 @@ function renderBnav(){
   var items=[["home",ICONS.home,t("home")],["cats",ICONS.cats,t("cats")],["cart",ICONS.cart,t("cart")],["fav",ICONS.heart,t("fav")],["me",ICONS.me,t("me")]];
   document.getElementById("bnav").innerHTML=items.map(function(x){
     var act=x[0]==="cart"?'openCart()':x[0]==="search"?'focusSearch()':"showPage('"+x[0]+"')";
-    return '<button class="'+(page===x[0]?"on":"")+'" onclick="'+act+'">'+x[1]+x[2]+(x[0]==="cart"?'<span class="bdg" id="bnavCart" style="display:none"></span>':"")+"</button>"}).join("");
+    return '<button class="'+(page===x[0]?"on":"")+'" onclick="'+act+'">'+x[1]+x[2]+(x[0]==="cart"?'<span class="bdg" id="bnavCart" style="display:none"></span>':x[0]==="fav"?'<span class="bdg" id="bnavFav" style="display:none"></span>':"")+"</button>"}).join("");
   badges();
 }
 function focusSearch(){showPage("home");window.scrollTo({top:0,behavior:"smooth"});setTimeout(function(){var i=document.getElementById("searchInp");if(i)i.focus()},350)}
 function showPage(p){
   page=p;
+  var _ct=document.getElementById("catTabs");if(_ct)_ct.style.display=(p==="home")?"flex":"none";
   ["home","fav","cat","me"].forEach(function(x){var el=document.getElementById(x+"Page");if(el)el.style.display="none"});
   var map={home:"homePage",fav:"favPage",cats:"catPage",me:"mePage"};
   document.getElementById(map[p]||"homePage").style.display="block";
@@ -909,12 +883,6 @@ function renderCats(){
     var list=S.products.filter(function(p){return p.cat===c.id}),img=circleImg(list);
     return '<button class="cattile" onclick="setCat(\''+c.id+'\')">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="cinit">'+esc(catName(c.id).slice(0,1))+'</span>')+
      '<span>'+esc(catName(c.id))+'</span><small>'+list.length+" "+t("products")+"</small></button>"}).join("")+"</div>";
-  S.cats.forEach(function(c){
-    var subs=subsOf(c.id);if(!subs.length)return;
-    html+='<section class="sec"><div class="sec-h"><h2 style="font-size:21px">'+esc(catName(c.id))+'</h2><button class="more" onclick="setCat(\''+c.id+'\')">'+t2("seeAll")+' ‹</button></div>'+
-     '<div class="subrail">'+subs.map(function(x){
-       return '<button class="subchip" onclick="setSub(\''+c.id+"','"+x.k+'\')">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy">':"")+esc(trn(x.k))+' <small>'+x.n+"</small></button>"}).join("")+"</div></section>";
-  });
   document.getElementById("catList").innerHTML=html;
 }
 /* ---------- overlays ---------- */
@@ -1578,8 +1546,6 @@ function renderMe(){
   '<button class="btn soft full" onclick="doTrack()">'+t("trackBtn")+'</button><div id="trackRes"></div></div>'+
   ((_a&&_a.orders&&_a.orders.length)?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+_a.orders.map(orderCardHtml).join("")+"</div>":
     my.length?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+my.slice().reverse().map(orderCardHtml).join("")+"</div>":"")+
-  '<div class="apanel"><h3>'+t2("langT")+'</h3><div class="langrow">'+
-   [["da","دارجة"],["ar","عربية"],["fr","Français"],["en","English"]].map(function(x){return '<button class="'+(lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\');renderMe()">'+x[1]+"</button>"}).join("")+"</div></div>"+
   '<div class="menulist">'+
    '<a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp<span class="arr">‹</span></a>'+
    '<a href="https://www.instagram.com/bakhouyafatima2" target="_blank" rel="noopener">Instagram @bakhouyafatima2<span class="arr">‹</span></a>'+
