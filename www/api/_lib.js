@@ -83,7 +83,7 @@ async function mailFormSubmit(to, subject, lines) {
         Origin: SITE, Referer: SITE + '/', 'User-Agent': 'FarahShop/1.0' },
       body: JSON.stringify({ _subject: subject, _template: 'table', _captcha: 'false', _url: SITE,
         'الطلب': lines.join('\n'), 'الأدمين': SITE }),
-      signal: AbortSignal.timeout(8000)
+      signal: AbortSignal.timeout(30000)
     });
     const data = await r.json().catch(() => ({}));
     if (String(data.success) === 'true') return 'sent';

@@ -72,12 +72,16 @@ module.exports = async (req, res) => {
       await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
       for (const [name, qty] of Object.entries(wanted))
         if (stock[name] != null) await r.hIncrBy('stock', name, -qty);
-      o.notify = await notifyOrder(catalog.settings,
+      // الإشعار في الخلفية باش الزبونة ما تتسناش؛ الحالة كتسجل في الطلب
+      const notifyPromise = notifyOrder(catalog.settings,
         '🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH',
         ['رقم الطلب: ' + o.code, 'المجموع: ' + o.total + ' درهم (التوصيل ' + o.delivery + ')',
          'المنتوجات: ' + items.map(i => i.name + (i.color ? ' — ' + i.color : '') + (i.size ? ' — ' + i.size : '') + ' × ' + i.qty).join('، '),
-         'دخلي للأدمين باش تشوفي التفاصيل.']);
-      await r.hSet('orders', o.id, JSON.stringify(o));
+         'دخلي للأدمين باش تشوفي التفاصيل.'])
+        .then(async n => { o.notify = n; await r.hSet('orders', o.id, JSON.stringify(o)); })
+        .catch(() => {});
+      try { require('@vercel/functions').waitUntil(notifyPromise); }
+      catch (e) { await notifyPromise; }
       return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal, delivery, zone });
     }
     // suivi public : seulement le statut et le numéro de facture

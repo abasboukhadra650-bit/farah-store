@@ -1,4 +1,8 @@
 {
   "private": true,
-  "dependencies": { "redis": "^4.7.0", "nodemailer": "^11.4.0" }
+  "dependencies": {
+    "redis": "^4.7.0",
+    "nodemailer": "^11.4.0",
+    "@vercel/functions": "^2.0.0"
+  }
 }
