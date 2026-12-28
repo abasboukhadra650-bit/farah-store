@@ -140,3 +140,32 @@ exports.notifyOrder = async (settings, subject, lines) => {
   ]);
   return { email: gmail === 'sent' ? 'sent' : form, whatsapp: wa, at: Date.now() };
 };
+
+// كود تأكيد التسجيل للزبونة: كيتصيفط غير إلا كان مرسِل مضبوط في Vercel
+// (GMAIL_USER + GMAIL_APP_PASSWORD ديال فاطمة، أو RESEND_API_KEY + MAIL_FROM).
+// بلا مرسِل كيرجع 'off' وما كاين حتى تأكيد كاذب.
+exports.sendCodeMail = async (to, code) => {
+  const subject = 'كود تأكيد حسابك في فراح شوب: ' + code;
+  const text = 'مرحبًا بيك في فراح شوب.\n\nكود التأكيد ديالك هو: ' + code +
+    '\nالكود صالح 10 دقائق. إلا ما طلبتيش التسجيل، تجاهلي هاد الرسالة.';
+  const { GMAIL_USER: user, GMAIL_APP_PASSWORD: pass, RESEND_API_KEY: rk, MAIL_FROM: from } = process.env;
+  if (user && pass) {
+    try {
+      const t = require('nodemailer').createTransport({ service: 'gmail', auth: { user, pass: pass.replace(/\s/g, '') } });
+      await t.sendMail({ from: 'Farah Shop <' + user + '>', to, subject, text });
+      return 'sent';
+    } catch (e) { console.error('code mail', e.message); return 'failed'; }
+  }
+  if (rk && from) {
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + rk, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: [to], subject, text }),
+        signal: AbortSignal.timeout(10000)
+      });
+      return r.ok ? 'sent' : 'failed';
+    } catch (e) { return 'failed'; }
+  }
+  return 'off';
+};
