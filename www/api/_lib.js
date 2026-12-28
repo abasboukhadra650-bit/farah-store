@@ -63,7 +63,16 @@ exports.sanitizeCatalog = input => {
   })).filter(r => r.id && r.pid && r.text);
   const notifyEmail = str((c.settings || {}).notifyEmail, 120).trim().toLowerCase();
   const notifyPhone = str((c.settings || {}).notifyPhone, 30).replace(/[^+\d]/g, '');
-  return { products, cats, settings: { bank: str((c.settings || {}).bank, 600), delivery,
+  const pr = (c.settings || {}).promo || {};
+  const promoCode = str(pr.code, 30).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const promoPct = Math.min(90, Math.max(0, Number(pr.percent) || 0));
+  const promo = { on: !!pr.on && !!promoCode && promoPct > 0, text: str(pr.text, 140),
+    code: promoCode, percent: promoPct,
+    minTotal: Math.max(0, Number(pr.minTotal) || 0),
+    endsAt: Math.max(0, Number(pr.endsAt) || 0) };
+  const bn = (c.settings || {}).banner || {};
+  const banner = { on: !!bn.on, title: str(bn.title, 120), text: str(bn.text, 220) };
+  return { products, cats, settings: { bank: str((c.settings || {}).bank, 600), delivery, promo, banner,
     notifyEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notifyEmail) ? notifyEmail : '',
     notifyPhone: notifyPhone.replace(/\D/g, '').length >= 9 ? notifyPhone : '' }, reviews, updatedAt: Date.now() };
 };

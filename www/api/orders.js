@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
           !input.items.length || input.items.length > 50 || JSON.stringify(input).length > 8000)
         return res.status(400).json({ error: 'data' });
       const old = await r.hGet('orders', input.id);
-      if (old) { const o = JSON.parse(old); return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal: o.subtotal, delivery: o.delivery }); }
+      if (old) { const o = JSON.parse(old); return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal: o.subtotal, discount: o.discount || 0, promoCode: o.promoCode || '', delivery: o.delivery }); }
       // Prix et total recalculés depuis le catalogue partagé, jamais depuis la cliente.
       const catalog = await getCatalog(r);
       if (!catalog) return res.status(409).json({ error: 'seed' });
@@ -59,15 +59,21 @@ module.exports = async (req, res) => {
         if (stock[name] != null && Number(stock[name]) < qty) return res.status(409).json({ error: 'stock', name });
       const subtotal = items.reduce((a, i) => a + (i.price == null ? 0 : i.price * i.qty), 0);
       const qtyTotal = items.reduce((a, i) => a + i.qty, 0);
+      // كود التخفيض يتحقق منو الخادم من إعدادات الأدمين، ماشي من الزبونة
+      const pr = (catalog.settings && catalog.settings.promo) || {};
+      const promoActive = pr.on && pr.code && Number(pr.percent) > 0 && (!pr.endsAt || Number(pr.endsAt) > Date.now());
+      const promoOk = promoActive && String(input.promoCode || '').trim().toUpperCase() === String(pr.code).trim().toUpperCase()
+        && subtotal >= Number(pr.minTotal || 0);
+      const discount = promoOk ? Math.round(subtotal * Math.min(90, Number(pr.percent)) / 100) : 0;
       const zone = zoneOf(input.city, input.addr);
       const deliveryPrices = (catalog.settings && catalog.settings.delivery) || [30, 50, 70, 100];
-      const delivery = subtotal > 500 && qtyTotal >= 3 ? 0 : Math.max(0, Number(deliveryPrices[zone]) || 0);
+      const delivery = subtotal - discount > 500 && qtyTotal >= 3 ? 0 : Math.max(0, Number(deliveryPrices[zone]) || 0);
       const o = {
         id: input.id, code: 'FS-' + input.id.slice(-6), at: Date.now(), status: 0,
         name: str(input.name, 120), phone: str(input.phone, 40), city: str(input.city, 120),
         addr: str(input.addr, 300), note: str(input.note, 500), zone,
         pay: ['cod', 'before', 'bank'].includes(input.pay) ? input.pay : 'cod', via: 'admin',
-        items, subtotal, delivery, total: subtotal + delivery
+        items, subtotal, discount, promoCode: promoOk ? pr.code : '', delivery, total: subtotal - discount + delivery
       };
       await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
       for (const [name, qty] of Object.entries(wanted))
@@ -82,7 +88,7 @@ module.exports = async (req, res) => {
         .catch(() => {});
       try { require('@vercel/functions').waitUntil(notifyPromise); }
       catch (e) { await notifyPromise; }
-      return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal, delivery, zone });
+      return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal, discount, promoCode: o.promoCode, delivery, zone });
     }
     // suivi public : seulement le statut et le numéro de facture
     const ids = req.method === 'GET' && req.query && req.query.ids;

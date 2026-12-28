@@ -12,6 +12,14 @@ module.exports = async (req, res) => {
       const catalog = await getCatalog(r);
       if (!catalog) return res.status(200).json({ seeded: false });
       const out = { seeded: true, ...catalog };
+      // الأكثر طلبًا من الطلبات الحقيقية فقط (كمية لكل منتوج، بلا معلومات الزبونات)
+      try {
+        const counts = {};
+        Object.values(await r.hGetAll('orders')).forEach(raw => {
+          try { (JSON.parse(raw).items || []).forEach(i => { counts[i.pid] = (counts[i.pid] || 0) + (Number(i.qty) || 0); }); } catch (e) {}
+        });
+        out.products = (catalog.products || []).map(p => ({ ...p, ordered: counts[p.id] || 0 }));
+      } catch (e) {}
       if (!isAdmin(req)) out.reviews = (catalog.reviews || []).map(({ gmail, ...rest }) => rest);
       return res.status(200).json(out);
     }
