@@ -59,7 +59,10 @@ exports.sanitizeCatalog = input => {
   const reviews = (Array.isArray(c.reviews) ? c.reviews : []).slice(0, 1000).map(r => ({
     id: str(r.id, 60), pid: str(r.pid, 60), name: str(r.name, 60),
     gmail: str(r.gmail, 120), stars: Math.min(5, Math.max(1, parseInt(r.stars, 10) || 0)),
-    text: str(r.text, 600), at: Number(r.at) || Date.now()
+    text: str(r.text, 600), at: Number(r.at) || Date.now(),
+    verified: !!r.verified, helpful: Math.max(0, parseInt(r.helpful, 10) || 0),
+    size: str(r.size, 60), color: str(r.color, 60),
+    img: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str(r.img, 400000)) ? str(r.img, 400000) : ''
   })).filter(r => r.id && r.pid && r.text);
   const notifyEmail = str((c.settings || {}).notifyEmail, 120).trim().toLowerCase();
   const notifyPhone = str((c.settings || {}).notifyPhone, 30).replace(/[^+\d]/g, '');

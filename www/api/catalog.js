@@ -37,13 +37,47 @@ module.exports = async (req, res) => {
       const pid = String(b.pid || '').slice(0, 60);
       if (!/^[^\s@]+@gmail\.com$/.test(gmail) || !text || !catalog.products.some(p => p.id === pid))
         return res.status(400).json({ error: 'data' });
+      // شراء موثق غير إلا الطلب حقيقي: نفس رقم الطلب + نفس النمرة + المنتوج فيه
+      let verified = false, vSize = '', vColor = '';
+      const orderCode = String(b.orderCode || '').trim().toUpperCase().slice(0, 30);
+      const phone = String(b.phone || '').replace(/\D/g, '');
+      if (orderCode && phone.length >= 9) {
+        try {
+          const orders = await r.hGetAll('orders');
+          for (const raw of Object.values(orders)) {
+            try {
+              const o = JSON.parse(raw);
+              const item = (o.items || []).find(i => i.pid === pid);
+              if (item && String(o.code || '').toUpperCase() === orderCode &&
+                  String(o.phone || '').replace(/\D/g, '').slice(-9) === phone.slice(-9)) {
+                verified = true; vSize = String(item.size || '').slice(0, 60); vColor = String(item.color || '').slice(0, 60);
+                break;
+              }
+            } catch (e) {}
+          }
+        } catch (e) {}
+      }
+      const imgRaw = String(b.img || '').slice(0, 400000);
+      const img = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imgRaw) ? imgRaw : '';
       const review = { id: 'r' + Date.now() + Math.random().toString(36).slice(2, 7), pid,
-        name: gmail.split('@')[0].slice(0, 60), gmail, stars, text, at: Date.now() };
+        name: gmail.split('@')[0].slice(0, 60), gmail, stars, text, at: Date.now(),
+        verified, helpful: 0, size: vSize, color: vColor, img };
       catalog.reviews = [...(catalog.reviews || []), review].slice(-1000);
       catalog.updatedAt = Date.now();
       await setCatalog(r, catalog);
       const { gmail: _g, ...pub } = review;
       return res.status(200).json({ ok: true, review: pub });
+    }
+    if (b.action === 'helpful') {
+      if (!(await rateLimit(r, req, 'helpful', 30, 3600))) return res.status(429).json({ error: 'limit' });
+      const catalog = await getCatalog(r);
+      if (!catalog) return res.status(409).json({ error: 'seed' });
+      const rev = (catalog.reviews || []).find(x => x.id === String(b.rid || '').slice(0, 60));
+      if (!rev) return res.status(404).json({ error: 'review' });
+      rev.helpful = Math.max(0, parseInt(rev.helpful, 10) || 0) + 1;
+      catalog.updatedAt = Date.now();
+      await setCatalog(r, catalog);
+      return res.status(200).json({ ok: true, helpful: rev.helpful });
     }
     if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
     if (JSON.stringify(b).length > 3800000) return res.status(413).json({ error: 'big' });
