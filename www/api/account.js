@@ -1,4 +1,4 @@
-const { db, cors, isAdmin, body, rateLimit } = require('./_lib');
+const { db, cors, isAdmin, body, rateLimit, getCatalog } = require('./_lib');
 const crypto = require('crypto');
 
 // حسابات الزبونات: تسجيل اختياري، الشراء بلا حساب يبقى خدام.
@@ -75,10 +75,42 @@ module.exports = async (req, res) => {
       }
       if (!existing) return res.status(401).json({ error: 'login' });
       const acc = JSON.parse(existing);
+      if (!acc.salt || !acc.hash) return res.status(401).json({ error: 'login' });
       const given = Buffer.from(hashPw(pw, acc.salt), 'hex');
       const real = Buffer.from(acc.hash, 'hex');
       if (given.length !== real.length || !crypto.timingSafeEqual(given, real))
         return res.status(401).json({ error: 'login' });
+      const token = await newSession(r, gmail);
+      return res.status(200).json({ ok: true, token, account: await accountView(r, acc) });
+    }
+
+    if (b.action === 'google') {
+      // دخول Google حقيقي: كنتحققو من التوكن عند Google، وخاص aud يطابق
+      // Client ID اللي حطاتو فاطمة في إعدادات الأدمين. بلا Client ID ما كيخدمش.
+      if (!(await rateLimit(r, req, 'account', 20, 3600))) return res.status(429).json({ error: 'limit' });
+      const cat = await getCatalog(r);
+      const cid = cat && cat.settings && cat.settings.googleClientId;
+      const cred = str(b.credential, 4000);
+      if (!cid || !cred) return res.status(400).json({ error: 'google-off' });
+      let info;
+      try {
+        const vr = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(cred),
+          { signal: AbortSignal.timeout(8000) });
+        if (!vr.ok) return res.status(401).json({ error: 'google' });
+        info = await vr.json();
+      } catch (e) { return res.status(401).json({ error: 'google' }); }
+      const gmail = str(info.email, 120).trim().toLowerCase();
+      if (info.aud !== cid || info.email_verified !== 'true' && info.email_verified !== true ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail) || Number(info.exp) * 1000 < Date.now())
+        return res.status(401).json({ error: 'google' });
+      let acc;
+      const existing = await r.hGet('accounts', gmail);
+      if (existing) acc = JSON.parse(existing);
+      else {
+        acc = { name: str(info.name, 80).trim() || gmail.split('@')[0], phone: '', gmail,
+          google: true, at: Date.now() };
+        await r.hSet('accounts', gmail, JSON.stringify(acc));
+      }
       const token = await newSession(r, gmail);
       return res.status(200).json({ ok: true, token, account: await accountView(r, acc) });
     }

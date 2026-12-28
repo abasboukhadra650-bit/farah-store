@@ -397,7 +397,7 @@ html.dark .vbadge{background:#173327}
 .bundlerow img,.bundlerow .noimg{width:52px;height:62px;object-fit:cover;border-radius:11px;background:var(--pink);flex:none;display:grid;place-items:center;color:var(--wine3);font-family:Amiri,serif;font-size:20px}
 .bundlerow h4{margin:0;font-size:13.5px;font-weight:800}
 .bundlerow input[type=checkbox]{width:22px;height:22px;accent-color:var(--wine);flex:none}
-#toTop{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));inset-inline-end:16px;z-index:80;background:var(--wine);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:11px 17px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;min-height:44px}
+#toTop{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;z-index:60;background:var(--wine);color:#fff;font-weight:900;font-size:12.5px;border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;min-height:40px}
 html.dark #toTop{background:#8a2438}
 #toTop.show{opacity:1;pointer-events:auto}
 .missbar{background:#fff3d6;border:1.5px solid var(--gold);color:#7a5410;border-radius:15px;padding:12px 14px;font-weight:800;font-size:13.5px;margin-bottom:12px;line-height:1.8}
@@ -414,6 +414,9 @@ html.dark .missbar{background:#38301c;color:#eed18c}
 .benefit .bic{font-size:24px;display:block;margin-bottom:5px}
 .benefit b{color:var(--gold2);display:block;font-size:14px}
 .authcard{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.authcard h3{text-align:center;font-size:24px;margin:2px 0 4px}.authcard .sub{text-align:center}
+.ordiv{display:flex;align-items:center;gap:12px;color:var(--mut);font-weight:800;font-size:13px;margin:16px 0 12px}.ordiv:before,.ordiv:after{content:"";flex:1;border-top:1.5px solid var(--line)}
+#gBtn{display:flex;justify-content:center;min-height:44px}
 .authcard h3{font-family:Amiri,serif;color:var(--wine);font-size:28px;margin:0 0 4px;text-align:center}
 .authcard .sub{text-align:center;color:var(--mut);font-weight:700;font-size:13.5px;margin:0 0 16px;line-height:1.8}
 .authtabs{display:flex;background:var(--pink);border-radius:999px;padding:4px;margin-bottom:16px}
@@ -623,12 +626,12 @@ fr:{couponsT:"Coupons et offres disponibles",viewCoupons:"Voir les coupons et of
 en:{couponsT:"Available coupons & offers",viewCoupons:"View coupons & offers",addMore:"Add",toUse:"to use this coupon",viewProds:"View products",noCoupons:"No active coupon right now.",freeOffer:"Free delivery",couponReady:"Coupon is ready for your cart",backCart:"Back to cart",verified:"Verified purchase",helpful:"Helpful",allRevs:"All reviews",basedOn:"real reviews",revPhoto:"Your photo (optional)",orderCode:"Order code (optional, for verification)",orderPhone:"Order phone number",verifiedHint:"Bought this item? Enter your order code and phone so your review shows as a verified purchase.",related:"Related products",bestCat:"Most ordered in this category",bundle:"Buy them together",bundleAdd:"Add the set to cart",bundleTotal:"Set total",toTop:"Back to top",missInfo:"Still missing",missHint:"Fill in these details to complete your order.",fNameS:"name",fPhoneS:"phone number",fCityS:"city",fAddrS:"address"}};
 function t4(k){return (EXTRA4[lang]&&EXTRA4[lang][k])||EXTRA4.da[k]||k}
 var EXTRA5={
-da:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبًا بيك في عائلة فراح",loyalSub:"سجّلي مرة وحدة، وطلباتك ونقاطك يبقاو مجموعين عندك. التسجيل اختياري، وتقدري تشري بلا حساب.",benCoupon:"كوبون",benPoints:"نقاط الولاء",benPointsSub:"نقطة على كل 10 دراهم",benOffers:"عروض خاصة",benOffersSub:"تخفيضات وكوبونات",benTrack:"تتبع الطلب",benTrackSub:"حالة طلبك خطوة بخطوة",welcome:"مرحبًا",authSub:"دخّلي معلوماتك باش نكملو",register:"تسجيل جديد",login:"عندي حساب",password:"كلمة السر",passHint:"على الأقل 6 حروف أو أرقام",continueB:"متابعة",guestNote:"ما بغيتيش تسجّلي؟ كمّلي الشراء بلا حساب، عادي.",exists:"هاد الجيمايل مسجل ديجا. دخلي بحسابك.",badLogin:"الجيمايل أو كلمة السر غالطين.",authData:"عمّري الاسم والنمرة وجيمايل صحيح وكلمة سر من 6 لفوق.",authFail:"ما وصلش التسجيل. تأكدي من الأنترنت وعاودي.",welcomeBack:"مرحبًا بيك",yourPoints:"نقاطك من طلباتك الحقيقية",logout:"خرجي من الحساب",loggedOut:"خرجتي من الحساب.",registered:"تسجّلتي! مرحبًا بيك في فراح شوب.",loggedIn:"دخلتي لحسابك. مرحبًا بيك."},
-ar:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبًا بك في عائلة فراح",loyalSub:"سجّلي مرة واحدة، وطلباتك ونقاطك تبقى مجموعة عندك. التسجيل اختياري، ويمكنك الشراء بلا حساب.",benCoupon:"كوبون",benPoints:"نقاط الولاء",benPointsSub:"نقطة عن كل 10 دراهم",benOffers:"عروض خاصة",benOffersSub:"تخفيضات وكوبونات",benTrack:"تتبع الطلب",benTrackSub:"حالة طلبك خطوة بخطوة",welcome:"مرحبًا",authSub:"أدخلي معلوماتك لنكمل",register:"تسجيل جديد",login:"عندي حساب",password:"كلمة السر",passHint:"6 أحرف أو أرقام على الأقل",continueB:"متابعة",guestNote:"لا تريدين التسجيل؟ أكملي الشراء بلا حساب.",exists:"هذا الجيمايل مسجل من قبل. ادخلي بحسابك.",badLogin:"الجيمايل أو كلمة السر غير صحيحة.",authData:"املئي الاسم والرقم وجيمايل صحيحًا وكلمة سر من 6 فأكثر.",authFail:"لم يصل التسجيل. تأكدي من الإنترنت وحاولي مجددًا.",welcomeBack:"مرحبًا بك",yourPoints:"نقاطك من طلباتك الحقيقية",logout:"الخروج من الحساب",loggedOut:"خرجت من الحساب.",registered:"تم تسجيلك! مرحبًا بك في فراح شوب.",loggedIn:"دخلت إلى حسابك. مرحبًا بك."},
-fr:{loyalKick:"Programme de fidélité — Farah Shop",loyalT:"Bienvenue dans la famille Farah",loyalSub:"Inscrivez-vous une fois, vos commandes et vos points restent réunis. Inscription facultative, achat sans compte possible.",benCoupon:"Coupon",benPoints:"Points fidélité",benPointsSub:"1 point par 10 DH",benOffers:"Offres spéciales",benOffersSub:"Soldes et coupons",benTrack:"Suivi de commande",benTrackSub:"Votre commande pas à pas",welcome:"Bienvenue",authSub:"Entrez vos informations pour continuer",register:"Nouveau compte",login:"J'ai un compte",password:"Mot de passe",passHint:"6 caractères minimum",continueB:"Continuer",guestNote:"Pas d'inscription ? Continuez vos achats sans compte.",exists:"Ce Gmail est déjà inscrit. Connectez-vous.",badLogin:"Gmail ou mot de passe incorrect.",authData:"Nom, téléphone, Gmail valide et mot de passe de 6+ requis.",authFail:"Inscription non reçue. Vérifiez internet et réessayez.",welcomeBack:"Bienvenue",yourPoints:"vos points de vos vraies commandes",logout:"Se déconnecter",loggedOut:"Vous êtes déconnectée.",registered:"Inscription réussie ! Bienvenue chez Farah Shop.",loggedIn:"Vous êtes connectée. Bienvenue."},
-en:{loyalKick:"Loyalty program — Farah Shop",loyalT:"Welcome to the Farah family",loyalSub:"Register once and your orders and points stay together. Registration is optional, you can buy without an account.",benCoupon:"Coupon",benPoints:"Loyalty points",benPointsSub:"1 point per 10 DH",benOffers:"Special offers",benOffersSub:"Sales and coupons",benTrack:"Order tracking",benTrackSub:"Your order step by step",welcome:"Welcome",authSub:"Enter your details to continue",register:"New account",login:"I have an account",password:"Password",passHint:"At least 6 characters",continueB:"Continue",guestNote:"No registration? Keep shopping without an account.",exists:"This Gmail is already registered. Log in instead.",badLogin:"Wrong Gmail or password.",authData:"Fill in name, phone, a valid Gmail and a 6+ password.",authFail:"Registration did not arrive. Check internet and retry.",welcomeBack:"Welcome",yourPoints:"your points from your real orders",logout:"Log out",loggedOut:"You logged out.",registered:"Registered! Welcome to Farah Shop.",loggedIn:"Logged in. Welcome."}};
+da:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبًا بيك في عائلة فراح",loyalSub:"سجّلي مرة وحدة، وطلباتك ونقاطك يبقاو مجموعين عندك. التسجيل اختياري، وتقدري تشري بلا حساب.",benCoupon:"كوبون",benPoints:"نقاط الولاء",benPointsSub:"نقطة على كل 10 دراهم",benOffers:"عروض خاصة",benOffersSub:"تخفيضات وكوبونات",benTrack:"تتبع الطلب",benTrackSub:"حالة طلبك خطوة بخطوة",welcome:"مرحبًا",authSub:"دخّلي معلوماتك باش نكملو",register:"تسجيل جديد",login:"عندي حساب",password:"كلمة السر",passHint:"على الأقل 6 حروف أو أرقام",continueB:"متابعة",guestNote:"ما بغيتيش تسجّلي؟ كمّلي الشراء بلا حساب، عادي.",exists:"هاد الجيمايل مسجل ديجا. دخلي بحسابك.",badLogin:"الجيمايل أو كلمة السر غالطين.",authData:"عمّري الاسم والنمرة وجيمايل صحيح وكلمة سر من 6 لفوق.",authFail:"ما وصلش التسجيل. تأكدي من الأنترنت وعاودي.",welcomeBack:"مرحبًا بيك",yourPoints:"نقاطك من طلباتك الحقيقية",logout:"خرجي من الحساب",loggedOut:"خرجتي من الحساب.",registered:"تسجّلتي! مرحبًا بيك في فراح شوب.",loggedIn:"دخلتي لحسابك. مرحبًا بيك.",gmailFirst:"الجيمايل ديالك هو الحساب",orWith:"أو كمّلي بـ",addrT:"عنوان التوصيل",oneForm:"معلوماتك كتعمر ليك الطلب بوحدها، بلا ما تعاودي تكتبيها.",googleFail:"ما كملش الدخول بـGoogle. كمّلي بالجيمايل وكلمة السر."},
+ar:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبًا بك في عائلة فراح",loyalSub:"سجّلي مرة واحدة، وطلباتك ونقاطك تبقى مجموعة عندك. التسجيل اختياري، ويمكنك الشراء بلا حساب.",benCoupon:"كوبون",benPoints:"نقاط الولاء",benPointsSub:"نقطة عن كل 10 دراهم",benOffers:"عروض خاصة",benOffersSub:"تخفيضات وكوبونات",benTrack:"تتبع الطلب",benTrackSub:"حالة طلبك خطوة بخطوة",welcome:"مرحبًا",authSub:"أدخلي معلوماتك لنكمل",register:"تسجيل جديد",login:"عندي حساب",password:"كلمة السر",passHint:"6 أحرف أو أرقام على الأقل",continueB:"متابعة",guestNote:"لا تريدين التسجيل؟ أكملي الشراء بلا حساب.",exists:"هذا الجيمايل مسجل من قبل. ادخلي بحسابك.",badLogin:"الجيمايل أو كلمة السر غير صحيحة.",authData:"املئي الاسم والرقم وجيمايل صحيحًا وكلمة سر من 6 فأكثر.",authFail:"لم يصل التسجيل. تأكدي من الإنترنت وحاولي مجددًا.",welcomeBack:"مرحبًا بك",yourPoints:"نقاطك من طلباتك الحقيقية",logout:"الخروج من الحساب",loggedOut:"خرجت من الحساب.",registered:"تم تسجيلك! مرحبًا بك في فراح شوب.",loggedIn:"دخلت إلى حسابك. مرحبًا بك.",gmailFirst:"جيمايلك هو الحساب",orWith:"أو أكملي بـ",addrT:"عنوان التوصيل",oneForm:"معلوماتك تملأ طلبك تلقائيًا، بلا إعادة كتابة.",googleFail:"لم يكتمل الدخول بـGoogle. أكملي بالجيمايل وكلمة السر."},
+fr:{loyalKick:"Programme de fidélité — Farah Shop",loyalT:"Bienvenue dans la famille Farah",loyalSub:"Inscrivez-vous une fois, vos commandes et vos points restent réunis. Inscription facultative, achat sans compte possible.",benCoupon:"Coupon",benPoints:"Points fidélité",benPointsSub:"1 point par 10 DH",benOffers:"Offres spéciales",benOffersSub:"Soldes et coupons",benTrack:"Suivi de commande",benTrackSub:"Votre commande pas à pas",welcome:"Bienvenue",authSub:"Entrez vos informations pour continuer",register:"Nouveau compte",login:"J'ai un compte",password:"Mot de passe",passHint:"6 caractères minimum",continueB:"Continuer",guestNote:"Pas d'inscription ? Continuez vos achats sans compte.",exists:"Ce Gmail est déjà inscrit. Connectez-vous.",badLogin:"Gmail ou mot de passe incorrect.",authData:"Nom, téléphone, Gmail valide et mot de passe de 6+ requis.",authFail:"Inscription non reçue. Vérifiez internet et réessayez.",welcomeBack:"Bienvenue",yourPoints:"vos points de vos vraies commandes",logout:"Se déconnecter",loggedOut:"Vous êtes déconnectée.",registered:"Inscription réussie ! Bienvenue chez Farah Shop.",loggedIn:"Vous êtes connectée. Bienvenue.",gmailFirst:"Votre Gmail est votre compte",orWith:"ou continuez avec",addrT:"Adresse de livraison",oneForm:"Vos informations remplissent la commande automatiquement.",googleFail:"Connexion Google incomplète. Continuez avec Gmail et mot de passe."},
+en:{loyalKick:"Loyalty program — Farah Shop",loyalT:"Welcome to the Farah family",loyalSub:"Register once and your orders and points stay together. Registration is optional, you can buy without an account.",benCoupon:"Coupon",benPoints:"Loyalty points",benPointsSub:"1 point per 10 DH",benOffers:"Special offers",benOffersSub:"Sales and coupons",benTrack:"Order tracking",benTrackSub:"Your order step by step",welcome:"Welcome",authSub:"Enter your details to continue",register:"New account",login:"I have an account",password:"Password",passHint:"At least 6 characters",continueB:"Continue",guestNote:"No registration? Keep shopping without an account.",exists:"This Gmail is already registered. Log in instead.",badLogin:"Wrong Gmail or password.",authData:"Fill in name, phone, a valid Gmail and a 6+ password.",authFail:"Registration did not arrive. Check internet and retry.",welcomeBack:"Welcome",yourPoints:"your points from your real orders",logout:"Log out",loggedOut:"You logged out.",registered:"Registered! Welcome to Farah Shop.",loggedIn:"Logged in. Welcome.",gmailFirst:"Your Gmail is your account",orWith:"or continue with",addrT:"Delivery address",oneForm:"Your details fill your order automatically, no retyping.",googleFail:"Google sign-in did not complete. Continue with Gmail and password."}};
 function t5(k){return (EXTRA5[lang]&&EXTRA5[lang][k])||EXTRA5.da[k]||k}
-window.addEventListener("scroll",function(){var b=document.getElementById("toTop");if(!b)return;b.textContent="↑ "+t4("toTop");b.classList.toggle("show",window.scrollY>650&&!document.body.classList.contains("admin"))},{passive:true});
+window.addEventListener("scroll",function(){var b=document.getElementById("toTop");if(!b)return;b.textContent="↑ "+t4("toTop");b.classList.toggle("show",window.scrollY>650&&!document.body.classList.contains("admin")&&(typeof page==="undefined"||page==="home"||page==="cats")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))},{passive:true});
 function stockOf(p){return (p.stock==null||p.stock==="")?null:Number(p.stock)}
 function t2(k){return (EXTRA2[lang]&&EXTRA2[lang][k])||EXTRA2.da[k]||k}
 function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.da[k]||k}
@@ -1427,6 +1430,8 @@ function submitAuth(){
     S.profile.name=x.account.name||S.profile.name;
     S.profile.phone=x.account.phone||S.profile.phone;
     S.profile.gmail=x.account.gmail||gmail;
+    var _c=document.getElementById("authCity"),_ad=document.getElementById("authAddr");
+    if(_c)S.profile.city=_c.value.trim();if(_ad)S.profile.addr=_ad.value.trim();
     save();toast(authMode==="register"?t5("registered"):t5("loggedIn"));renderMe();
   }).catch(function(e){
     err.textContent=e==="exists"?t5("exists"):e==="login"?t5("badLogin"):t5("authFail");
@@ -1438,6 +1443,25 @@ function logoutAccount(){
   localStorage.removeItem("fsAccountToken");localStorage.removeItem("fsAccount");
   if(tok)accountApi({action:"logout",token:tok}).catch(function(){});
   toast(t5("loggedOut"));renderMe();
+}
+function googleClientId(){return ((S.settings||{}).googleClientId||"").trim()}
+function initGoogleBtn(){
+  var cid=googleClientId(),box=document.getElementById("gBtn");if(!cid||!box)return;
+  function draw(){try{google.accounts.id.initialize({client_id:cid,callback:googleCredential});
+    google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"pill",width:280,text:"continue_with"})}catch(e){}}
+  if(window.google&&google.accounts)return draw();
+  var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=draw;document.head.appendChild(sc);
+}
+function googleCredential(resp){
+  var err=document.getElementById("authErr");if(err)err.textContent="…";
+  accountApi({action:"google",credential:resp.credential}).then(function(x){
+    localStorage.setItem("fsAccountToken",x.token);
+    localStorage.setItem("fsAccount",JSON.stringify(x.account));
+    S.profile.name=x.account.name||S.profile.name;
+    S.profile.phone=x.account.phone||S.profile.phone;
+    S.profile.gmail=x.account.gmail||S.profile.gmail;
+    save();toast(t5("loggedIn"));renderMe();
+  }).catch(function(){if(err)err.textContent=t5("googleFail")});
 }
 function authHeroHtml(){
   var pr=promoCfg(),a=acct();
@@ -1455,19 +1479,29 @@ function authCardHtml(){
   if(a&&localStorage.getItem("fsAccountToken")){
     return '<div class="authcard"><h3>'+t5("welcomeBack")+"، "+esc(a.name)+'</h3>'+
      '<div class="pointsbig"><b>⭐ '+Number(a.points||0)+"</b><span>"+t5("yourPoints")+"</span></div>"+
-     '<p class="sub">'+esc(a.gmail)+" · "+esc(a.phone)+"</p>"+
-     '<button class="btn ghost full" onclick="logoutAccount()">'+t5("logout")+"</button></div>";
+     '<p class="sub">'+esc(a.gmail)+(a.phone?" · "+esc(a.phone):"")+"</p>"+
+     '<h4 style="margin:16px 0 8px">'+t5("addrT")+"</h4>"+
+     '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="mePhone" type="tel" value="'+esc(pr.phone||a.phone||"")+'"></div>'+
+     '<div class="fld"><label>'+t("fCity")+'</label><input id="meCity" value="'+esc(pr.city)+'"></div></div>'+
+     '<div class="fld"><label>'+t("fAddr")+'</label><input id="meAddr" value="'+esc(pr.addr)+'"></div>'+
+     '<p class="sub">'+t5("oneForm")+"</p>"+
+     '<button class="btn full" onclick="saveProfile()">'+t("save")+"</button>"+
+     '<button class="btn ghost full" style="margin-top:9px" onclick="logoutAccount()">'+t5("logout")+"</button></div>";
   }
-  return '<div class="authcard"><h3>'+t5("welcome")+'</h3><p class="sub">'+t5("authSub")+"</p>"+
+  var g=googleClientId();
+  return '<div class="authcard"><h3>'+t5("welcome")+'</h3><p class="sub">'+t5("gmailFirst")+"</p>"+
    '<div class="authtabs"><button class="'+(authMode==="register"?"on":"")+'" onclick="setAuthMode(\'register\')">'+t5("register")+'</button>'+
    '<button class="'+(authMode==="login"?"on":"")+'" onclick="setAuthMode(\'login\')">'+t5("login")+"</button></div>"+
-   (authMode==="register"?
-     '<div class="fld"><label>'+t("fName")+'</label><input id="authName" value="'+esc(pr.name)+'" autocomplete="name"></div>'+
-     '<div class="fld"><label>'+t("fPhone")+'</label><input id="authPhone" type="tel" value="'+esc(pr.phone)+'" autocomplete="tel"></div>':"")+
    '<div class="fld"><label>'+t("gmail")+'</label><input id="authGmail" type="email" value="'+esc(pr.gmail||"")+'" autocomplete="email" placeholder="name@gmail.com"></div>'+
    '<div class="fld"><label>'+t5("password")+'</label><input id="authPass" type="password" autocomplete="'+(authMode==="register"?"new-password":"current-password")+'" placeholder="'+t5("passHint")+'"></div>'+
+   (authMode==="register"?
+     '<div class="fld"><label>'+t("fName")+'</label><input id="authName" value="'+esc(pr.name)+'" autocomplete="name"></div>'+
+     '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="authPhone" type="tel" value="'+esc(pr.phone)+'" autocomplete="tel"></div>'+
+     '<div class="fld"><label>'+t("fCity")+'</label><input id="authCity" value="'+esc(pr.city)+'"></div></div>'+
+     '<div class="fld"><label>'+t("fAddr")+'</label><input id="authAddr" value="'+esc(pr.addr)+'"></div>':"")+
    '<div class="err" id="authErr"></div>'+
    '<button class="btn full" onclick="submitAuth()">'+t5("continueB")+"</button>"+
+   (g?'<div class="ordiv">'+t5("orWith")+'</div><div id="gBtn"></div>':"")+
    '<p class="sub" style="margin:12px 0 0">'+t5("guestNote")+"</p></div>";
 }
 
@@ -1478,14 +1512,6 @@ function renderMe(){
   refreshAccount();
   var _a=acct();
   document.getElementById("meBody").innerHTML=authHeroHtml()+authCardHtml()+
-  '<div class="apanel"><p style="font-weight:700;color:var(--mut);margin-top:0">'+t("meSub")+"</p>"+
-  '<div class="fld"><label>'+t("fName")+'</label><input id="meName" value="'+esc(pr.name)+'"></div>'+
-  '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="mePhone" type="tel" value="'+esc(pr.phone)+'"></div>'+
-  '<div class="fld"><label>'+t("fCity")+'</label><input id="meCity" value="'+esc(pr.city)+'"></div></div>'+
-  '<div class="fld"><label>'+t("fAddr")+'</label><input id="meAddr" value="'+esc(pr.addr)+'"></div>'+
-  '<div class="frow">'+
-  '<div class="fld"><label>'+t("gmail")+'</label><input id="meGmail" type="email" value="'+esc(pr.gmail||"")+'"></div></div>'+
-  '<button class="btn full" onclick="saveProfile()">'+t("save")+"</button></div>"+
   '<div class="apanel"><h3>'+t("track")+'</h3><div class="fld"><input id="trackInp" placeholder="'+t("trackPh")+'"></div>'+
   '<button class="btn soft full" onclick="doTrack()">'+t("trackBtn")+'</button><div id="trackRes"></div></div>'+
   ((_a&&_a.orders&&_a.orders.length)?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+_a.orders.map(orderCardHtml).join("")+"</div>":
@@ -1497,6 +1523,7 @@ function renderMe(){
    '<a href="https://www.instagram.com/bakhouyafatima2" target="_blank" rel="noopener">Instagram @bakhouyafatima2<span class="arr">‹</span></a>'+
    '<a href="mailto:'+MAIL+'">'+MAIL+'<span class="arr">‹</span></a>'+
    '<button onclick="showPolicies()">'+t2("policies")+'<span class="arr">‹</span></button></div>';
+  initGoogleBtn();
 }
 function orderCardHtml(o){
   return '<div style="border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px"><b>'+o.code+"</b> · "+o.total+" "+t("dh")+
@@ -1507,9 +1534,11 @@ function showPolicies(){openSheet(sheetHead(t2("policies"))+'<div class="ibox"><
   (S.settings.deliveryDays?'<p><b>'+t2("delEst")+" "+esc(S.settings.deliveryDays)+" "+t2("days")+"</b></p>":"")+
   "<p>"+t("aboutTx")+"</p></div>")}
 function saveProfile(){
-  S.profile={name:document.getElementById("meName").value.trim(),phone:document.getElementById("mePhone").value.trim(),
-   city:document.getElementById("meCity").value.trim(),addr:document.getElementById("meAddr").value.trim(),
-   gmail:document.getElementById("meGmail").value.trim()};
+  var g=function(id){var e=document.getElementById(id);return e?e.value.trim():null};
+  var a=acct();
+  S.profile={name:g("meName")||S.profile.name||(a?a.name:""),phone:g("mePhone")||S.profile.phone||(a?a.phone:""),
+   city:g("meCity")!=null?g("meCity"):S.profile.city,addr:g("meAddr")!=null?g("meAddr"):S.profile.addr,
+   gmail:g("meGmail")||S.profile.gmail||(a?a.gmail:"")};
   save();toast(t("saved"));renderMe();
 }
 function doTrack(){
@@ -1853,6 +1882,10 @@ function aSettings(){
    '<button class="btn full" onclick="saveNotifySettings()">حفظي</button>'+
    '<button class="btn soft full" style="margin-top:9px" onclick="testNotify(this)">صيفطي إشعار تجريبي</button>'+
    '<div id="notifyResult" style="font-weight:800;font-size:13.5px;margin-top:10px;line-height:1.9"></div></div>'+
+   '<div class="apanel"><h3>تسجيل الزبونات بـGoogle</h3>'+
+   '<p style="font-weight:700;color:var(--mut);font-size:13.5px;line-height:1.9">بوطون Google كيبان في صفحة التسجيل غير إلا تحط هنا Client ID من Google Cloud (فابور). خليه خاوي = التسجيل بالجيمايل وكلمة السر بوحدو.</p>'+
+   '<div class="fld"><label>Google Client ID</label><input id="setGoogleCid" placeholder="….apps.googleusercontent.com" value="'+esc(S.settings.googleClientId||"")+'"></div>'+
+   '<button class="btn full" onclick="S.settings.googleClientId=document.getElementById(\'setGoogleCid\').value.trim();save();pushCatalog();toast(\'تحفظ إعداد Google.\')">حفظي</button></div>'+
    '<div class="apanel"><h3>كود الأدمين</h3><p>الكود هو ADMIN_KEY. بدليه من Vercel.</p></div>';
 }
 function savePromo(){

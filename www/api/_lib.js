@@ -78,7 +78,8 @@ exports.sanitizeCatalog = input => {
   return { products, cats, settings: { bank: str((c.settings || {}).bank, 600), delivery, promo, banner,
     deliveryDays: str((c.settings || {}).deliveryDays, 20).trim(),
     notifyEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notifyEmail) ? notifyEmail : '',
-    notifyPhone: notifyPhone.replace(/\D/g, '').length >= 9 ? notifyPhone : '' }, reviews, updatedAt: Date.now() };
+    notifyPhone: notifyPhone.replace(/\D/g, '').length >= 9 ? notifyPhone : '',
+    googleClientId: /^[\w-]+\.apps\.googleusercontent\.com$/.test(str((c.settings || {}).googleClientId, 120).trim()) ? str((c.settings || {}).googleClientId, 120).trim() : '' }, reviews, updatedAt: Date.now() };
 };
 
 // إشعار طلب جديد للمالكة: جيمايل فابور بلا مفتاح (FormSubmit، تفعيل مرة وحدة
