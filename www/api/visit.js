@@ -1,9 +1,10 @@
-const { db, cors, isAdmin, body, mail } = require('./_lib');
+const { db, cors, isAdmin, body, mail, rateLimit } = require('./_lib');
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
   try {
     const r = await db();
     if (req.method === 'POST') {
+      if (!(await rateLimit(r, req, 'visit', 120, 3600))) return res.status(429).json({ error: 'limit' });
       const b = body(req), h = req.headers;
       await r.lPush('visits', JSON.stringify({
         at: Date.now(), id: String(b.id || '').slice(0, 20), device: String(b.device || '').slice(0, 60),

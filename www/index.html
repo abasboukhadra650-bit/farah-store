@@ -624,9 +624,10 @@ function pickStars(i){dSel.stars=i;var row=document.getElementById("starPick");A
 function sendReview(id){
   var g=document.getElementById("revGmail").value.trim().toLowerCase(),tx=document.getElementById("revText").value.trim();
   if(!/^[^\s@]+@gmail\.com$/.test(g)||!dSel.stars||!tx){document.getElementById("revErr").textContent=t("needGmail");return}
-  S.profile.gmail=g;
-  S.reviews.push({id:"r"+Date.now(),pid:id,name:g.split("@")[0],gmail:g,stars:dSel.stars,text:tx,at:Date.now()});
-  save();toast(t("revSent"));openDetail(id);renderHome();
+  S.profile.gmail=g;save();
+  api("/api/catalog",{method:"POST",body:{action:"review",pid:id,gmail:g,stars:dSel.stars,text:tx}}).then(function(x){
+    if(x.review)S.reviews.push(x.review);save();toast(t("revSent"));openDetail(id);renderHome();
+  }).catch(function(){toast("الرأي ما وصلش. تأكدي من الأنترنت وعاودي.")});
 }
 function quickAdd(id){
   var p=prod(id),c=cSel[id]||{color:"",size:""};
@@ -747,7 +748,7 @@ function confirmOrder(){
     zone:co.zone,pay:co.pay,via:co.via,status:0,subtotal:tot.sub,delivery:tot.delivery,total:tot.total,
     items:S.cart.map(function(c){var p=prod(c.pid);return{pid:c.pid,name:p?p.name:"",size:c.size,color:c.color,qty:c.qty,price:p?p.price:null}})};
   S.orders.push(o);
-  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice){o.invoice=x.invoice;save()}}).catch(function(){S.cart=bak;S.orders=S.orders.filter(function(x){return x!==o});save();badges();closeSheet();toast("الطلب ما وصلش. تأكدي من الأنترنت وعاودي.")});
+  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice)o.invoice=x.invoice;if(x.total!=null){o.total=x.total;o.subtotal=x.subtotal;o.delivery=x.delivery}save()}).catch(function(){S.cart=bak;S.orders=S.orders.filter(function(x){return x!==o});save();badges();closeSheet();toast("الطلب ما وصلش. تأكدي من الأنترنت وعاودي.")});
   S.profile={name:name,phone:phone,city:city,addr:addr,gmail:S.profile.gmail||""};
   var bak=S.cart;S.cart=[];save();badges();renderBnav();
   var txt=orderText(o);
@@ -902,8 +903,9 @@ function adminLogin(){
   if(!c)return;
   err.textContent="...";
   api("/api/visit",{headers:{"x-admin-key":c}}).then(function(){
-    localStorage.setItem("fsKey",c);adminIn=true;closeSheet();enterAdmin();
-  }).catch(function(e){err.textContent=typeof e==="string"?e:"ما كاينش الأنترنت."});
+    localStorage.setItem("fsKey",c);adminIn=true;
+    return syncCatalog(true).then(function(seeded){return seeded?null:pushCatalog()});
+  }).then(function(){closeSheet();enterAdmin()}).catch(function(e){err.textContent=typeof e==="string"?e:"ما كاينش الأنترنت."});
 }
 function adminLogout(){adminIn=false;localStorage.removeItem("fsKey");S.orders=[];save();exitAdmin()}
 function enterAdmin(){document.body.classList.add("admin");window.scrollTo(0,0);renderAdmin();logVisit("admin");syncOrders()}
@@ -986,12 +988,12 @@ function saveProduct(){
     img:window._pfImg||"",ig:document.getElementById("pfIg").value.trim(),desc:document.getElementById("pfDesc").value.trim()};
   if(editId){var p=prod(editId);Object.keys(data).forEach(function(k){p[k]=data[k]})}
   else{S.products.unshift(Object.assign({id:"p"+Date.now(),likes:0},data))}
-  save();closeSheet();renderAdmin();toast("تحفظ المنتوج وبان عند الزبونات.");
+  save();closeSheet();renderAdmin();pushCatalog().then(function(){toast("تحفظ المنتوج وبان عند الزبونات.")}).catch(function(){toast("تحفظ هنا، ولكن ما وصلش للخادم. عاودي الحفظ.")});
 }
 function delProduct(id){
   var p=prod(id);
   openSheet(sheetHead("مسح منتوج")+'<p style="font-weight:800">متأكدة تمسحي «'+esc(p.name)+'»؟</p>'+
-   '<button class="btn full" style="background:#b3261e" onclick="S.products=S.products.filter(function(x){return x.id!==\''+id+'\'});save();closeSheet();renderAdmin()">إيه، مسحي</button>'+
+   '<button class="btn full" style="background:#b3261e" onclick="S.products=S.products.filter(function(x){return x.id!==\''+id+'\'});save();closeSheet();renderAdmin();pushCatalog()">إيه، مسحي</button>'+
    '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا</button>');
 }
 function aCats(){
@@ -1005,11 +1007,11 @@ function aCats(){
 }
 function addCat(){
   var v=document.getElementById("newCat").value.trim();if(!v)return;
-  S.cats.push({id:"c"+Date.now(),name:v});save();renderAdmin();toast("تزاد القسم.");
+  S.cats.push({id:"c"+Date.now(),name:v});save();renderAdmin();pushCatalog();toast("تزاد القسم.");
 }
 function delCat(id){
   if(S.products.some(function(p){return p.cat===id})){toast("هاد القسم فيه منتوجات، بدّلي قسمهم أولًا.");return}
-  S.cats=S.cats.filter(function(c){return c.id!==id});save();renderAdmin();
+  S.cats=S.cats.filter(function(c){return c.id!==id});save();renderAdmin();pushCatalog();
 }
 function aOrders(){
   document.getElementById("aBody").innerHTML='<div class="apanel" style="margin-top:12px"><h3>الطلبات ('+S.orders.length+")</h3>"+
@@ -1042,7 +1044,7 @@ function aReviews(){
      '<button class="mini danger" onclick="delReview(\''+r.id+'\')">مسحي</button></div>'}).join("")
    :'<p style="font-weight:700;color:var(--mut)">باقي ما كاين حتى رأي.</p>')+"</div>";
 }
-function delReview(id){S.reviews=S.reviews.filter(function(r){return r.id!==id});save();renderAdmin();toast("تمسح الكومونطير.")}
+function delReview(id){S.reviews=S.reviews.filter(function(r){return r.id!==id});save();renderAdmin();pushCatalog();toast("تمسح الكومونطير.")}
 function aVisitors(){
   var box=document.getElementById("aBody"),today=new Date().toDateString();
   box.innerHTML='<div class="apanel" style="margin-top:12px">...</div>';
@@ -1061,7 +1063,7 @@ function aSettings(){
    '<div class="apanel" style="margin-top:12px"><h3>تطبيق الأدمن (Android)</h3><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahAdmin.apk">⬇️ حمّلي تطبيق الأدمن</a></div>'+
    '<div class="apanel" style="margin-top:12px"><h3>معلومات البنك</h3>'+
    '<div class="fld"><label>البنك والـRIB (كيبانو للزبونة ملي تختار تحويل بنكي)</label><textarea id="setBank" rows="3" placeholder="اسم البنك…&#10;RIB: …">'+esc(S.settings.bank)+"</textarea></div>"+
-   '<button class="btn full" onclick="S.settings.bank=document.getElementById(\'setBank\').value.trim();save();toast(\'تحفظات معلومات البنك.\')">حفظي</button></div>'+
+   '<button class="btn full" onclick="S.settings.bank=document.getElementById(\'setBank\').value.trim();save();pushCatalog();toast(\'تحفظات معلومات البنك.\')">حفظي</button></div>'+
    '<div class="apanel"><h3>أثمنة التوصيل (درهم)</h3><div class="frow">'+
    ["قريب","متوسط","بعيد","بعيد بزاف"].map(function(z,i){return '<div class="fld"><label>'+z+'</label><input id="del'+i+'" type="number" min="0" value="'+S.settings.delivery[i]+'"></div>'}).join("")+"</div>"+
    '<button class="btn full" onclick="saveDelivery()">حفظي</button></div>'+
@@ -1069,7 +1071,7 @@ function aSettings(){
 }
 function saveDelivery(){
   S.settings.delivery=[0,1,2,3].map(function(i){return Number(document.getElementById("del"+i).value)||0});
-  save();toast("تحفظات أثمنة التوصيل.");
+  save();pushCatalog();toast("تحفظات أثمنة التوصيل.");
 }
 /* ---------- PWA manifest + init ---------- */
 try{
@@ -1099,6 +1101,31 @@ function adminApi(path,opt){
   localStorage.setItem("fsKey",k);opt=opt||{};opt.headers={"x-admin-key":k};
   return api(path,opt).catch(function(e){if(e==="الكود غالط")localStorage.removeItem("fsKey");throw e});
 }
+/* Catalogue partagé : le serveur est la source, le téléphone garde une copie */
+var catalogSeeded=false;
+function applyCatalog(c){
+  if(!c||!c.seeded)return false;
+  catalogSeeded=true;
+  if(c.products&&c.products.length)S.products=c.products;
+  if(c.cats&&c.cats.length)S.cats=c.cats;
+  if(c.settings)S.settings=c.settings;
+  if(c.reviews)S.reviews=c.reviews;
+  save();return true;
+}
+function syncCatalog(admin){
+  var opt=admin?{headers:{"x-admin-key":localStorage.getItem("fsKey")||""}}:{};
+  return api("/api/catalog",opt).then(function(c){
+    var was=catalogSeeded,ok=applyCatalog(c);
+    if(ok&&!document.body.classList.contains("admin")){renderHome();renderBnav()}
+    return ok;
+  }).catch(function(){return catalogSeeded});
+}
+function pushCatalog(){
+  return adminApi("/api/catalog",{method:"POST",body:{catalog:{products:S.products,cats:S.cats,settings:S.settings,reviews:S.reviews}}})
+    .then(function(x){catalogSeeded=true;return x});
+}
+syncCatalog(false);
+setInterval(function(){if(!document.hidden&&!document.body.classList.contains("admin"))syncCatalog(false)},30000);
 if(!/FarahAdmin/.test(navigator.userAgent)){
   var vid=localStorage.getItem("fsVid")||Math.random().toString(36).slice(2,8);localStorage.setItem("fsVid",vid);
   api("/api/visit",{method:"POST",body:{id:vid,device:deviceName(),src:/FarahClient|; wv\)/.test(navigator.userAgent)||location.hostname==="localhost"?"app":"web"}}).catch(function(){});

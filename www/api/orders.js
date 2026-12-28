@@ -1,8 +1,20 @@
-const { db, cors, isAdmin, body, notify, mail } = require('./_lib');
+const { db, cors, isAdmin, body, notify, mail, rateLimit, getCatalog } = require('./_lib');
 // numéro de facture unique et croissant
 async function number(r, o) {
   if (!o.invoice) o.invoice = 'F-' + new Date(o.at).getFullYear() + '-' + String(await r.incr('invoiceSeq')).padStart(5, '0');
   return o;
+}
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+// même calcul de zone que l'application, refait côté serveur
+function zoneOf(city, addr) {
+  const norm = s => String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا');
+  const c = norm(city), all = c + ' ' + norm(addr);
+  const g = all.match(/\?q=(-?[\d.]+),(-?[\d.]+)/);
+  if (g) { const km = Math.hypot((g[1] - 32.74) * 111, (g[2] + 5.52) * 94); return km < 6 ? 0 : km < 60 ? 1 : km < 220 ? 2 : 3; }
+  if (/القباب|kbab/.test(all)) return 0;
+  if (/خنيفرة|khenifra|كروشن|kerrouchen|تيغسالين|tighassaline|مريرت|mrirt|اكلموس|aguelmous/.test(c)) return 1;
+  if (/بني ملال|beni.?mellal|ميدلت|midelt|مكناس|meknes|فاس|\bfes\b|ازرو|azrou|خريبكة|khouribga/.test(c)) return 2;
+  return 3;
 }
 
 module.exports = async (req, res) => {
@@ -10,24 +22,51 @@ module.exports = async (req, res) => {
   try {
     const r = await db();
     if (req.method === 'POST') {
-      const o = body(req);
-      if (!/^o\d+$/.test(o.id) || !o.name || !o.phone || !Array.isArray(o.items) || JSON.stringify(o).length > 8000)
+      if (!(await rateLimit(r, req, 'order', 10, 3600))) return res.status(429).json({ error: 'limit' });
+      const input = body(req);
+      if (!/^o\d+$/.test(input.id) || !input.name || !input.phone || !Array.isArray(input.items) ||
+          !input.items.length || input.items.length > 50 || JSON.stringify(input).length > 8000)
         return res.status(400).json({ error: 'data' });
-      // identifiants et nombres vérifiés : ils sont affichés dans l'admin
-      o.code = 'FS-' + o.id.slice(-6); o.status = 0; o.at = Date.now();
-      for (const k of ['total', 'subtotal', 'delivery']) o[k] = Number(o[k]) || 0;
-      o.items = o.items.map(i => ({ ...i, qty: Number(i.qty) || 1, price: i.price == null ? null : Number(i.price) || 0 }));
-      const old = await r.hGet('orders', o.id);
-      if (old) return res.status(200).json({ ok: true, invoice: JSON.parse(old).invoice });
-      delete o.invoice;
-      await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
-      for (const i of o.items) {
-        const n = String(i.name).slice(0, 120);
-        if (await r.hExists('stock', n)) await r.hIncrBy('stock', n, -i.qty);
+      const old = await r.hGet('orders', input.id);
+      if (old) { const o = JSON.parse(old); return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal: o.subtotal, delivery: o.delivery }); }
+      // Prix et total recalculés depuis le catalogue partagé, jamais depuis la cliente.
+      const catalog = await getCatalog(r);
+      if (!catalog) return res.status(409).json({ error: 'seed' });
+      const byId = {}; catalog.products.forEach(p => { byId[p.id] = p; });
+      const items = [];
+      for (const i of input.items) {
+        const p = byId[str(i.pid, 60)];
+        if (!p) return res.status(400).json({ error: 'product' });
+        const qty = Math.min(20, Math.max(1, parseInt(i.qty, 10) || 1));
+        const size = str(i.size, 60), color = str(i.color, 60);
+        if (p.sizes && p.sizes.length && !p.sizes.includes(size)) return res.status(400).json({ error: 'size' });
+        if (p.colors && p.colors.length && !p.colors.includes(color)) return res.status(400).json({ error: 'color' });
+        items.push({ pid: p.id, name: p.name, size, color, qty, price: p.price == null ? null : Number(p.price) });
       }
+      // Stock suivi : refuser si insuffisant, sinon décrémenter après l'enregistrement.
+      const stock = await r.hGetAll('stock');
+      const wanted = {};
+      items.forEach(i => { wanted[i.name] = (wanted[i.name] || 0) + i.qty; });
+      for (const [name, qty] of Object.entries(wanted))
+        if (stock[name] != null && Number(stock[name]) < qty) return res.status(409).json({ error: 'stock', name });
+      const subtotal = items.reduce((a, i) => a + (i.price == null ? 0 : i.price * i.qty), 0);
+      const qtyTotal = items.reduce((a, i) => a + i.qty, 0);
+      const zone = zoneOf(input.city, input.addr);
+      const deliveryPrices = (catalog.settings && catalog.settings.delivery) || [30, 50, 70, 100];
+      const delivery = subtotal > 500 && qtyTotal >= 3 ? 0 : Math.max(0, Number(deliveryPrices[zone]) || 0);
+      const o = {
+        id: input.id, code: 'FS-' + input.id.slice(-6), at: Date.now(), status: 0,
+        name: str(input.name, 120), phone: str(input.phone, 40), city: str(input.city, 120),
+        addr: str(input.addr, 300), note: str(input.note, 500), zone,
+        pay: ['cod', 'before', 'bank'].includes(input.pay) ? input.pay : 'cod', via: 'admin',
+        items, subtotal, delivery, total: subtotal + delivery
+      };
+      await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
+      for (const [name, qty] of Object.entries(wanted))
+        if (stock[name] != null) await r.hIncrBy('stock', name, -qty);
       await mail('🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH', 'دخلي للأدمن باش تشوفي الطلب:\nhttps://farah-shop-www.vercel.app');
       await notify('🛍️ طلب جديد ' + o.code + ' — ' + o.total + ' DH\nhttps://farah-shop-www.vercel.app');
-      return res.status(200).json({ ok: true, invoice: o.invoice });
+      return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal, delivery, zone });
     }
     // suivi public : seulement le statut et le numéro de facture
     const ids = req.method === 'GET' && req.query && req.query.ids;
@@ -46,7 +85,7 @@ module.exports = async (req, res) => {
     if (req.method === 'PATCH') {
       const { id, status } = body(req);
       const raw = await r.hGet('orders', String(id));
-      if (raw) await r.hSet('orders', String(id), JSON.stringify({ ...JSON.parse(raw), status: Number(status) || 0 }));
+      if (raw) await r.hSet('orders', String(id), JSON.stringify({ ...JSON.parse(raw), status: Math.min(3, Math.max(0, Number(status) || 0)) }));
       return res.status(200).json({ ok: true });
     }
     const all = Object.values(await r.hGetAll('orders')).map(x => JSON.parse(x));
