@@ -8,7 +8,22 @@
 <script>try{if(localStorage.getItem("fsDark"))document.documentElement.classList.add("dark")}catch(e){}</script>
 <link rel="icon" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
-<title>Farah Shop — فراح شوب</title>
+<title>Farah Shop — فراح شوب | حوايج نساء وسيكان في القباب</title>
+<meta name="description" content="فراح شوب في حي المصلى، القباب: حوايج نساء ورجال ودراري، سيكان، أحذية وأكسسوارات. طلبي من الموقع والتوصيل للمغرب كامل، والدفع عند التوصيل.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://farah-shop-www.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Farah Shop — فراح شوب">
+<meta property="og:title" content="Farah Shop — فراح شوب">
+<meta property="og:description" content="حوايج نساء وسيكان وأحذية وأكسسوارات في القباب. التوصيل للمغرب كامل والدفع عند التوصيل.">
+<meta property="og:url" content="https://farah-shop-www.vercel.app/">
+<meta property="og:image" content="https://farah-shop-www.vercel.app/assets/logo.jpg">
+<meta property="og:locale" content="ar_MA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Farah Shop — فراح شوب">
+<meta name="twitter:description" content="حوايج نساء وسيكان وأحذية وأكسسوارات في القباب. التوصيل للمغرب كامل.">
+<meta name="twitter:image" content="https://farah-shop-www.vercel.app/assets/logo.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ClothingStore","name":"Farah Shop — فراح شوب","url":"https://farah-shop-www.vercel.app/","image":"https://farah-shop-www.vercel.app/assets/logo.jpg","telephone":"+212646529098","email":"bakhouyafatima2@gmail.com","address":{"@type":"PostalAddress","streetAddress":"حي المصلى، الشارع الرئيسي","addressLocality":"القباب","addressRegion":"إقليم خنيفرة","addressCountry":"MA"},"openingHours":["Mo-Su 10:00-12:00","Mo-Su 14:00-22:00"],"sameAs":["https://www.instagram.com/bakhouyafatima2"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -430,7 +445,6 @@ html.dark .missbar{background:#38301c;color:#eed18c}
 <body>
 <div id="storeView">
 <div class="topbar" id="topbar"></div>
-<div id="getApp" style="text-align:center;padding:8px"><a class="btn" style="display:inline-block;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">⬇️ تحميل تطبيق فراح شوب (Android)</a></div>
 <header class="site"><div class="wrap">
   <div class="hrow">
     <a class="logo" href="#" onclick="onLogoTap(event)"><img src="assets/logo.jpg" alt="Farah Shop"><span class="nm"><b>فراح شوب</b><span>FARAH SHOP</span></span></a>
@@ -439,7 +453,7 @@ html.dark .missbar{background:#38301c;color:#eed18c}
       <option value="da">دارجة</option><option value="ar">عربية</option><option value="fr">FR</option><option value="en">EN</option>
     </select>
     <div class="hicons">
-      <button class="iconbtn" onclick="toggleDark()" aria-label="Dark mode">🌓</button>
+      <button class="iconbtn" onclick="toggleDark()" aria-label="Dark mode"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg></button>
       <button class="iconbtn" onclick="openNotifs()" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" id="notifBdg" style="display:none"></span></button>
       <button class="iconbtn" onclick="showPage('fav')" aria-label="Favorites"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.8 4.6a5 5 0 0 0-7.1 0L12 5.3l-.7-.7a5 5 0 1 0-7.1 7.1L12 19.5l7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="bdg" id="favBdg" style="display:none"></span></button>
       <button class="iconbtn" onclick="openCart()" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg><span class="bdg" id="cartBdg" style="display:none"></span></button>
@@ -799,7 +813,7 @@ function renderHome(){
   
   renderCircles();renderBanner();
   document.getElementById("perks").innerHTML=[[ICONS.truck,"perk1"],[ICONS.cash,"perk2"],[ICONS.swap,"perk3"],[ICONS.chat,"perk4"]].map(function(x){return '<div class="perk">'+x[0]+t(x[1])+"</div>"}).join("")+(S.settings.deliveryDays?'<div class="perk" style="grid-column:1/-1">'+t2("delEst")+" "+esc(S.settings.deliveryDays)+" "+t2("days")+"</div>":"");
-  var tabs=[{id:"all",name:t("all")}].concat(S.cats.map(function(c){return{id:c.id,name:catName(c.id)}}));
+  var tabs=[{id:"all",name:t("all")}].concat(S.cats.filter(function(c){return S.products.some(function(p){return p.cat===c.id})}).map(function(c){return{id:c.id,name:catName(c.id)}}));
   document.getElementById("catTabs").innerHTML=tabs.map(function(c){return '<button class="tab'+(curCat===c.id?" on":"")+'" onclick="setCat(\''+c.id+'\')">'+esc(c.name)+"</button>"}).join("");
   var news=S.products.filter(function(p){return p.badge==="new"}).sort(function(a,b){return (a.cat==="women"?0:1)-(b.cat==="women"?0:1)});
   var sales=S.products.filter(function(p){return p.badge==="sale"||(p.oldPrice&&p.price!=null&&Number(p.oldPrice)>Number(p.price))});
@@ -807,16 +821,31 @@ function renderHome(){
   var favCats={};S.favs.map(prod).filter(Boolean).forEach(function(p){favCats[p.cat]=1});
   var lastCat="";try{lastCat=localStorage.getItem("fsLastCat")||""}catch(e){}
   var forYou=S.products.filter(function(p){return favCats[p.cat]||(lastCat&&p.cat===lastCat)}).filter(function(p){return S.favs.indexOf(p.id)<0});
-  document.getElementById("forYouSec").innerHTML=railHtml(t2("forYou"),forYou);
-  document.getElementById("popSec").innerHTML=railHtml(t2("popT"),pop,"setBrowse('pop')");
-  document.getElementById("newSec").innerHTML=railHtml(t("newT"),news,"setBrowse('new')");
-  document.getElementById("saleSec").innerHTML=railHtml(t("saleT"),sales,"setBrowse('sale')");
+  var _browsing=curCat!=="all"||query||fBrowse||fSize||fColor||fPriceMin!==""||fPriceMax!==""||fDiscount;
+  var _seen={},_rails=0;
+  function _rail(el,title,list,act){
+    if(_browsing||_rails>=2){document.getElementById(el).innerHTML="";return}
+    var uniq=list.filter(function(p){return !_seen[p.id]});
+    if(uniq.length<3){document.getElementById(el).innerHTML="";return}
+    uniq.slice(0,8).forEach(function(p){_seen[p.id]=1});_rails++;
+    document.getElementById(el).innerHTML=railHtml(title,uniq,act);
+  }
+  _rail("forYouSec",t2("forYou"),forYou);
+  _rail("popSec",t2("popT"),pop,"setBrowse('pop')");
+  _rail("newSec",t("newT"),news,"setBrowse('new')");
+  _rail("saleSec",t("saleT"),sales,"setBrowse('sale')");
   document.getElementById("shopTitle").innerHTML=t("shopT");
-  var _fa=[fSize,fColor,fPriceMin,fPriceMax,fDiscount,fBrowse].filter(function(x){return x!==""&&x!==0}).length;document.getElementById("filterBtn").textContent="⚙ "+t("filter")+(_fa?" ("+_fa+")":"");
-  var sorts=[["new","sortNew"],["pop","sortPop"],["low","sortLow"],["high","sortHigh"]];
-  document.getElementById("sortChips").innerHTML='<button class="tool" onclick="openFilters()">⚙ '+t2("filters")+(_fa?" ("+_fa+")":"")+"</button>"+
+  var _fa=[fSize,fColor,fPriceMin,fPriceMax,fDiscount,fBrowse].filter(function(x){return x!==""&&x!==0}).length;
+  var _priced=S.products.filter(function(p){return p.price!=null}).length;
+  var _ordered=S.products.some(function(p){return Number(p.ordered||0)>0});
+  var sorts=[["new","sortNew"]];
+  if(_ordered)sorts.push(["pop","sortPop"]);
+  if(_priced>=2){sorts.push(["low","sortLow"]);sorts.push(["high","sortHigh"])}
+  if((curSort==="pop"&&!_ordered)||((curSort==="low"||curSort==="high")&&_priced<2))curSort="new";
+  document.getElementById("filterBtn").style.display="none";
+  document.getElementById("sortChips").innerHTML='<button class="tool" onclick="openFilters()">'+t2("filters")+(_fa?" ("+_fa+")":"")+"</button>"+
    sorts.map(function(s){return '<button class="tool'+(curSort===s[0]?" on":"")+'" onclick="setSort(\''+s[0]+'\')">'+t(s[1])+"</button>"}).join("")+
-   '<button class="tool'+(fBrowse==="sale"?" on":"")+'" onclick="setBrowse(\'sale\')">'+t2("offers")+"</button>";
+   (sales.length?'<button class="tool'+(fBrowse==="sale"?" on":"")+'" onclick="setBrowse(\'sale\')">'+t2("offers")+"</button>":"");
   renderGrid();mountIframes(document.getElementById("newSec"));mountIframes(document.getElementById("saleSec"));
   document.getElementById("infoSec").innerHTML=
    '<div class="ibox"><h3>'+t("about")+"</h3><p>"+t("aboutTx")+'</p><div class="soc">'+
@@ -861,7 +890,7 @@ function onLogoTap(e){
 }
 function setCat(c){curCat=c;fBrowse="";query="";var _i=document.getElementById("searchInp");if(_i)_i.value="";try{localStorage.setItem("fsLastCat",c)}catch(e){}showPage("home");renderHome();document.getElementById("shopSec").scrollIntoView({behavior:"smooth"})}
 function setSort(s){curSort=s;renderHome()}
-function onSearch(v){query=v;if(page!=="home")showPage("home");renderGrid()}
+function onSearch(v){query=v;if(page!=="home")showPage("home");renderHome()}
 function toggleFav(id){
   var i=S.favs.indexOf(id);if(i>=0)S.favs.splice(i,1);else S.favs.push(id);
   save();renderHome();if(page==="fav")renderFav();
@@ -876,9 +905,9 @@ function renderFav(){
 }
 function renderCats(){
   document.getElementById("catTitle").innerHTML=t("cats");
-  var html='<div class="catgrid">'+S.cats.map(function(c){
+  var html='<div class="catgrid">'+S.cats.filter(function(c){return S.products.some(function(p){return p.cat===c.id})}).map(function(c){
     var list=S.products.filter(function(p){return p.cat===c.id}),img=circleImg(list);
-    return '<button class="cattile" onclick="setCat(\''+c.id+'\')">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="cinit">ف</span>')+
+    return '<button class="cattile" onclick="setCat(\''+c.id+'\')">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="cinit">'+esc(catName(c.id).slice(0,1))+'</span>')+
      '<span>'+esc(catName(c.id))+'</span><small>'+list.length+" "+t("products")+"</small></button>"}).join("")+"</div>";
   S.cats.forEach(function(c){
     var subs=subsOf(c.id);if(!subs.length)return;
@@ -1136,7 +1165,7 @@ function revHtml(r){
   (when?'<div class="rmeta">'+esc(when)+((r.size||r.color)?" · "+esc([r.size?trn(r.size):"",r.color?trn(r.color):""].filter(Boolean).join(" · ")):"")+"</div>":"")+
   "<p>"+esc(r.text)+"</p>"+
   (r.img?'<img class="rimg" src="'+esc(r.img)+'" alt="" loading="lazy" onclick="window.open(this.src)">':"")+
-  '<br><button class="helpbtn'+(helped?" on":"")+'" onclick="markHelpful(\''+r.id+'\',\''+r.pid+'\')">👍 '+t4("helpful")+(Number(r.helpful||0)?" ("+Number(r.helpful)+")":"")+"</button></div>";
+  '<br><button class="helpbtn'+(helped?" on":"")+'" onclick="markHelpful(\''+r.id+'\',\''+r.pid+'\')">'+t4("helpful")+(Number(r.helpful||0)?" ("+Number(r.helpful)+")":"")+"</button></div>";
 }
 function pickOpt(btn,k,v){dSel[k]=v;var row=btn.parentNode;Array.prototype.forEach.call(row.children,function(c){c.classList.remove("on")});btn.classList.add("on")}
 function dQty(d){var p=dSel.pid?prod(dSel.pid):null,st=p?stockOf(p):null,cap=st!=null&&st>0?Math.min(20,st):20;dSel.qty=Math.max(1,Math.min(cap,dSel.qty+d));document.getElementById("dQtyV").textContent=dSel.qty}
@@ -1197,9 +1226,7 @@ function openCart(){
     h+='<div class="fld" style="margin-top:12px"><label>'+t3("haveCoupon")+'</label><div class="cpromo" style="margin:0">'+
       '<input id="cartPromo" value="'+esc(co.promo||"")+'" placeholder="'+t("promoCode")+'" autocomplete="off">'+
       '<button class="btn soft" onclick="applyCoupon()">'+t3("apply")+"</button></div></div>";
-  h+='<button class="btn ghost full" style="margin:12px 0 4px" onclick="openCoupons()">🎟 '+t4("viewCoupons")+" ›</button>";
-  var _miss=missingFields(S.profile);
-  if(_miss.length)h+='<div class="missbar">⚠ '+t4("missInfo")+": "+_miss.map(function(m){return m.label}).join("، ")+"<br>"+t4("missHint")+"</div>";
+  if(promoCfg())h+='<button class="btn ghost full" style="margin:12px 0 4px" onclick="openCoupons()">'+t4("viewCoupons")+" ›</button>";
   h+='<div class="sumrow"><span>'+t("subtotal")+" ("+tot.qty+")</span><b>"+tot.sub+" "+t("dh")+"</b></div>"+
      (tot.discount?'<div class="sumrow disc"><span>'+t("promoOff")+" ("+esc(String(co.promo).toUpperCase())+")</span><b>−"+tot.discount+" "+t("dh")+"</b></div>":"")+
      '<div class="sumrow"><span>'+t("delivery")+"</span><b>"+(tot.free?t("free"):tot.delivery+" "+t("dh"))+"</b></div>"+
@@ -1236,8 +1263,8 @@ function openCoupons(){
     h+='<div class="coupcard"><div class="need">'+t4("noCoupons")+"</div></div>";
   }
   var needA=Math.max(0,501-(tot.sub-tot.discount)),needQ=Math.max(0,3-tot.qty);
-  h+='<div class="coupcard"><div class="big">🚚 '+t4("freeOffer")+"</div>"+
-    (tot.free?'<div class="need">🎉 '+t("freeOk")+"</div>"
+  h+='<div class="coupcard"><div class="big">'+t4("freeOffer")+"</div>"+
+    (tot.free?'<div class="need">'+t("freeOk")+"</div>"
              :'<div class="need">'+t("freeHint")(needA,needQ)+'</div><div class="bar"><i style="width:'+Math.min(100,Math.round(Math.min((tot.sub-tot.discount)/501,tot.qty/3)*100))+'%"></i></div>')+
     '<div class="couprow"><button class="btn ghost" onclick="viewCouponProducts()">'+t4("viewProds")+"</button></div></div>";
   h+='<button class="btn soft full" onclick="openCart()">‹ '+t4("backCart")+"</button>";
@@ -1260,7 +1287,7 @@ function applyCoupon(){
   else toast(t("promoBad"));
 }
 function freeBarHtml(tot){
-  if(tot.free)return '<div class="freebar">🎉 '+t("freeOk")+"</div>";
+  if(tot.free)return '<div class="freebar">'+t("freeOk")+"</div>";
   var net=tot.sub-tot.discount,needA=Math.max(0,501-net),needQ=Math.max(0,3-tot.qty);
   var pct=Math.min(100,Math.round(Math.min(net/501,tot.qty/3)*100));
   return '<div class="freebar">'+t("freeHint")(needA,needQ)+'<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
@@ -1282,7 +1309,7 @@ function openCheckout(){
   '<div class="fld"><label>'+t("fName")+'</label><input id="coName" value="'+esc(pr.name)+'" autocomplete="name"></div>'+
   '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="coPhone" type="tel" value="'+esc(pr.phone)+'" autocomplete="tel"></div>'+
   '<div class="fld"><label>'+t("fCity")+'</label><input id="coCity" value="'+esc(pr.city)+'"></div></div>'+
-  '<div class="fld"><label>'+t("fAddr")+'</label><input id="coAddr" value="'+esc(pr.addr)+'"><button type="button" class="btn soft" style="margin-top:6px" onclick="useGps(this)">📍 حددي موقعي بـ GPS</button></div>'+
+  '<div class="fld"><label>'+t("fAddr")+'</label><input id="coAddr" value="'+esc(pr.addr)+'"><button type="button" class="btn soft" style="margin-top:6px" onclick="useGps(this)">حددي موقعي بـ GPS</button></div>'+
   '<div class="fld"><label>'+t("fNote")+'</label><textarea id="coNote" rows="2"></textarea></div>'+
   (promoCfg()?'<div class="fld"><label>'+t("promoCode")+'</label><input id="coPromo" value="'+esc(co.promo)+'" placeholder="'+esc(promoCfg().code)+'" autocomplete="off" style="text-transform:uppercase"></div>':'')+
   '<div class="fld"><label>'+t("pay")+'</label><div id="payRow"></div><div id="bankBox"></div></div>'+
@@ -1297,8 +1324,8 @@ function useGps(b){
   navigator.geolocation.getCurrentPosition(function(p){
     var la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5),c=document.getElementById("coCity"),a=document.getElementById("coAddr");
     a.value="https://maps.google.com/?q="+la+","+lo;if(!c.value)c.value="موقع GPS";
-    b.textContent="✅ تحدد الموقع";renderCoOpts();
-  },function(){b.textContent="📍 حددي موقعي بـ GPS";toast("ما قدرناش نحددو الموقع، كتبي العنوان.")},{enableHighAccuracy:true,timeout:15000});
+    b.textContent="✓ تحدد الموقع";renderCoOpts();
+  },function(){b.textContent="حددي موقعي بـ GPS";toast("ما قدرناش نحددو الموقع، كتبي العنوان.")},{enableHighAccuracy:true,timeout:15000});
 }
 function zoneOf(){
   function n(id){var e=document.getElementById(id);return (e?e.value:"").toLowerCase().replace(/[أإآ]/g,"ا")}
@@ -1492,20 +1519,20 @@ function googleCredential(resp){
 }
 function authHeroHtml(){
   var pr=promoCfg(),a=acct();
-  var couponBen=pr?'<div class="benefit"><span class="bic">🎟</span><b>−'+Number(pr.percent)+"%</b>"+t5("benCoupon")+" "+esc(pr.code)+
+  var couponBen=pr?'<div class="benefit"><span class="bic">%</span><b>−'+Number(pr.percent)+"%</b>"+t5("benCoupon")+" "+esc(pr.code)+
       (Number(pr.minTotal||0)>0?"<br>"+t("promoMin")+" "+Number(pr.minTotal)+" "+t("dh"):"")+"</div>"
-    :'<div class="benefit"><span class="bic">🎟</span><b>'+t5("benCoupon")+"</b>"+t5("benOffersSub")+"</div>";
+    :'<div class="benefit"><span class="bic">%</span><b>'+t5("benCoupon")+"</b>"+t5("benOffersSub")+"</div>";
   return '<div class="authhero"><div class="kick">'+t5("loyalKick")+'</div><h2>'+t5("loyalT")+"</h2><p>"+t5("loyalSub")+'</p>'+
    '<div class="benefits">'+couponBen+
-   '<div class="benefit"><span class="bic">⭐</span><b>'+(a?a.points+" ":"")+t5("benPoints")+"</b>"+t5("benPointsSub")+"</div>"+
-   '<div class="benefit"><span class="bic">🎁</span><b>'+t5("benOffers")+"</b>"+t5("benOffersSub")+"</div>"+
-   '<div class="benefit"><span class="bic">🚚</span><b>'+t5("benTrack")+"</b>"+t5("benTrackSub")+"</div></div></div>";
+   '<div class="benefit"><span class="bic">★</span><b>'+(a?a.points+" ":"")+t5("benPoints")+"</b>"+t5("benPointsSub")+"</div>"+
+   '<div class="benefit"><span class="bic">★</span><b>'+t5("benOffers")+"</b>"+t5("benOffersSub")+"</div>"+
+   '<div class="benefit"><span class="bic">✓</span><b>'+t5("benTrack")+"</b>"+t5("benTrackSub")+"</div></div></div>";
 }
 function authCardHtml(){
   var a=acct(),pr=S.profile;
   if(a&&localStorage.getItem("fsAccountToken")){
     return '<div class="authcard"><h3>'+t5("welcomeBack")+"، "+esc(a.name)+'</h3>'+
-     '<div class="pointsbig"><b>⭐ '+Number(a.points||0)+"</b><span>"+t5("yourPoints")+"</span></div>"+
+     '<div class="pointsbig"><b>'+Number(a.points||0)+"</b><span>"+t5("yourPoints")+"</span></div>"+
      '<p class="sub">'+esc(a.gmail)+(a.phone?" · "+esc(a.phone):"")+"</p>"+
      '<h4 style="margin:16px 0 8px">'+t5("addrT")+"</h4>"+
      '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="mePhone" type="tel" value="'+esc(pr.phone||a.phone||"")+'"></div>'+
@@ -1557,6 +1584,7 @@ function renderMe(){
    '<a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp<span class="arr">‹</span></a>'+
    '<a href="https://www.instagram.com/bakhouyafatima2" target="_blank" rel="noopener">Instagram @bakhouyafatima2<span class="arr">‹</span></a>'+
    '<a href="mailto:'+MAIL+'">'+MAIL+'<span class="arr">‹</span></a>'+
+   '<a href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">تحميل تطبيق Android<span class="arr">‹</span></a>'+
    '<button onclick="showPolicies()">'+t2("policies")+'<span class="arr">‹</span></button></div>';
   initGoogleBtn();
 }
@@ -1596,13 +1624,20 @@ function renderFilterSheet(){
   var sizes=[],colors=[];
   S.products.forEach(function(p){sizesOf(p).forEach(function(x){if(sizes.indexOf(x)<0)sizes.push(x)});
     (p.colors||[]).forEach(function(c){if(colors.indexOf(c)<0)colors.push(c)})});
-  var tabs=[["cat",t("fCat"),fDraft.cat!=="all"],["price",t("fPriceR"),fDraft.min!==""||fDraft.max!==""],
-    ["color",t("fColor"),!!fDraft.color],["size",t("fSize"),!!fDraft.size],
-    ["disc",t("fDisc"),!!fDraft.discount],["browse",t("fBrowse"),!!fDraft.browse]];
+  var _hasPrice=S.products.some(function(p){return p.price!=null});
+  var _hasDisc=S.products.some(function(p){return discPct(p)>0});
+  var _hasBrowse=S.products.some(function(p){return p.badge==="new"||Number(p.ordered||0)>0})||_hasDisc;
+  var tabs=[["cat",t("fCat"),fDraft.cat!=="all"]];
+  if(_hasPrice)tabs.push(["price",t("fPriceR"),fDraft.min!==""||fDraft.max!==""]);
+  if(colors.length)tabs.push(["color",t("fColor"),!!fDraft.color]);
+  if(sizes.length)tabs.push(["size",t("fSize"),!!fDraft.size]);
+  if(_hasDisc)tabs.push(["disc",t("fDisc"),!!fDraft.discount]);
+  if(_hasBrowse)tabs.push(["browse",t("fBrowse"),!!fDraft.browse]);
+  if(!tabs.some(function(x){return x[0]===fTab}))fTab="cat";
   var pane="";
   if(fTab==="cat"){
     pane=fOpt(fDraft.cat==="all","fPick('cat','all')",t("all"),fCount({cat:"all"}))+
-     S.cats.map(function(c){return fOpt(fDraft.cat===c.id,"fPick('cat','"+c.id+"')",esc(catName(c.id)),fCount({cat:c.id}))}).join("");
+     S.cats.filter(function(c){return fCount({cat:c.id})>0||fDraft.cat===c.id}).map(function(c){return fOpt(fDraft.cat===c.id,"fPick('cat','"+c.id+"')",esc(catName(c.id)),fCount({cat:c.id}))}).join("");
   }else if(fTab==="price"){
     var ranges=[["","",t("any")],["",100,t("under")+" 100 "+t("dh")],[100,200,"100 – 200 "+t("dh")],
       [200,300,"200 – 300 "+t("dh")],[300,"",t("over")+" 300 "+t("dh")]];
@@ -1727,10 +1762,13 @@ function syncOrders(){
 }
 function exitAdmin(){document.body.classList.remove("admin");renderHome();showPage("home")}
 function renderAdmin(){
-  var tabs=[["stats","نظرة عامة"],["products","المنتوجات"],["cats","الأقسام"],["orders","الطلبات"],["reviews","الآراء"],["visitors","الزوار"],["customers","الزبونات"],["stock","📦 المخزون"],["chat","💬 المحادثة"],["settings","الإعدادات"]];
+  var _main=[["orders","الطلبات"],["products","المنتوجات"],["stats","نظرة عامة"],["settings","الإعدادات"]];
+  var _more=[["cats","الأقسام"],["stock","المخزون"],["customers","الزبونات"],["reviews","الآراء"],["visitors","الزوار"],["chat","المحادثة"]];
+  var _showMore=_more.some(function(x){return x[0]===aTab})||window._aMore;
+  var tabs=_main.concat(_showMore?_more.concat([["less","أقل"]]):[["more","المزيد"]]);
   var h='<div class="abar"><div class="wrap"><img src="assets/logo.jpg" alt=""><div style="flex:1"><h2>أدمين فاطمة</h2><small>فراح شوب — القباب</small></div>'+
    '<button class="mini goldb" onclick="exitAdmin()">المتجر</button><button class="mini" onclick="adminLogout()">خروج</button></div></div>'+
-   '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="aTab=\''+x[0]+'\';renderAdmin()">'+x[1]+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
+   '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="'+(x[0]==="more"||x[0]==="less"?"window._aMore="+(x[0]==="more")+";renderAdmin()":"aTab='"+x[0]+"';renderAdmin()")+'">'+x[1]+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
   document.getElementById("adminView").innerHTML=h;
   ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,customers:aCustomers,stock:aStock,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
 }
@@ -1865,7 +1903,7 @@ function aCustomers(){
     if(aTab!=="customers")return;
     box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>الزبونات المسجلات ('+list.length+")</h3>"+
      (list.length?list.map(function(a){
-       return '<div class="arow"><div class="grow"><h4>'+esc(a.name)+' <span class="vbadge">⭐ '+Number(a.points||0)+' نقطة</span></h4>'+
+       return '<div class="arow"><div class="grow"><h4>'+esc(a.name)+' <span class="vbadge">'+Number(a.points||0)+' نقطة</span></h4>'+
        '<div class="meta">'+esc(a.phone)+" · "+esc(a.gmail)+" · "+(a.orders?a.orders.length:0)+" طلب</div></div></div>"}).join("")
       :'<p style="font-weight:700;color:var(--mut)">باقي حتى زبونة ما تسجلات.</p>')+"</div>";
   }).catch(function(e){box.innerHTML='<div class="apanel" style="margin-top:12px"><p style="font-weight:800;color:#b3261e">'+esc(e)+"</p></div>"});
@@ -1887,7 +1925,7 @@ function aSettings(){
   var pr=(S.settings.promo||{}),bn=(S.settings.banner||{});
   var endsVal=pr.endsAt?new Date(Number(pr.endsAt)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
   document.getElementById("aBody").innerHTML=
-   '<div class="apanel" style="margin-top:12px"><h3>🎁 شريط العرض والكود</h3>'+
+   '<div class="apanel" style="margin-top:12px"><h3>شريط العرض والكود</h3>'+
    '<p style="font-weight:700;color:var(--mut);font-size:13.5px;line-height:1.9">إلا فعلتيه، كيبان الفوق عند جميع الزبونات والكود كينقص بصح في الطلب. إلا طفيتيه، كيرجع شريط التوصيل المجاني.</p>'+
    '<div class="fld"><label>مفعّل؟</label><select id="prOn"><option value="0"'+(!pr.on?" selected":"")+'>مطفي</option><option value="1"'+(pr.on?" selected":"")+'>مفعّل</option></select></div>'+
    '<div class="fld"><label>نص العرض (مثال: تخفيض 20% على كلشي)</label><input id="prText" value="'+esc(pr.text||"")+'"></div>'+
@@ -1896,13 +1934,13 @@ function aSettings(){
    '<div class="frow"><div class="fld"><label>أقل مجموع (درهم)</label><input id="prMin" type="number" min="0" value="'+(pr.minTotal||0)+'"></div>'+
    '<div class="fld"><label>يسالي في (خليه خاوي = بلا عد تنازلي)</label><input id="prEnds" type="datetime-local" value="'+endsVal+'"></div></div>'+
    '<button class="btn full" onclick="savePromo()">حفظي العرض</button></div>'+
-   '<div class="apanel"><h3>🖼️ بانر العروض في الرئيسية</h3>'+
+   '<div class="apanel"><h3>بانر العروض في الرئيسية</h3>'+
    '<p style="font-weight:700;color:var(--mut);font-size:13.5px;line-height:1.9">عنوان كبير تحت الأقسام. إلا كتبتي فيه تخفيض وما كاين حتى تخفيض حقيقي، ما غاديش يبان.</p>'+
    '<div class="fld"><label>مفعّل؟</label><select id="bnOn"><option value="0"'+(!bn.on?" selected":"")+'>مطفي</option><option value="1"'+(bn.on?" selected":"")+'>مفعّل</option></select></div>'+
    '<div class="fld"><label>العنوان</label><input id="bnTitle" value="'+esc(bn.title||"")+'" placeholder="تشكيلة جديدة وصلات"></div>'+
    '<div class="fld"><label>نص صغير</label><input id="bnText" value="'+esc(bn.text||"")+'"></div>'+
    '<button class="btn full" onclick="saveBanner()">حفظي البانر</button></div>'+
-   '<div class="apanel" style="margin-top:12px"><h3>تطبيق الأدمن (Android)</h3><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahAdmin.apk">⬇️ حمّلي تطبيق الأدمن</a></div>'+
+   '<div class="apanel" style="margin-top:12px"><h3>تطبيق الأدمن (Android)</h3><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahAdmin.apk">حمّلي تطبيق الأدمن</a></div>'+
    '<div class="apanel" style="margin-top:12px"><h3>معلومات البنك</h3>'+
    '<div class="fld"><label>البنك والـRIB (كيبانو للزبونة ملي تختار تحويل بنكي)</label><textarea id="setBank" rows="3" placeholder="اسم البنك…&#10;RIB: …">'+esc(S.settings.bank)+"</textarea></div>"+
    '<button class="btn full" onclick="S.settings.bank=document.getElementById(\'setBank\').value.trim();save();pushCatalog();toast(\'تحفظات معلومات البنك.\')">حفظي</button></div>'+
@@ -2040,7 +2078,7 @@ document.addEventListener("visibilitychange",refreshOrders);
 refreshOrders();
 
 /* pas de bouton de téléchargement à l'intérieur de l'application */
-if(/FarahClient|FarahAdmin|; wv\)/.test(navigator.userAgent))document.getElementById("getApp").remove();
+
 
 function toggleDark(){var d=document.documentElement.classList.toggle("dark");localStorage.setItem("fsDark",d?"1":"");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"#171013":"#5b1220"}
 if(localStorage.getItem("fsDark"))document.documentElement.classList.add("dark");
@@ -2062,8 +2100,8 @@ function aStock(){
     var list=S.products.map(function(p){return {n:p.name,q:st[p.name]}});
     list.sort(function(a,b){return (a.q==null?1e9:+a.q)-(b.q==null?1e9:+b.q)});
     var low=list.filter(function(x){return x.q!=null&&x.q<=3}).length;
-    box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>📦 المخزون — '+low+' قربو يساليو</h3>'+list.map(function(x){
-      return '<div style="display:flex;gap:8px;align-items:center;padding:4px 0'+(x.q!=null&&x.q<=3?";color:#c0182f;font-weight:800":"")+'"><span style="flex:1">'+esc(x.n)+(x.q!=null&&x.q<=3?" ⚠️ كوموندي":"")+'</span><input type="number" min="0" style="width:70px" data-n="'+esc(x.n)+'" value="'+(x.q!=null?+x.q:"")+'"></div>'}).join("")+"</div>";
+    box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>المخزون — '+low+' قربو يساليو</h3>'+list.map(function(x){
+      return '<div style="display:flex;gap:8px;align-items:center;padding:4px 0'+(x.q!=null&&x.q<=3?";color:#c0182f;font-weight:800":"")+'"><span style="flex:1">'+esc(x.n)+(x.q!=null&&x.q<=3?" — كوموندي":"")+'</span><input type="number" min="0" style="width:70px" data-n="'+esc(x.n)+'" value="'+(x.q!=null?+x.q:"")+'"></div>'}).join("")+"</div>";
     box.querySelectorAll("input").forEach(function(i){i.onchange=function(){
       adminApi("/api/stock",{method:"POST",body:{name:i.dataset.n,qty:i.value}}).then(show).catch(toast)}});
   }
@@ -2072,7 +2110,7 @@ function aStock(){
 /* ---------- المحادثة ---------- */
 function bubbles(m,admin){
   return m.map(function(x){var mine=admin?x.f!=="c":x.f==="c";
-    return '<div style="margin:6px 0;text-align:'+(mine?"left":"right")+'"><span style="display:inline-block;max-width:85%;padding:7px 11px;border-radius:14px;white-space:pre-wrap;background:'+(mine?"var(--pink)":"#eee")+';color:#222">'+(x.f==="ai"?"🤖 ":"")+esc(x.t)+"</span></div>"}).join("");
+    return '<div style="margin:6px 0;text-align:'+(mine?"left":"right")+'"><span style="display:inline-block;max-width:85%;padding:7px 11px;border-radius:14px;white-space:pre-wrap;background:'+(mine?"var(--pink)":"#eee")+';color:#222">'+(x.f==="ai"?" ":"")+esc(x.t)+"</span></div>"}).join("");
 }
 function aChat(){
   var box=document.getElementById("aBody");
@@ -2091,9 +2129,9 @@ setInterval(function(){
   if(/FarahAdmin/.test(navigator.userAgent))return;
   var id=localStorage.getItem("fsChat");
   if(!id){id="c"+Array.from(crypto.getRandomValues(new Uint8Array(20)),function(n){return (n%36).toString(36)}).join("");localStorage.setItem("fsChat",id)}
-  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60">💬</button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:var(--surface);border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
+  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60" aria-label="المحادثة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg></button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:var(--surface);border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
   var box=document.getElementById("chatBox"),log=document.getElementById("chatLog"),inp=document.getElementById("chatIn"),last="";
-  function show(m){var h=bubbles([{f:"ai",t:"مرحبا 🌸 كيفاش نقدر نعاونك؟"}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
+  function show(m){var h=bubbles([{f:"ai",t:"مرحبا  كيفاش نقدر نعاونك؟"}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
   function load(){if(!box.hidden&&!document.hidden)api("/api/chat?id="+id).then(show).catch(function(){})}
   document.getElementById("chatBtn").onclick=function(){box.hidden=!box.hidden;show([]);load()};
   function send(){var v=inp.value.trim();if(!v)return;inp.value="";

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://farah-shop-www.vercel.app/sitemap.xml
