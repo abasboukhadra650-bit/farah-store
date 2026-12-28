@@ -1841,12 +1841,24 @@ function aOrders(){
      [0,1,2,3].map(function(i){return '<option value="'+i+'"'+(o.status===i?" selected":"")+">"+t("st"+i)+"</option>"}).join("")+"</select>"+
      '<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">الفاتورة</button>'+
      '<button class="mini" onclick="printInvoice(\''+o.id+'\')">طبعي</button>'+
-     '<a class="mini" style="display:inline-flex;align-items:center" href="https://wa.me/'+o.phone.replace(/\D/g,"").replace(/^0/,"212")+'" target="_blank" rel="noopener">واتساب الزبونة</a></div></div>'}).join("")
+     '<a class="mini" style="display:inline-flex;align-items:center" href="https://wa.me/'+o.phone.replace(/\D/g,"").replace(/^0/,"212")+'" target="_blank" rel="noopener">واتساب الزبونة</a>'+
+     '<button class="mini danger" onclick="delOrderAsk(\''+o.id+'\')">مسحي الطلب</button></div></div>'}).join("")
    :'<p style="font-weight:700;color:var(--mut)">باقي ما كاين حتى طلب.</p>')+"</div>";
 }
 function setOrderStatus(id,v){
   adminApi("/api/orders",{method:"PATCH",body:{id:id,status:Number(v)}}).catch(function(e){toast(e)});
   var o=S.orders.filter(function(x){return x.id===id})[0];o.status=Number(v);save();toast("تبدلات حالة الطلب.");
+}
+function delOrderAsk(id){
+  var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
+  openSheet(sheetHead("مسح طلب")+'<p style="font-weight:800;line-height:1.9">متأكدة تمسحي الطلب '+esc(o.code)+" ديال "+esc(o.name)+" ("+o.total+' درهم)؟<br>المسح نهائي، الطلب ما غاديش يرجع.</p>'+
+   '<button class="btn full" style="background:#b3261e;color:#fff" onclick="delOrder(\''+id+'\')">إيه، مسحي الطلب</button>'+
+   '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا، خليه</button>');
+}
+function delOrder(id){
+  adminApi("/api/orders",{method:"DELETE",body:{id:id,confirm:true}}).then(function(){
+    S.orders=S.orders.filter(function(x){return x.id!==id});save();closeSheet();renderAdmin();toast("تمسح الطلب.");
+  }).catch(function(e){toast(e)});
 }
 function printInvoice(id){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
@@ -1880,12 +1892,39 @@ function aVisitors(){
   adminApi("/api/visit").then(function(l){
     if(aTab!=="visitors")return;
     var ids={};l.forEach(function(v){ids[v.id]=1});
+    window._visits=l;
     box.innerHTML='<div class="stats">'+stat(l.length,"مجموع الدخولات")+
      stat(l.filter(function(v){return new Date(v.at).toDateString()===today}).length,"دخولات اليوم")+
      stat(Object.keys(ids).length,"تيليفونات مختلفة")+stat(S.orders.length,"طلبات")+"</div>"+
-     '<div class="apanel"><h3>آخر الزيارات</h3><div style="overflow-x:auto"><table class="vis"><tr><th>الوقت</th><th>منين</th><th>الجهاز</th><th>المدينة</th></tr>'+
-     l.slice(0,100).map(function(v){return "<tr><td>"+new Date(v.at).toLocaleString("fr-MA")+"</td><td>"+(v.src==="app"?"التطبيق":"الموقع")+"</td><td>"+esc(v.device)+"</td><td>"+esc(v.city||v.country||"—")+"</td></tr>"}).join("")+"</table></div></div>";
+     '<div class="apanel"><h3>آخر الزيارات</h3>'+
+     '<p style="font-weight:700;color:var(--mut);font-size:13.5px">علّمي على الزوار اللي بغيتي تمسحي، واحد بواحد ولا مجموعة.</p>'+
+     '<button class="mini danger" id="visDelBtn" style="margin-bottom:10px" onclick="delVisitorsAsk()">مسحي المختارين (0)</button>'+
+     '<div style="overflow-x:auto"><table class="vis"><tr><th><input type="checkbox" style="width:20px;height:20px" onchange="visToggleAll(this)" aria-label="اختاري الكل"></th><th>الوقت</th><th>منين</th><th>الجهاز</th><th>المدينة</th><th></th></tr>'+
+     l.slice(0,100).map(function(v,i){return '<tr><td><input type="checkbox" class="visSel" data-i="'+i+'" style="width:20px;height:20px" onchange="visSelChanged()"></td><td>'+new Date(v.at).toLocaleString("fr-MA")+"</td><td>"+(v.src==="app"?"التطبيق":"الموقع")+"</td><td>"+esc(v.device)+"</td><td>"+esc(v.city||v.country||"—")+'</td><td><button class="mini danger" onclick="delVisitorsAsk(['+i+'])">مسحي</button></td></tr>'}).join("")+"</table></div></div>";
   }).catch(function(e){box.innerHTML='<div class="apanel" style="margin-top:12px">'+esc(e)+"</div>"});
+}
+function visSelChanged(){
+  var n=document.querySelectorAll(".visSel:checked").length;
+  var b=document.getElementById("visDelBtn");if(b)b.textContent="مسحي المختارين ("+n+")";
+}
+function visToggleAll(cb){
+  document.querySelectorAll(".visSel").forEach(function(x){x.checked=cb.checked});
+  visSelChanged();
+}
+function delVisitorsAsk(indices){
+  if(!indices)indices=Array.prototype.map.call(document.querySelectorAll(".visSel:checked"),function(x){return Number(x.getAttribute("data-i"))});
+  if(!indices.length){toast("اختاري زائر واحد على الأقل.");return}
+  window._visDelIdx=indices;
+  openSheet(sheetHead("مسح الزوار")+'<p style="font-weight:800;line-height:1.9">متأكدة تمسحي '+indices.length+' زيارة؟<br>المسح نهائي، ما غاديش يرجعو.</p>'+
+   '<button class="btn full" style="background:#b3261e;color:#fff" onclick="delVisitorsConfirm()">إيه، مسحيهم</button>'+
+   '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا، خليهم</button>');
+}
+function delVisitorsConfirm(){
+  var raws=(window._visDelIdx||[]).map(function(i){return window._visits[i]&&window._visits[i]._raw}).filter(Boolean);
+  if(!raws.length){closeSheet();return}
+  adminApi("/api/visit",{method:"DELETE",body:{raws:raws,confirm:true}}).then(function(r){
+    closeSheet();toast("تمسحو "+(r.deleted||raws.length)+" زيارة.");renderAdmin();
+  }).catch(function(e){toast(e)});
 }
 function aSettings(){
   var pr=(S.settings.promo||{}),bn=(S.settings.banner||{});

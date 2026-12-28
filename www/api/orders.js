@@ -104,6 +104,13 @@ module.exports = async (req, res) => {
       return res.status(200).json(out);
     }
     if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+    if (req.method === 'DELETE') {
+      const { id, confirm } = body(req);
+      if (confirm !== true) return res.status(400).json({ error: 'confirm' });
+      if (!/^o\d+$/.test(String(id))) return res.status(400).json({ error: 'data' });
+      const deleted = await r.hDel('orders', String(id));
+      return res.status(200).json({ ok: true, deleted });
+    }
     if (req.method === 'PATCH') {
       const { id, status } = body(req);
       const raw = await r.hGet('orders', String(id));

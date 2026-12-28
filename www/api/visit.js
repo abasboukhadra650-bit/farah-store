@@ -18,6 +18,16 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
     if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
-    res.status(200).json((await r.lRange('visits', 0, 199)).map(x => JSON.parse(x)));
+    if (req.method === 'DELETE') {
+      const { raws, confirm } = body(req);
+      if (confirm !== true) return res.status(400).json({ error: 'confirm' });
+      if (!Array.isArray(raws) || !raws.length || raws.length > 200 ||
+          raws.some(x => typeof x !== 'string' || !x || x.length > 1000))
+        return res.status(400).json({ error: 'data' });
+      let deleted = 0;
+      for (const raw of raws) deleted += await r.lRem('visits', 1, raw);
+      return res.status(200).json({ ok: true, deleted });
+    }
+    res.status(200).json((await r.lRange('visits', 0, 199)).map(x => ({ ...JSON.parse(x), _raw: x })));
   } catch (e) { res.status(500).json({ error: 'db' }); }
 };
