@@ -403,6 +403,25 @@ html.dark #toTop{background:#8a2438}
 .missbar{background:#fff3d6;border:1.5px solid var(--gold);color:#7a5410;border-radius:15px;padding:12px 14px;font-weight:800;font-size:13.5px;margin-bottom:12px;line-height:1.8}
 html.dark .missbar{background:#38301c;color:#eed18c}
 .fld input.bad{border-color:#b3261e;background:#fff5f5}html.dark .fld input.bad{background:#3d1a20}
+/* registration / loyalty */
+.authhero{border-radius:26px;padding:24px 20px 20px;color:#fff;background:radial-gradient(circle at 88% 8%,rgba(230,200,122,.6),transparent 44%),linear-gradient(125deg,#3d0d18,#7a1e2e 58%,#a03a4e);box-shadow:var(--shadow);margin-bottom:14px}
+.authhero .kick{color:var(--gold2);font-weight:900;font-size:13px}
+.authhero h2{font-family:Amiri,serif;font-size:clamp(26px,6vw,38px);margin:4px 0 6px;line-height:1.3}
+.authhero p{margin:0;color:#f6d9df;font-weight:700;font-size:14px;line-height:1.8}
+.benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+@media(min-width:640px){.benefits{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.benefit{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:17px;padding:13px 11px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.6}
+.benefit .bic{font-size:24px;display:block;margin-bottom:5px}
+.benefit b{color:var(--gold2);display:block;font-size:14px}
+.authcard{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.authcard h3{font-family:Amiri,serif;color:var(--wine);font-size:28px;margin:0 0 4px;text-align:center}
+.authcard .sub{text-align:center;color:var(--mut);font-weight:700;font-size:13.5px;margin:0 0 16px;line-height:1.8}
+.authtabs{display:flex;background:var(--pink);border-radius:999px;padding:4px;margin-bottom:16px}
+.authtabs button{flex:1;border-radius:999px;padding:10px;font-weight:900;color:var(--wine2);min-height:44px}
+.authtabs button.on{background:var(--wine);color:#fff}html.dark .authtabs button.on{background:#8a2438}
+.pointsbig{text-align:center;background:var(--pink);border-radius:18px;padding:16px;margin-bottom:14px}
+.pointsbig b{font-size:38px;color:var(--wine);display:block;line-height:1.1}
+.pointsbig span{font-weight:800;color:var(--wine2);font-size:13px}
 </style>
 </head>
 <body>
@@ -603,6 +622,12 @@ ar:{couponsT:"الكوبونات والعروض المتاحة",viewCoupons:"ش�
 fr:{couponsT:"Coupons et offres disponibles",viewCoupons:"Voir les coupons et offres",addMore:"Ajoutez",toUse:"pour utiliser le coupon",viewProds:"Voir les produits",noCoupons:"Aucun coupon actif pour le moment.",freeOffer:"Livraison gratuite",couponReady:"Le coupon est prêt pour votre panier",backCart:"Retour au panier",verified:"Achat vérifié",helpful:"Utile",allRevs:"Tous les avis",basedOn:"avis réels",revPhoto:"Votre photo (facultatif)",orderCode:"N° de commande (facultatif, vérification)",orderPhone:"Téléphone de la commande",verifiedHint:"Si vous avez acheté cet article, entrez le n° de commande et votre téléphone pour un avis vérifié.",related:"Produits similaires",bestCat:"Les plus demandés de la catégorie",bundle:"Acheter l'ensemble",bundleAdd:"Ajouter l'ensemble au panier",bundleTotal:"Total de l'ensemble",toTop:"Retour en haut",missInfo:"Il vous manque encore",missHint:"Remplissez ces informations pour terminer la commande.",fNameS:"le nom",fPhoneS:"le téléphone",fCityS:"la ville",fAddrS:"l'adresse"},
 en:{couponsT:"Available coupons & offers",viewCoupons:"View coupons & offers",addMore:"Add",toUse:"to use this coupon",viewProds:"View products",noCoupons:"No active coupon right now.",freeOffer:"Free delivery",couponReady:"Coupon is ready for your cart",backCart:"Back to cart",verified:"Verified purchase",helpful:"Helpful",allRevs:"All reviews",basedOn:"real reviews",revPhoto:"Your photo (optional)",orderCode:"Order code (optional, for verification)",orderPhone:"Order phone number",verifiedHint:"Bought this item? Enter your order code and phone so your review shows as a verified purchase.",related:"Related products",bestCat:"Most ordered in this category",bundle:"Buy them together",bundleAdd:"Add the set to cart",bundleTotal:"Set total",toTop:"Back to top",missInfo:"Still missing",missHint:"Fill in these details to complete your order.",fNameS:"name",fPhoneS:"phone number",fCityS:"city",fAddrS:"address"}};
 function t4(k){return (EXTRA4[lang]&&EXTRA4[lang][k])||EXTRA4.da[k]||k}
+var EXTRA5={
+da:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبًا بيك في عائلة فراح",loyalSub:"سجّلي مرة وحدة، وطلباتك ونقاطك يبقاو مجموعين عندك. التسجيل اختياري، وتقدري تشري بلا حساب.",benCoupon:"كوبون",benPoints:"نقاط الولاء",benPointsSub:"نقطة على كل 10 دراهم",benOffers:"عروض خاصة",benOffersSub:"تخفيضات وكوبونات",benTrack:"تتبع الطلب",benTrackSub:"حالة طلبك خطوة بخطوة",welcome:"مرحبًا",authSub:"دخّلي معلوماتك باش نكملو",register:"تسجيل جديد",login:"عندي حساب",password:"كلمة السر",passHint:"على الأقل 6 حروف أو أرقام",continueB:"متابعة",guestNote:"ما بغيتيش تسجّلي؟ كمّلي الشراء بلا حساب، عادي.",exists:"هاد الجيمايل مسجل ديجا. دخلي بحسابك.",badLogin:"الجيمايل أو كلمة السر غالطين.",authData:"عمّري الاسم والنمرة وجيمايل صحيح وكلمة سر من 6 لفوق.",authFail:"ما وصلش التسجيل. تأكدي من الأنترنت وعاودي.",welcomeBack:"مرحبًا بيك",yourPoints:"نقاطك من طلباتك الحقيقية",logout:"خرجي من الحساب",loggedOut:"خرجتي من الحساب.",registered:"تسجّلتي! مرحبًا بيك في فراح شوب.",loggedIn:"دخلتي لحسابك. مرحبًا بيك."},
+ar:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبًا بك في عائلة فراح",loyalSub:"سجّلي مرة واحدة، وطلباتك ونقاطك تبقى مجموعة عندك. التسجيل اختياري، ويمكنك الشراء بلا حساب.",benCoupon:"كوبون",benPoints:"نقاط الولاء",benPointsSub:"نقطة عن كل 10 دراهم",benOffers:"عروض خاصة",benOffersSub:"تخفيضات وكوبونات",benTrack:"تتبع الطلب",benTrackSub:"حالة طلبك خطوة بخطوة",welcome:"مرحبًا",authSub:"أدخلي معلوماتك لنكمل",register:"تسجيل جديد",login:"عندي حساب",password:"كلمة السر",passHint:"6 أحرف أو أرقام على الأقل",continueB:"متابعة",guestNote:"لا تريدين التسجيل؟ أكملي الشراء بلا حساب.",exists:"هذا الجيمايل مسجل من قبل. ادخلي بحسابك.",badLogin:"الجيمايل أو كلمة السر غير صحيحة.",authData:"املئي الاسم والرقم وجيمايل صحيحًا وكلمة سر من 6 فأكثر.",authFail:"لم يصل التسجيل. تأكدي من الإنترنت وحاولي مجددًا.",welcomeBack:"مرحبًا بك",yourPoints:"نقاطك من طلباتك الحقيقية",logout:"الخروج من الحساب",loggedOut:"خرجت من الحساب.",registered:"تم تسجيلك! مرحبًا بك في فراح شوب.",loggedIn:"دخلت إلى حسابك. مرحبًا بك."},
+fr:{loyalKick:"Programme de fidélité — Farah Shop",loyalT:"Bienvenue dans la famille Farah",loyalSub:"Inscrivez-vous une fois, vos commandes et vos points restent réunis. Inscription facultative, achat sans compte possible.",benCoupon:"Coupon",benPoints:"Points fidélité",benPointsSub:"1 point par 10 DH",benOffers:"Offres spéciales",benOffersSub:"Soldes et coupons",benTrack:"Suivi de commande",benTrackSub:"Votre commande pas à pas",welcome:"Bienvenue",authSub:"Entrez vos informations pour continuer",register:"Nouveau compte",login:"J'ai un compte",password:"Mot de passe",passHint:"6 caractères minimum",continueB:"Continuer",guestNote:"Pas d'inscription ? Continuez vos achats sans compte.",exists:"Ce Gmail est déjà inscrit. Connectez-vous.",badLogin:"Gmail ou mot de passe incorrect.",authData:"Nom, téléphone, Gmail valide et mot de passe de 6+ requis.",authFail:"Inscription non reçue. Vérifiez internet et réessayez.",welcomeBack:"Bienvenue",yourPoints:"vos points de vos vraies commandes",logout:"Se déconnecter",loggedOut:"Vous êtes déconnectée.",registered:"Inscription réussie ! Bienvenue chez Farah Shop.",loggedIn:"Vous êtes connectée. Bienvenue."},
+en:{loyalKick:"Loyalty program — Farah Shop",loyalT:"Welcome to the Farah family",loyalSub:"Register once and your orders and points stay together. Registration is optional, you can buy without an account.",benCoupon:"Coupon",benPoints:"Loyalty points",benPointsSub:"1 point per 10 DH",benOffers:"Special offers",benOffersSub:"Sales and coupons",benTrack:"Order tracking",benTrackSub:"Your order step by step",welcome:"Welcome",authSub:"Enter your details to continue",register:"New account",login:"I have an account",password:"Password",passHint:"At least 6 characters",continueB:"Continue",guestNote:"No registration? Keep shopping without an account.",exists:"This Gmail is already registered. Log in instead.",badLogin:"Wrong Gmail or password.",authData:"Fill in name, phone, a valid Gmail and a 6+ password.",authFail:"Registration did not arrive. Check internet and retry.",welcomeBack:"Welcome",yourPoints:"your points from your real orders",logout:"Log out",loggedOut:"You logged out.",registered:"Registered! Welcome to Farah Shop.",loggedIn:"Logged in. Welcome."}};
+function t5(k){return (EXTRA5[lang]&&EXTRA5[lang][k])||EXTRA5.da[k]||k}
 window.addEventListener("scroll",function(){var b=document.getElementById("toTop");if(!b)return;b.textContent="↑ "+t4("toTop");b.classList.toggle("show",window.scrollY>650&&!document.body.classList.contains("admin"))},{passive:true});
 function stockOf(p){return (p.stock==null||p.stock==="")?null:Number(p.stock)}
 function t2(k){return (EXTRA2[lang]&&EXTRA2[lang][k])||EXTRA2.da[k]||k}
@@ -1364,11 +1389,95 @@ function downloadInvoice(id){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 /* ---------- account / tracking ---------- */
+
+var authMode="register",_acctFetchAt=0;
+function acct(){try{return JSON.parse(localStorage.getItem("fsAccount")||"null")}catch(e){return null}}
+function accountApi(body){
+  var base=(location.hostname.endsWith(".vercel.app")?"":"https://farah-shop-www.vercel.app");
+  return fetch(base+"/api/account",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw j.error||"fail";return j})});
+}
+function refreshAccount(){
+  var tok=localStorage.getItem("fsAccountToken");if(!tok||Date.now()-_acctFetchAt<30000)return;
+  _acctFetchAt=Date.now();
+  accountApi({action:"me",token:tok}).then(function(x){
+    localStorage.setItem("fsAccount",JSON.stringify(x.account));
+    if(page==="me"&&document.activeElement.tagName!=="INPUT")renderMe();
+  }).catch(function(e){
+    if(e==="session"){localStorage.removeItem("fsAccountToken");localStorage.removeItem("fsAccount");
+      if(page==="me")renderMe()}
+  });
+}
+function setAuthMode(m){authMode=m;renderMe()}
+function submitAuth(){
+  var gmail=document.getElementById("authGmail").value.trim().toLowerCase();
+  var pw=document.getElementById("authPass").value;
+  var err=document.getElementById("authErr");
+  var body={action:authMode,gmail:gmail,password:pw};
+  if(authMode==="register"){
+    body.name=document.getElementById("authName").value.trim();
+    body.phone=document.getElementById("authPhone").value.trim();
+    if(!body.name||body.phone.replace(/\D/g,"").length<9){err.textContent=t5("authData");return}
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)||pw.length<6){err.textContent=t5("authData");return}
+  err.textContent="…";
+  accountApi(body).then(function(x){
+    localStorage.setItem("fsAccountToken",x.token);
+    localStorage.setItem("fsAccount",JSON.stringify(x.account));
+    S.profile.name=x.account.name||S.profile.name;
+    S.profile.phone=x.account.phone||S.profile.phone;
+    S.profile.gmail=x.account.gmail||gmail;
+    save();toast(authMode==="register"?t5("registered"):t5("loggedIn"));renderMe();
+  }).catch(function(e){
+    err.textContent=e==="exists"?t5("exists"):e==="login"?t5("badLogin"):t5("authFail");
+    if(e==="exists")authMode="login";
+  });
+}
+function logoutAccount(){
+  var tok=localStorage.getItem("fsAccountToken");
+  localStorage.removeItem("fsAccountToken");localStorage.removeItem("fsAccount");
+  if(tok)accountApi({action:"logout",token:tok}).catch(function(){});
+  toast(t5("loggedOut"));renderMe();
+}
+function authHeroHtml(){
+  var pr=promoCfg(),a=acct();
+  var couponBen=pr?'<div class="benefit"><span class="bic">🎟</span><b>−'+Number(pr.percent)+"%</b>"+t5("benCoupon")+" "+esc(pr.code)+
+      (Number(pr.minTotal||0)>0?"<br>"+t("promoMin")+" "+Number(pr.minTotal)+" "+t("dh"):"")+"</div>"
+    :'<div class="benefit"><span class="bic">🎟</span><b>'+t5("benCoupon")+"</b>"+t5("benOffersSub")+"</div>";
+  return '<div class="authhero"><div class="kick">'+t5("loyalKick")+'</div><h2>'+t5("loyalT")+"</h2><p>"+t5("loyalSub")+'</p>'+
+   '<div class="benefits">'+couponBen+
+   '<div class="benefit"><span class="bic">⭐</span><b>'+(a?a.points+" ":"")+t5("benPoints")+"</b>"+t5("benPointsSub")+"</div>"+
+   '<div class="benefit"><span class="bic">🎁</span><b>'+t5("benOffers")+"</b>"+t5("benOffersSub")+"</div>"+
+   '<div class="benefit"><span class="bic">🚚</span><b>'+t5("benTrack")+"</b>"+t5("benTrackSub")+"</div></div></div>";
+}
+function authCardHtml(){
+  var a=acct(),pr=S.profile;
+  if(a&&localStorage.getItem("fsAccountToken")){
+    return '<div class="authcard"><h3>'+t5("welcomeBack")+"، "+esc(a.name)+'</h3>'+
+     '<div class="pointsbig"><b>⭐ '+Number(a.points||0)+"</b><span>"+t5("yourPoints")+"</span></div>"+
+     '<p class="sub">'+esc(a.gmail)+" · "+esc(a.phone)+"</p>"+
+     '<button class="btn ghost full" onclick="logoutAccount()">'+t5("logout")+"</button></div>";
+  }
+  return '<div class="authcard"><h3>'+t5("welcome")+'</h3><p class="sub">'+t5("authSub")+"</p>"+
+   '<div class="authtabs"><button class="'+(authMode==="register"?"on":"")+'" onclick="setAuthMode(\'register\')">'+t5("register")+'</button>'+
+   '<button class="'+(authMode==="login"?"on":"")+'" onclick="setAuthMode(\'login\')">'+t5("login")+"</button></div>"+
+   (authMode==="register"?
+     '<div class="fld"><label>'+t("fName")+'</label><input id="authName" value="'+esc(pr.name)+'" autocomplete="name"></div>'+
+     '<div class="fld"><label>'+t("fPhone")+'</label><input id="authPhone" type="tel" value="'+esc(pr.phone)+'" autocomplete="tel"></div>':"")+
+   '<div class="fld"><label>'+t("gmail")+'</label><input id="authGmail" type="email" value="'+esc(pr.gmail||"")+'" autocomplete="email" placeholder="name@gmail.com"></div>'+
+   '<div class="fld"><label>'+t5("password")+'</label><input id="authPass" type="password" autocomplete="'+(authMode==="register"?"new-password":"current-password")+'" placeholder="'+t5("passHint")+'"></div>'+
+   '<div class="err" id="authErr"></div>'+
+   '<button class="btn full" onclick="submitAuth()">'+t5("continueB")+"</button>"+
+   '<p class="sub" style="margin:12px 0 0">'+t5("guestNote")+"</p></div>";
+}
+
 function renderMe(){
   document.getElementById("meTitle").innerHTML=t("me");
   var pr=S.profile;
   var my=S.orders.filter(function(o){return pr.phone&&o.phone===pr.phone});
-  document.getElementById("meBody").innerHTML=
+  refreshAccount();
+  var _a=acct();
+  document.getElementById("meBody").innerHTML=authHeroHtml()+authCardHtml()+
   '<div class="apanel"><p style="font-weight:700;color:var(--mut);margin-top:0">'+t("meSub")+"</p>"+
   '<div class="fld"><label>'+t("fName")+'</label><input id="meName" value="'+esc(pr.name)+'"></div>'+
   '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="mePhone" type="tel" value="'+esc(pr.phone)+'"></div>'+
@@ -1379,7 +1488,8 @@ function renderMe(){
   '<button class="btn full" onclick="saveProfile()">'+t("save")+"</button></div>"+
   '<div class="apanel"><h3>'+t("track")+'</h3><div class="fld"><input id="trackInp" placeholder="'+t("trackPh")+'"></div>'+
   '<button class="btn soft full" onclick="doTrack()">'+t("trackBtn")+'</button><div id="trackRes"></div></div>'+
-  (my.length?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+my.slice().reverse().map(orderCardHtml).join("")+"</div>":"")+
+  ((_a&&_a.orders&&_a.orders.length)?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+_a.orders.map(orderCardHtml).join("")+"</div>":
+    my.length?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+my.slice().reverse().map(orderCardHtml).join("")+"</div>":"")+
   '<div class="apanel"><h3>'+t2("langT")+'</h3><div class="langrow">'+
    [["da","دارجة"],["ar","عربية"],["fr","Français"],["en","English"]].map(function(x){return '<button class="'+(lang===x[0]?"on":"")+'" onclick="setLang(\''+x[0]+'\');renderMe()">'+x[1]+"</button>"}).join("")+"</div></div>"+
   '<div class="menulist">'+
@@ -1390,8 +1500,8 @@ function renderMe(){
 }
 function orderCardHtml(o){
   return '<div style="border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px"><b>'+o.code+"</b> · "+o.total+" "+t("dh")+
-  '<div class="meta" style="color:var(--mut);font-weight:700;font-size:12.5px">'+new Date(o.at).toLocaleString("fr-MA")+" · "+o.items.reduce(function(a,i){return a+i.qty},0)+" "+t("products")+"</div>"+
-  stepsHtml(o.status)+'<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">'+t("invoice")+"</button></div>";
+  '<div class="meta" style="color:var(--mut);font-weight:700;font-size:12.5px">'+new Date(o.at).toLocaleString("fr-MA")+" · "+(Array.isArray(o.items)?o.items.reduce(function(a,i){return a+i.qty},0):Number(o.items||0))+" "+t("products")+"</div>"+
+  stepsHtml(o.status)+(Array.isArray(o.items)?'<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">'+t("invoice")+"</button>":"")+"</div>";
 }
 function showPolicies(){openSheet(sheetHead(t2("policies"))+'<div class="ibox"><h3>'+t("delInfo")+"</h3><p>"+t("delTx")+"</p>"+
   (S.settings.deliveryDays?'<p><b>'+t2("delEst")+" "+esc(S.settings.deliveryDays)+" "+t2("days")+"</b></p>":"")+
@@ -1553,12 +1663,12 @@ function syncOrders(){
 }
 function exitAdmin(){document.body.classList.remove("admin");renderHome();showPage("home")}
 function renderAdmin(){
-  var tabs=[["stats","نظرة عامة"],["products","المنتوجات"],["cats","الأقسام"],["orders","الطلبات"],["reviews","الآراء"],["visitors","الزوار"],["stock","📦 المخزون"],["chat","💬 المحادثة"],["settings","الإعدادات"]];
+  var tabs=[["stats","نظرة عامة"],["products","المنتوجات"],["cats","الأقسام"],["orders","الطلبات"],["reviews","الآراء"],["visitors","الزوار"],["customers","الزبونات"],["stock","📦 المخزون"],["chat","💬 المحادثة"],["settings","الإعدادات"]];
   var h='<div class="abar"><div class="wrap"><img src="assets/logo.jpg" alt=""><div style="flex:1"><h2>أدمين فاطمة</h2><small>فراح شوب — القباب</small></div>'+
    '<button class="mini goldb" onclick="exitAdmin()">المتجر</button><button class="mini" onclick="adminLogout()">خروج</button></div></div>'+
    '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="aTab=\''+x[0]+'\';renderAdmin()">'+x[1]+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
   document.getElementById("adminView").innerHTML=h;
-  ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,stock:aStock,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
+  ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,customers:aCustomers,stock:aStock,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
 }
 function aStats(){
   var sales=S.orders.reduce(function(a,o){return a+o.total},0);
@@ -1684,6 +1794,18 @@ function aReviews(){
    :'<p style="font-weight:700;color:var(--mut)">باقي ما كاين حتى رأي.</p>')+"</div>";
 }
 function delReview(id){S.reviews=S.reviews.filter(function(r){return r.id!==id});save();renderAdmin();pushCatalog();toast("تمسح الكومونطير.")}
+function aCustomers(){
+  var box=document.getElementById("aBody");
+  box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>الزبونات المسجلات</h3><p style="font-weight:700;color:var(--mut)">كنجيبوهم…</p></div>';
+  adminApi("/api/account").then(function(list){
+    if(aTab!=="customers")return;
+    box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>الزبونات المسجلات ('+list.length+")</h3>"+
+     (list.length?list.map(function(a){
+       return '<div class="arow"><div class="grow"><h4>'+esc(a.name)+' <span class="vbadge">⭐ '+Number(a.points||0)+' نقطة</span></h4>'+
+       '<div class="meta">'+esc(a.phone)+" · "+esc(a.gmail)+" · "+(a.orders?a.orders.length:0)+" طلب</div></div></div>"}).join("")
+      :'<p style="font-weight:700;color:var(--mut)">باقي حتى زبونة ما تسجلات.</p>')+"</div>";
+  }).catch(function(e){box.innerHTML='<div class="apanel" style="margin-top:12px"><p style="font-weight:800;color:#b3261e">'+esc(e)+"</p></div>"});
+}
 function aVisitors(){
   var box=document.getElementById("aBody"),today=new Date().toDateString();
   box.innerHTML='<div class="apanel" style="margin-top:12px">...</div>';

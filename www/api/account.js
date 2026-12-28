@@ -1,0 +1,101 @@
+const { db, cors, isAdmin, body, rateLimit } = require('./_lib');
+const crypto = require('crypto');
+
+// حسابات الزبونات: تسجيل اختياري، الشراء بلا حساب يبقى خدام.
+// كلمة السر ما كتتخزنش: غير بصمة scrypt بملح. الجلسة رمز عشوائي،
+// وكيتخزن غير الهاش ديالو. النقاط من الطلبات الحقيقية بنفس النمرة:
+// نقطة على كل 10 دراهم من مجموع الطلبات.
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+const digits = v => String(v || '').replace(/\D/g, '');
+const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString('hex');
+const tokenHash = t => crypto.createHash('sha256').update(String(t)).digest('hex');
+
+async function accountView(r, acc) {
+  const phone9 = digits(acc.phone).slice(-9);
+  let points = 0;
+  const orders = [];
+  try {
+    Object.values(await r.hGetAll('orders')).forEach(raw => {
+      try {
+        const o = JSON.parse(raw);
+        if (digits(o.phone).slice(-9) === phone9 && phone9.length === 9) {
+          points += Math.floor((Number(o.total) || 0) / 10);
+          orders.push({ id: o.id, code: o.code, invoice: o.invoice || '', total: Number(o.total) || 0,
+            at: Number(o.at) || 0, status: Number(o.status) || 0,
+            items: (o.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0) });
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+  orders.sort((a, b) => b.at - a.at);
+  return { name: acc.name, phone: acc.phone, gmail: acc.gmail, points, orders: orders.slice(0, 30) };
+}
+
+async function newSession(r, gmail) {
+  const token = crypto.randomBytes(32).toString('hex');
+  await r.hSet('sessions', tokenHash(token), JSON.stringify({ gmail, exp: Date.now() + 90 * 864e5 }));
+  return token;
+}
+
+module.exports = async (req, res) => {
+  if (cors(req, res)) return;
+  try {
+    const r = await db();
+    if (req.method === 'GET') {
+      // لائحة الزبونات المسجلات للأدمين بوحدو، بلا بصمات كلمات السر
+      if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+      const all = await r.hGetAll('accounts');
+      const out = [];
+      for (const raw of Object.values(all)) {
+        try { const a = JSON.parse(raw); out.push(await accountView(r, a)); } catch (e) {}
+      }
+      out.sort((a, b) => b.points - a.points);
+      return res.status(200).json(out);
+    }
+    if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+    const b = body(req);
+
+    if (b.action === 'register' || b.action === 'login') {
+      if (!(await rateLimit(r, req, 'account', 20, 3600))) return res.status(429).json({ error: 'limit' });
+      const gmail = str(b.gmail, 120).trim().toLowerCase();
+      const pw = String(b.password || '');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail) || pw.length < 6 || pw.length > 100)
+        return res.status(400).json({ error: 'data' });
+      const existing = await r.hGet('accounts', gmail);
+      if (b.action === 'register') {
+        if (existing) return res.status(409).json({ error: 'exists' });
+        const name = str(b.name, 80).trim();
+        const phone = str(b.phone, 30).trim();
+        if (!name || digits(phone).length < 9) return res.status(400).json({ error: 'data' });
+        const salt = crypto.randomBytes(16).toString('hex');
+        const acc = { name, phone, gmail, salt, hash: hashPw(pw, salt), at: Date.now() };
+        await r.hSet('accounts', gmail, JSON.stringify(acc));
+        const token = await newSession(r, gmail);
+        return res.status(200).json({ ok: true, token, account: await accountView(r, acc) });
+      }
+      if (!existing) return res.status(401).json({ error: 'login' });
+      const acc = JSON.parse(existing);
+      const given = Buffer.from(hashPw(pw, acc.salt), 'hex');
+      const real = Buffer.from(acc.hash, 'hex');
+      if (given.length !== real.length || !crypto.timingSafeEqual(given, real))
+        return res.status(401).json({ error: 'login' });
+      const token = await newSession(r, gmail);
+      return res.status(200).json({ ok: true, token, account: await accountView(r, acc) });
+    }
+
+    if (b.action === 'me' || b.action === 'logout') {
+      const token = str(b.token, 200);
+      if (!token) return res.status(401).json({ error: 'session' });
+      const raw = await r.hGet('sessions', tokenHash(token));
+      if (!raw) return res.status(401).json({ error: 'session' });
+      const sess = JSON.parse(raw);
+      if (b.action === 'logout') { await r.hDel('sessions', tokenHash(token)); return res.status(200).json({ ok: true }); }
+      if (Number(sess.exp) < Date.now()) { await r.hDel('sessions', tokenHash(token)); return res.status(401).json({ error: 'session' }); }
+      const accRaw = await r.hGet('accounts', sess.gmail);
+      if (!accRaw) return res.status(401).json({ error: 'session' });
+      return res.status(200).json({ ok: true, account: await accountView(r, JSON.parse(accRaw)) });
+    }
+
+    return res.status(400).json({ error: 'action' });
+  } catch (e) { res.status(500).json({ error: 'db' }); }
+};
