@@ -73,6 +73,7 @@ exports.sanitizeCatalog = input => {
   const bn = (c.settings || {}).banner || {};
   const banner = { on: !!bn.on, title: str(bn.title, 120), text: str(bn.text, 220) };
   return { products, cats, settings: { bank: str((c.settings || {}).bank, 600), delivery, promo, banner,
+    deliveryDays: str((c.settings || {}).deliveryDays, 20).trim(),
     notifyEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notifyEmail) ? notifyEmail : '',
     notifyPhone: notifyPhone.replace(/\D/g, '').length >= 9 ? notifyPhone : '' }, reviews, updatedAt: Date.now() };
 };

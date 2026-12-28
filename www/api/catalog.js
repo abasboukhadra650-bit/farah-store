@@ -18,7 +18,9 @@ module.exports = async (req, res) => {
         Object.values(await r.hGetAll('orders')).forEach(raw => {
           try { (JSON.parse(raw).items || []).forEach(i => { counts[i.pid] = (counts[i.pid] || 0) + (Number(i.qty) || 0); }); } catch (e) {}
         });
-        out.products = (catalog.products || []).map(p => ({ ...p, ordered: counts[p.id] || 0 }));
+        const stock = await r.hGetAll('stock').catch(() => ({}));
+        out.products = (catalog.products || []).map(p => ({ ...p, ordered: counts[p.id] || 0,
+          stock: stock[p.name] == null ? null : Number(stock[p.name]) }));
       } catch (e) {}
       if (!isAdmin(req)) out.reviews = (catalog.reviews || []).map(({ gmail, ...rest }) => rest);
       return res.status(200).json(out);
