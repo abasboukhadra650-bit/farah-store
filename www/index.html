@@ -1292,14 +1292,45 @@ function openCheckout(){
   openSheet(h);renderCoOpts();updateMiss();["coName","coPhone","coCity","coAddr"].forEach(function(i){document.getElementById(i).addEventListener("input",updateMiss)});var _cp=document.getElementById("coPromo");if(_cp)_cp.addEventListener("input",function(){co.promo=_cp.value;renderCoOpts()});["coCity","coAddr"].forEach(function(i){document.getElementById(i).addEventListener("input",renderCoOpts)});logVisit("checkout");
 }
 function radioCard(on,fn,title,sub){return '<div class="radio-card'+(on?" on":"")+'" onclick="'+fn+'"><span class="dot"></span><span>'+title+(sub?"<small>"+sub+"</small>":"")+"</span></div>"}
+function gpsDone(b,la,lo){
+  var c=document.getElementById("coCity"),a=document.getElementById("coAddr");
+  if(a)a.value="https://maps.google.com/?q="+Number(la).toFixed(5)+","+Number(lo).toFixed(5);
+  if(c&&!c.value)c.value="موقع GPS";
+  b.textContent="✓ تحدد الموقع";renderCoOpts();updateMiss();
+  toast("تحدد الموقع، غادي يوصل مع الطلب.");
+}
+function gpsFail(b,kind){
+  b.textContent="حددي موقعي بـ GPS";
+  if(kind==="denied")toast("إذن الموقع مرفوض. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع، ولا كتبي العنوان.");
+  else if(kind==="off")toast("الموقع طافي في التليفون. شعّلي GPS من الفوق وعاودي، ولا كتبي العنوان.");
+  else toast("ما قدرناش نحددو الموقع. عاودي برا الدار ولا حدا الشرجم، ولا كتبي العنوان.");
+}
 function useGps(b){
-  if(!navigator.geolocation)return toast("GPS ما خدامش، كتبي العنوان.");
-  b.textContent="...";
-  navigator.geolocation.getCurrentPosition(function(p){
-    var la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5),c=document.getElementById("coCity"),a=document.getElementById("coAddr");
-    a.value="https://maps.google.com/?q="+la+","+lo;if(!c.value)c.value="موقع GPS";
-    b.textContent="✓ تحدد الموقع";renderCoOpts();
-  },function(){b.textContent="حددي موقعي بـ GPS";toast("ما قدرناش نحددو الموقع، كتبي العنوان.")},{enableHighAccuracy:true,timeout:15000});
+  b.textContent="كنحددو الموقع...";
+  var geo=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation)||null;
+  if(geo){
+    geo.requestPermissions().then(function(st){
+      if(st&&(st.location==="denied"&&st.coarseLocation==="denied")){gpsFail(b,"denied");return}
+      return geo.getCurrentPosition({enableHighAccuracy:false,timeout:10000,maximumAge:60000})
+        .catch(function(){return geo.getCurrentPosition({enableHighAccuracy:true,timeout:20000,maximumAge:0})})
+        .then(function(p){gpsDone(b,p.coords.latitude,p.coords.longitude)});
+    }).catch(function(e){
+      var m=String((e&&e.message)||e||"").toLowerCase();
+      if(/denied|permission/.test(m))gpsFail(b,"denied");
+      else if(/disabled|location services|not enabled/.test(m))gpsFail(b,"off");
+      else gpsFail(b,"unavailable");
+    });
+    return;
+  }
+  if(!navigator.geolocation){gpsFail(b,"unavailable");return}
+  var tries=[{enableHighAccuracy:false,timeout:10000,maximumAge:60000},{enableHighAccuracy:true,timeout:20000,maximumAge:0}];
+  (function attempt(i){
+    navigator.geolocation.getCurrentPosition(function(p){gpsDone(b,p.coords.latitude,p.coords.longitude)},function(e){
+      if(e&&e.code===1){gpsFail(b,"denied");return}
+      if(i+1<tries.length){attempt(i+1);return}
+      gpsFail(b,e&&e.code===2?"off":"unavailable");
+    },tries[i]);
+  })(0);
 }
 function zoneOf(){
   function n(id){var e=document.getElementById(id);return (e?e.value:"").toLowerCase().replace(/[أإآ]/g,"ا")}
@@ -1842,7 +1873,7 @@ function aOrders(){
   document.getElementById("aBody").innerHTML='<div class="apanel" style="margin-top:12px"><h3>الطلبات ('+S.orders.length+")</h3>"+
    (S.orders.length?S.orders.slice().reverse().map(function(o){
      return '<div style="border-bottom:1px solid var(--line);padding:12px 0"><b>'+o.code+" — "+esc(o.name)+'</b>'+
-     '<div class="meta" style="color:var(--mut);font-weight:700;font-size:13px;line-height:1.9">'+esc(o.phone)+" · "+esc(o.city)+" · "+esc(o.addr)+"<br>"+o.items.map(function(it){return esc(it.name)+" × "+it.qty}).join("، ")+
+     '<div class="meta" style="color:var(--mut);font-weight:700;font-size:13px;line-height:1.9">'+esc(o.phone)+" · "+esc(o.city)+" · "+(/^https:\/\/maps\.google\.com\/\?q=-?[\d.]+,-?[\d.]+$/.test(String(o.addr||""))?'<a href="'+esc(o.addr)+'" target="_blank" rel="noopener" style="color:var(--wine3);font-weight:900">موقع GPS في الخريطة</a>':esc(o.addr))+"<br>"+o.items.map(function(it){return esc(it.name)+" × "+it.qty}).join("، ")+
      "<br>المجموع: "+o.total+" درهم · الدفع: "+({cod:"كاش عند التوصيل",before:"قبل التوصيل",bank:"تحويل بنكي"}[o.pay])+
      (o.note?"<br>ملاحظة: "+esc(o.note):"")+(o.notify?"<br>الإشعار: "+esc(notifyText(o.notify)):"")+"</div>"+
      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><select class="stsel" onchange="setOrderStatus(\''+o.id+'\',this.value)">'+
