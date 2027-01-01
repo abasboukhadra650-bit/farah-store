@@ -84,9 +84,10 @@ async function signingKey() {
     await new Promise(r => setTimeout(r, 15000 + Math.random() * 30000));
     hit = await restore();
   }
-  if (hit && fs.existsSync(keystore)) {
-    probe.signing = "cache-restored";
-    console.log("signing key: restored from cache");
+  if (fs.existsSync(keystore)) {
+    // Deja presente (cache restaure par le workflow, secret, ou restore ci-dessus) : ne jamais l'ecraser.
+    probe.signing = hit ? "cache-restored" : "existing-kept";
+    console.log("signing key: existing kept");
   } else {
     execFileSync("keytool", ["-genkeypair", "-v",
       "-keystore", keystore, "-storepass", "android", "-keypass", "android",

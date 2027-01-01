@@ -31,6 +31,13 @@ module.exports = async (req, res) => {
           '🔔 إشعار تجريبي — فراح شوب', ['هادي غير تجربة: إشعارات الطلبات الجديدة خدامة.']);
         return res.status(200).json({ ok: true, notify });
       }
+      if (input.action === 'markOrdersRead') {
+        if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+        const all = Object.values(await r.hGetAll('orders')).map(x => JSON.parse(x));
+        const last = all.reduce((a, o) => Math.max(a, o.at || 0), 0);
+        await r.set('ordersSeenAt', String(last || Date.now()));
+        return res.status(200).json({ ok: true, unread: 0 });
+      }
       if (!(await rateLimit(r, req, 'order', 10, 3600))) return res.status(429).json({ error: 'limit' });
       if (!/^o\d+$/.test(input.id) || !input.name || !input.phone || !Array.isArray(input.items) ||
           !input.items.length || input.items.length > 50 || JSON.stringify(input).length > 8000)
@@ -104,6 +111,11 @@ module.exports = async (req, res) => {
       return res.status(200).json(out);
     }
     if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+    if (req.method === 'GET' && req.query && req.query.unread) {
+      const seen = Number(await r.get('ordersSeenAt') || 0);
+      const all = Object.values(await r.hGetAll('orders')).map(x => JSON.parse(x));
+      return res.status(200).json({ unread: all.filter(o => (o.at || 0) > seen).length });
+    }
     if (req.method === 'DELETE') {
       const { id, confirm } = body(req);
       if (confirm !== true) return res.status(400).json({ error: 'confirm' });

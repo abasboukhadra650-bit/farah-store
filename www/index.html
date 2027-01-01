@@ -1301,9 +1301,30 @@ function gpsDone(b,la,lo){
 }
 function gpsFail(b,kind){
   b.textContent="حددي موقعي بـ GPS";
+  var ns=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeSettings)||null;
+  if((kind==="denied"||kind==="off")&&ns){
+    var old=document.getElementById("gpsOverlay");if(old)old.remove();
+    var d=document.createElement("div");d.id="gpsOverlay";
+    d.style.cssText="position:fixed;inset:0;z-index:200;background:#0008;display:flex;align-items:flex-end;justify-content:center";
+    d.innerHTML='<div style="background:var(--surface);color:var(--ink);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px">'+
+     '<h3 style="margin:0 0 8px">'+(kind==="denied"?"إذن الموقع مرفوض":"الموقع طافي في التليفون")+"</h3>"+
+     '<p style="font-weight:700;line-height:1.9;margin:0 0 14px">'+(kind==="denied"?"فعّلي إذن الموقع للتطبيق باش نقدرو نحددو موقعك، ولا كتبي العنوان بيدك.":"شعّلي GPS في التليفون وعاودي، ولا كتبي العنوان بيدك.")+"</p>"+
+     '<button class="btn full" onclick="openGpsSettings(\''+kind+'\')">فعّلي الموقع</button>'+
+     '<button class="btn ghost full" style="margin-top:9px" onclick="document.getElementById(\'gpsOverlay\').remove()">نكتب العنوان</button></div>';
+    document.body.appendChild(d);
+    return;
+  }
   if(kind==="denied")toast("إذن الموقع مرفوض. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع، ولا كتبي العنوان.");
   else if(kind==="off")toast("الموقع طافي في التليفون. شعّلي GPS من الفوق وعاودي، ولا كتبي العنوان.");
   else toast("ما قدرناش نحددو الموقع. عاودي برا الدار ولا حدا الشرجم، ولا كتبي العنوان.");
+}
+function openGpsSettings(kind){
+  var ns=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeSettings)||null;
+  var o=document.getElementById("gpsOverlay");if(o)o.remove();
+  if(!ns){toast("فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع.");return}
+  ns.openAndroid({option:kind==="off"?"location":"application_details"}).catch(function(){
+    toast("ما قدرناش نفتحو الإعدادات. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع.");
+  });
 }
 function useGps(b){
   b.textContent="كنحددو الموقع...";
@@ -1771,7 +1792,7 @@ function renderAdmin(){
   var tabs=_main.concat(_showMore?_more.concat([["less","أقل"]]):[["more","المزيد"]]);
   var h='<div class="abar"><div class="wrap"><img src="assets/logo.jpg" alt=""><div style="flex:1"><h2>أدمين فاطمة</h2><small>فراح شوب — القباب</small></div>'+
    '<button class="mini goldb" onclick="exitAdmin()">المتجر</button><button class="mini" onclick="adminLogout()">خروج</button></div></div>'+
-   '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){var bd=(x[0]==="chat"||(x[0]==="more"&&!_showMore))?'<span class="cbadge'+(window._chatUnread?" show":"")+'" data-cbadge>'+(window._chatUnread||"")+"</span>":"";return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="'+(x[0]==="more"||x[0]==="less"?"window._aMore="+(x[0]==="more")+";renderAdmin()":"aTab='"+x[0]+"';renderAdmin()")+'">'+x[1]+bd+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
+   '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){var bd=(x[0]==="chat"||(x[0]==="more"&&!_showMore))?'<span class="cbadge'+(window._chatUnread?" show":"")+'" data-cbadge>'+(window._chatUnread||"")+"</span>":(x[0]==="orders"?'<span class="cbadge'+(window._ordersUnread?" show":"")+'" data-obadge>'+(window._ordersUnread||"")+"</span>":"");return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="'+(x[0]==="more"||x[0]==="less"?"window._aMore="+(x[0]==="more")+";renderAdmin()":"aTab='"+x[0]+"';renderAdmin()")+'">'+x[1]+bd+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
   document.getElementById("adminView").innerHTML=h;
   ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,customers:aCustomers,stock:aStock,debts:aDebts,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
 }
@@ -1870,6 +1891,7 @@ function delCat(id){
   S.cats=S.cats.filter(function(c){return c.id!==id});save();renderAdmin();pushCatalog();
 }
 function aOrders(){
+  if(window._ordersUnread||!window._ordersSeenOnce){window._ordersSeenOnce=true;window._ordersUnread=0;paintOrdersBadge();adminApi("/api/orders",{method:"POST",body:{action:"markOrdersRead"}}).catch(function(){})}
   document.getElementById("aBody").innerHTML='<div class="apanel" style="margin-top:12px"><h3>الطلبات ('+S.orders.length+")</h3>"+
    (S.orders.length?S.orders.slice().reverse().map(function(o){
      return '<div style="border-bottom:1px solid var(--line);padding:12px 0"><b>'+o.code+" — "+esc(o.name)+'</b>'+
@@ -2058,6 +2080,31 @@ try{var _pid=new URLSearchParams(location.search).get("p");if(_pid&&prod(_pid))s
 
 /* App admin : ouvre directement la page du code */
 if(/FarahAdmin/.test(navigator.userAgent))setTimeout(openAdminLogin,600);
+
+/* Miezajour داخل التطبيق : النسخة القديمة ما فيهاش إضافات NativeSettings/App،
+   فالموقع كيعرفها وكيقترح التحديث. من بعد، APP_LATEST_BUILD هو رقم آخر بناء. */
+var APP_LATEST_BUILD=0;
+(function(){
+  var ua=navigator.userAgent,isAdmin=/FarahAdmin/.test(ua),isClient=/FarahClient/.test(ua);
+  if(!isAdmin&&!isClient)return;
+  var plugins=(window.Capacitor&&Capacitor.Plugins)||{};
+  function showUpdate(){
+    var day=new Date().toDateString();
+    if(localStorage.getItem("fsUpdDismiss")==day)return;
+    var url="https://github.com/abasboukhadra650-bit/farah-store/releases/download/apk/"+(isAdmin?"FarahAdmin":"FarahShop")+".apk";
+    var d=document.createElement("div");d.id="updBar";
+    d.style.cssText="position:fixed;left:12px;right:12px;bottom:96px;z-index:150;background:var(--wine,#5b1220);color:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 30px #0005";
+    d.innerHTML='<b style="display:block;margin-bottom:6px">كاينة نسخة جديدة من التطبيق</b>'+
+     '<span style="font-weight:700;font-size:13.5px;line-height:1.8">حدّثي باش يخدم GPS وتفعيل الموقع مزيان.</span>'+
+     '<div style="display:flex;gap:8px;margin-top:10px"><a class="btn gold" style="flex:1;text-align:center;text-decoration:none" href="'+url+'">حدّث دابا</a>'+
+     '<button class="btn ghost" onclick="localStorage.setItem(\'fsUpdDismiss\',new Date().toDateString());document.getElementById(\'updBar\').remove()">من بعد</button></div>';
+    document.body.appendChild(d);
+  }
+  if(!plugins.NativeSettings||!plugins.App){setTimeout(showUpdate,1200);return}
+  if(APP_LATEST_BUILD)plugins.App.getInfo().then(function(info){
+    if(Number(info.build||0)<APP_LATEST_BUILD)showUpdate();
+  }).catch(function(){});
+})();
 
 
 /* Serveur : adresse absolue pour que l'application fonctionne aussi */
@@ -2271,7 +2318,7 @@ function aChat(){
   var box=document.getElementById("aBody");
   adminApi("/api/chat").then(function(l){
     if(aTab!=="chat")return;
-    box.innerHTML=l.length?l.map(function(c){return '<div class="apanel" style="margin-top:12px">'+(c.unread?'<span class="cnew">'+c.unread+" جديدة</span>":"")+bubbles(c.m.slice(-10),true)+'<div style="display:flex;gap:6px"><input style="flex:1" data-c="'+c.id+'" placeholder="جاوبي..."><button class="btn" data-s="'+c.id+'">صيفطي</button></div></div>'}).join(""):'<div class="apanel" style="margin-top:12px">ما كاين حتى رسالة.</div>';
+    box.innerHTML=l.length?('<div class="apanel" style="margin-top:12px"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="mini danger" onclick="delChatsAsk(\'sel\')">مسحي المختارين</button><button class="mini danger" onclick="delChatsAsk(\'all\')">مسحي المحادثات كاملين</button></div></div>')+l.map(function(c){return '<div class="apanel" style="margin-top:12px"><label style="display:flex;gap:7px;align-items:center;font-weight:800;margin-bottom:8px"><input type="checkbox" data-sel="'+c.id+'"> اختاري هاد المحادثة</label>'+(c.unread?'<span class="cnew">'+c.unread+" جديدة</span>":"")+bubbles(c.m.slice(-10),true)+'<div style="display:flex;gap:6px"><input style="flex:1" data-c="'+c.id+'" placeholder="جاوبي..."><button class="btn" data-s="'+c.id+'">صيفطي</button><button class="mini danger" onclick="delChatsAsk(\''+c.id+'\')">مسحي</button></div></div>'}).join(""):'<div class="apanel" style="margin-top:12px">ما كاين حتى رسالة.</div>';
     var _un=l.filter(function(c){return c.unread});
     if(_un.length){window._chatUnread=0;paintChatBadge();adminApi("/api/chat",{method:"POST",body:{admin:true,read:true,ids:_un.map(function(c){return c.id})}}).catch(function(){})}
     box.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){
@@ -2279,9 +2326,29 @@ function aChat(){
       adminApi("/api/chat",{method:"POST",body:{id:b.dataset.s,text:i.value,admin:true}}).then(function(){i.value="";aChat()}).catch(toast)}});
   }).catch(function(e){box.textContent=e});
 }
+function delChatsAsk(what){
+  var ids=[];
+  if(what==="sel")ids=Array.prototype.map.call(document.querySelectorAll("[data-sel]:checked"),function(x){return x.dataset.sel});
+  else if(what!=="all")ids=[what];
+  if(what==="sel"&&!ids.length){toast("اختاري محادثة وحدة على الأقل.");return}
+  window._delChats={all:what==="all",ids:ids};
+  openSheet(sheetHead("مسح المحادثات")+'<p style="font-weight:800;line-height:1.9">متأكدة تمسحي '+(what==="all"?"المحادثات كاملين":ids.length+" محادثة")+'؟<br>المسح نهائي، الرسائل ما غاديش يرجعو.</p>'+
+   '<button class="btn full" style="background:#b3261e;color:#fff" onclick="delChats()">إيه، مسحي</button>'+
+   '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا، خليهم</button>');
+}
+function delChats(){
+  var d=window._delChats||{ids:[]};
+  adminApi("/api/chat",{method:"DELETE",body:{confirm:true,all:!!d.all,ids:d.ids}}).then(function(){
+    closeSheet();window._chatUnread=0;paintChatBadge();aChat();pollChatUnread();toast("تمسحات المحادثات.");
+  }).catch(function(e){toast(e)});
+}
 function paintChatBadge(){
   document.querySelectorAll("[data-cbadge]").forEach(function(el){
     el.textContent=window._chatUnread||"";el.classList.toggle("show",!!window._chatUnread)});
+}
+function paintOrdersBadge(){
+  document.querySelectorAll("[data-obadge]").forEach(function(el){
+    el.textContent=window._ordersUnread||"";el.classList.toggle("show",!!window._ordersUnread)});
 }
 function pollChatUnread(){
   if(!adminIn||document.hidden||!document.body.classList.contains("admin"))return;
@@ -2289,6 +2356,12 @@ function pollChatUnread(){
     var n=(d&&d.unread)||0,prev=window._chatUnread||0;
     window._chatUnread=n;paintChatBadge();
     if(n>prev&&aTab!=="chat")toast("وصلات رسالة جديدة في المحادثة ("+n+")");
+  }).catch(function(){});
+  adminApi("/api/orders?unread=1").then(function(d){
+    var n=(d&&d.unread)||0,prev=window._ordersUnread||0;
+    if(aTab==="orders"&&n){adminApi("/api/orders",{method:"POST",body:{action:"markOrdersRead"}}).catch(function(){});n=0}
+    window._ordersUnread=n;paintOrdersBadge();
+    if(n>prev&&aTab!=="orders"){toast("وصل طلب جديد ("+n+")");syncOrders()}
   }).catch(function(){});
 }
 setInterval(pollChatUnread,20000);

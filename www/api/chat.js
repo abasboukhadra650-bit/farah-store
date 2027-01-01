@@ -25,8 +25,22 @@ module.exports = async (req, res) => {
       await r.expire('chat:' + id, 2592000);
       await r.hSet('chats', id, String(Date.now()));
     };
-    const b = req.method === 'POST' ? body(req) : req.query || {};
+    const b = (req.method === 'POST' || req.method === 'DELETE') ? body(req) : req.query || {};
     const id = /^c[a-z0-9]{16,30}$/.test(b.id) ? b.id : null;
+    if (req.method === 'DELETE') {
+      if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+      if (b.confirm !== true) return res.status(400).json({ error: 'confirm' });
+      let ids = Array.isArray(b.ids) ? b.ids.filter(x => /^c[a-z0-9]{16,30}$/.test(x)).slice(0, 100) : (id ? [id] : []);
+      if (b.all === true) ids = Object.keys(await r.hGetAll('chats'));
+      let deleted = 0;
+      for (const c of ids) {
+        deleted += await r.del('chat:' + c);
+        await r.hDel('chats', c);
+        await r.hDel('chatread', c);
+        await r.del('chatmail:' + c);
+      }
+      return res.status(200).json({ ok: true, deleted });
+    }
     if (req.method === 'POST' && b.admin && b.read) {
       if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
       const ids = Array.isArray(b.ids) ? b.ids.filter(x => /^c[a-z0-9]{16,30}$/.test(x)).slice(0, 30) : (id ? [id] : []);
