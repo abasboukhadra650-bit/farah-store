@@ -1400,7 +1400,6 @@ function confirmOrder(){
   openSheet(sheetHead(t("orderDone"))+
    '<div class="empty"><span class="big">'+t("orderCode")+": "+o.code+"</span>"+t("trackHint")+"</div>"+
    stepsHtml(0)+
-   '<button class="btn soft full" onclick="downloadInvoice(\''+o.id+'\')">'+t("invoice")+"</button>"+
    '<button class="btn full" style="margin-top:9px" onclick="closeSheet();showPage(\'home\')">'+t("home")+"</button>");
 }
 function stepsHtml(st){
@@ -1417,8 +1416,9 @@ function invoiceHtml(o,both){
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(o.invoice||o.code)+'</title><style>@page{size:80mm auto;margin:0}body{margin:0;font:12px sans-serif;color:#000}.tk{width:72mm;margin:auto;padding:4mm;text-align:center;overflow-wrap:anywhere}table{width:100%;text-align:start}hr{border:0;border-top:1px dashed #000}.tk+.tk{page-break-before:always;border-top:2px dashed #000}</style></head><body>'+
     ticket(o)+(both?ticket(o,true):"")+"</body></html>";
 }
-function downloadInvoice(id){
+function downloadInvoice(id,admin){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
+  if(!admin&&Number(o.status)<3){toast("الفاتورة كتكون واجدة ملي توصلك الكوموند ويتأكد التوصيل.");return}
   var blob=new Blob([invoiceHtml(o)],{type:"text/html;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="facture-"+(o.invoice||o.code)+".html";a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
@@ -1594,7 +1594,7 @@ function renderMe(){
 function orderCardHtml(o){
   return '<div style="border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:10px"><b>'+o.code+"</b> · "+o.total+" "+t("dh")+
   '<div class="meta" style="color:var(--mut);font-weight:700;font-size:12.5px">'+new Date(o.at).toLocaleString("fr-MA")+" · "+(Array.isArray(o.items)?o.items.reduce(function(a,i){return a+i.qty},0):Number(o.items||0))+" "+t("products")+"</div>"+
-  stepsHtml(o.status)+(Array.isArray(o.items)?'<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">'+t("invoice")+"</button>":"")+"</div>";
+  stepsHtml(o.status)+((Array.isArray(o.items)&&Number(o.status)>=3)?'<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">'+t("invoice")+"</button>":"")+"</div>";
 }
 function showPolicies(){openSheet(sheetHead(t2("policies"))+'<div class="ibox"><h3>'+t("delInfo")+"</h3><p>"+t("delTx")+"</p>"+
   (S.settings.deliveryDays?'<p><b>'+t2("delEst")+" "+esc(S.settings.deliveryDays)+" "+t2("days")+"</b></p>":"")+
@@ -1878,7 +1878,7 @@ function aOrders(){
      (o.note?"<br>ملاحظة: "+esc(o.note):"")+(o.notify?"<br>الإشعار: "+esc(notifyText(o.notify)):"")+"</div>"+
      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><select class="stsel" onchange="setOrderStatus(\''+o.id+'\',this.value)">'+
      [0,1,2,3].map(function(i){return '<option value="'+i+'"'+(o.status===i?" selected":"")+">"+t("st"+i)+"</option>"}).join("")+"</select>"+
-     '<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">الفاتورة</button>'+
+     '<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\',1)">الفاتورة</button>'+
      '<button class="mini" onclick="printInvoice(\''+o.id+'\')">طبعي</button>'+
      '<a class="mini" style="display:inline-flex;align-items:center" href="https://wa.me/'+o.phone.replace(/\D/g,"").replace(/^0/,"212")+'" target="_blank" rel="noopener">واتساب الزبونة</a>'+
      invoiceWaBtn(o)+
@@ -1904,7 +1904,7 @@ function printInvoice(id){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
   var w=window.open("","_blank");
   if(w){w.document.write(invoiceHtml(o,true));w.document.close();w.focus();setTimeout(function(){w.print()},400)}
-  else downloadInvoice(id);
+  else downloadInvoice(id,1);
 }
 function aReviews(){
   document.getElementById("aBody").innerHTML='<div class="apanel" style="margin-top:12px"><h3>آراء الزبونات ('+S.reviews.length+")</h3>"+
