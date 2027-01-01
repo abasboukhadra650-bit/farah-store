@@ -82,8 +82,8 @@ function prodLine(p, catName, L, cur) {
   if (p.sizes && p.sizes.length) bits.push(L('المقاسات: ', 'المقاسات: ', 'Tailles : ', 'Sizes: ') + p.sizes.join('، '));
   if (p.colors && p.colors.length) bits.push(L('الألوان: ', 'الألوان: ', 'Couleurs : ', 'Colors: ') + p.colors.join('، '));
   if (p.stock != null) bits.push(p.stock > 0
-    ? L('باقي في المخزون: ', 'المتبقي في المخزون: ', 'En stock : ', 'In stock: ') + p.stock
-    : L('سالي من المخزون دابا', 'نفد من المخزون حاليًا', 'rupture de stock', 'out of stock'));
+    ? L('متوفر دابا', 'متوفر حاليًا', 'disponible', 'available')
+    : L('سالي دابا', 'نفد حاليًا', 'rupture de stock', 'out of stock'));
   if (catName) bits.push(L('القسم: ', 'القسم: ', 'Catégorie : ', 'Category: ') + catName);
   return '«' + p.name + '» — ' + bits.join(' · ') + '.';
 }
@@ -115,6 +115,22 @@ function answer(text, catalog, orders, history, lang) {
     pids: [], sugg: [], known: false
   });
   const line = (p, withCat) => prodLine(p, withCat ? catName(p.cat) : '', L, cur);
+
+  // الخصوصية قبل كلشي: الروبو كيجاوب غير بالمعلومات العامة اللي باينة
+  // للزبونات في التطبيق. أي معلومة سرية/ديال الأدمين كترفض بلا تأكيد
+  // ولا نفي ديال تفاصيلها.
+  const secretAsk =
+    has('كود الادمين', 'كود ادمين', 'كلمه سر', 'كلمة سر', 'mot de passe', 'password', 'مفتاح', 'مفاتيح', 'api key', 'secret', 'سري', 'سكري') ||
+    has('المبيعات', 'مبيعات', 'دفتر الدين', 'الديون', 'دين الزبونات', 'الارباح', 'ربح المحل', 'المداخيل', 'chiffre d affaires', 'ventes', 'sales total', 'revenue', 'profit') ||
+    has('احصائيات', 'الاحصائيات', 'statistiques', 'statistics', 'زوار', 'visiteurs', 'visitors', 'ip ديال', 'عنوان ip', 'adresse ip') ||
+    has('معلومات زبونه', 'معلومات الزبونات', 'ارقام الزبونات', 'هواتف الزبونات', 'عناوين الزبونات', 'طلبات الزبونات', 'liste des clientes', 'customer list', 'other customers') ||
+    (has('ادمين', 'admin') && has('كود', 'دخول', 'code', 'acces', 'accès', 'login'));
+  if (secretAsk) {
+    return ok(L('هاد المعلومة ماشي من المعلومات العامة اللي في التطبيق، فما نقدرش نعطيها. نقدر نعاونك في المنتوجات والأثمنة الظاهرة والتوصيل والدفع وأوقات المحل.',
+      'هذه المعلومة ليست من المعلومات العامة في التطبيق، فلا أستطيع إعطاءها. أستطيع مساعدتك في المنتجات والأثمنة الظاهرة والتوصيل والدفع وأوقات المحل.',
+      "Cette information ne fait pas partie des informations publiques de l'application, je ne peux pas la donner. Je peux vous aider pour les produits, les prix affichés, la livraison, le paiement et les horaires.",
+      'That is not public information in the app, so I cannot give it. I can help with products, shown prices, delivery, payment and shop hours.'));
+  }
 
   // صاحبة المحل: قبل أي بحث في المنتوجات، باش «شكون مول المحال» ما تجيبش
   // منتوجات سميتها فيها «المحل».
@@ -164,8 +180,7 @@ function answer(text, catalog, orders, history, lang) {
       'No order ' + code + ' in the app. Check the number or leave a message for Fatima here.'));
     return ok(L('الطلب ', 'الطلب ', 'Commande ', 'Order ') + code + ' : ' +
       L('الحالة دابا «', 'الحالة الآن «', 'statut «', 'status "') +
-      STATUS[lang][Math.min(3, Math.max(0, o.status || 0))] + L('»', '»', '»', '"') +
-      (o.total != null ? L('، والمجموع ', '، والمجموع ', ', total ', ', total ') + o.total + cur : '') + '.');
+      STATUS[lang][Math.min(3, Math.max(0, o.status || 0))] + L('».', '».', '».', '".'));
   }
 
   // أوقات المحل / واش حالين دابا
@@ -208,12 +223,10 @@ function answer(text, catalog, orders, history, lang) {
       'الدفع نقدًا عند التوصيل، أو قبل التوصيل، أو بتحويل بنكي.',
       'Paiement en espèces à la livraison, avant la livraison, ou par virement bancaire.',
       'Pay cash on delivery, before delivery, or by bank transfer.');
-    t += settings.bank
-      ? L(' معلومات البنك: ', ' معلومات البنك: ', ' Coordonnées bancaires : ', ' Bank details: ') + settings.bank
-      : L(' معلومات البنك غادي توصلك في الواتساب بعد تأكيد الطلب.',
-          ' معلومات البنك ستصلك في الواتساب بعد تأكيد الطلب.',
-          ' Les coordonnées bancaires vous seront envoyées sur WhatsApp après confirmation.',
-          ' Bank details will be sent on WhatsApp after order confirmation.');
+    t += L(' معلومات التحويل كتوصل للزبونة في الواتساب بعد تأكيد طلبها.',
+          ' معلومات التحويل تصل للزبونة في الواتساب بعد تأكيد طلبها.',
+          ' Les coordonnées de virement sont envoyées à la cliente sur WhatsApp après confirmation de sa commande.',
+          ' Transfer details are sent to the customer on WhatsApp after her order is confirmed.');
     return ok(t);
   }
 
@@ -432,10 +445,10 @@ function answer(text, catalog, orders, history, lang) {
           'The price of "' + lastProd.name + '" is not in the app yet; we will confirm before delivery.'), [lastProd.id]);
     return ok(lastProd.stock != null
       ? (lastProd.stock > 0
-        ? L('«' + lastProd.name + '» باقي متوفر، في المخزون: ' + lastProd.stock + '.',
-            '«' + lastProd.name + '» ما زال متوفرًا، في المخزون: ' + lastProd.stock + '.',
-            '« ' + lastProd.name + ' » est en stock : ' + lastProd.stock + '.',
-            '"' + lastProd.name + '" is in stock: ' + lastProd.stock + '.')
+        ? L('«' + lastProd.name + '» باقي متوفر دابا.',
+            '«' + lastProd.name + '» ما زال متوفرًا حاليًا.',
+            '« ' + lastProd.name + ' » est disponible.',
+            '"' + lastProd.name + '" is available.')
         : L('«' + lastProd.name + '» سالي من المخزون دابا.', '«' + lastProd.name + '» نفد من المخزون حاليًا.',
             '« ' + lastProd.name + ' » est en rupture de stock.', '"' + lastProd.name + '" is out of stock.'))
       : L('«' + lastProd.name + '» كاين في التطبيق، والمخزون بالضبط غادي تأكدو فاطمة عند الطلب.',
