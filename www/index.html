@@ -24,6 +24,7 @@
 <meta name="twitter:description" content="حوايج نساء وسيكان وأحذية وأكسسوارات في القباب. التوصيل للمغرب كامل.">
 <meta name="twitter:image" content="https://farah-shop-www.vercel.app/assets/logo.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ClothingStore","name":"Farah Shop — فراح شوب","url":"https://farah-shop-www.vercel.app/","image":"https://farah-shop-www.vercel.app/assets/logo.jpg","telephone":"+212646529098","email":"bakhouyafatima2@gmail.com","address":{"@type":"PostalAddress","streetAddress":"حي المصلى، الشارع الرئيسي","addressLocality":"القباب","addressRegion":"إقليم خنيفرة","addressCountry":"MA"},"openingHours":["Mo-Su 10:00-12:00","Mo-Su 14:00-22:00"],"sameAs":["https://www.instagram.com/bakhouyafatima2"]}</script>
+<script type="application/ld+json" id="productLd">{"@context":"https://schema.org","@type":"Product","name":"تريكو طويل مخطط","image":"https://farah-shop-www.vercel.app/assets/tricot-raye.jpg","category":"women","offers":{"@type":"Offer","url":"https://farah-shop-www.vercel.app/?p=tricot-raye","priceCurrency":"MAD","price":150,"availability":"https://schema.org/InStock"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -625,7 +626,7 @@ function save(){try{localStorage.setItem("farahshop_v1",JSON.stringify(S))}catch
 /* New arrivals added 2026-12-18: merge once into catalogs already saved
    on a phone, without resurrecting them if Fatima deletes them later. */
 if(!S.added20261218){S.added20261218=1;var _fresh=NEWARRIVALS.filter(function(n){return !S.products.some(function(p){return p.id===n.id})});if(_fresh.length)S.products=_fresh.concat(S.products);save()}
-var lang=S.lang||"da", curCat="all", curSort="new", query="", fSize="", fColor="", fPrice="", fPriceMin="", fPriceMax="", fDiscount=0, fBrowse="", page="home";
+var lang=S.lang||"da", curCat="all", curSort="new", query="", fSize="", fColor="", fPrice="", fPriceMin="", fPriceMax="", fDiscount=0, fBrowse="", fAvail=0, page="home";
 var EXTRA={da:{searchNav:"بحث",endsIn:"باقي",copied:"تنسخ الكود",shopSale:"شوفي التخفيضات",shopNow2:"تسوّقي دابا",fCat:"القسم",fPriceR:"الثمن",fDisc:"التخفيض",fBrowse:"تصفح",showRes:"شاهدي النتائج",under:"تحت",over:"فوق",mostOrd:"الأكثر طلبًا",newOnly:"وصل جديد",saleOnly:"فيه تخفيض",promoCode:"كود التخفيض",promoOff:"تخفيض الكود",promoBad:"الكود ما صالحش",promoMin:"الكود كيخدم من",results:"منتوج"},ar:{searchNav:"بحث",endsIn:"ينتهي بعد",copied:"نُسخ الكود",shopSale:"شاهدي التخفيضات",shopNow2:"تسوّقي الآن",fCat:"الفئة",fPriceR:"السعر",fDisc:"الخصم",fBrowse:"تصفح",showRes:"شاهدي النتائج",under:"أقل من",over:"أكثر من",mostOrd:"الأكثر طلبًا",newOnly:"وصل حديثًا",saleOnly:"عليه خصم",promoCode:"كود الخصم",promoOff:"خصم الكود",promoBad:"الكود غير صالح",promoMin:"يعمل الكود من",results:"منتج"},fr:{searchNav:"Recherche",endsIn:"Se termine dans",copied:"Code copié",shopSale:"Voir les soldes",shopNow2:"Acheter",fCat:"Catégorie",fPriceR:"Prix",fDisc:"Remise",fBrowse:"Parcourir",showRes:"Voir les résultats",under:"Moins de",over:"Plus de",mostOrd:"Les plus demandés",newOnly:"Nouveautés",saleOnly:"En solde",promoCode:"Code promo",promoOff:"Remise du code",promoBad:"Code invalide",promoMin:"Code valable dès",results:"articles"},en:{searchNav:"Search",endsIn:"Ends in",copied:"Code copied",shopSale:"See sale items",shopNow2:"Shop now",fCat:"Category",fPriceR:"Price",fDisc:"Discount",fBrowse:"Browse",showRes:"Show results",under:"Under",over:"Over",mostOrd:"Most ordered",newOnly:"New arrivals",saleOnly:"On sale",promoCode:"Promo code",promoOff:"Code discount",promoBad:"Invalid code",promoMin:"Code works from",results:"items"}};
 Object.keys(EXTRA).forEach(function(l){if(I18N[l])Object.assign(I18N[l],EXTRA[l])});
 var EXTRA2={da:{forYou:"مختارات <i>ليك</i>",popT:"الأكثر <i>طلبًا</i>",seeAll:"شوف الكل",left:"باقي غير",fast:"كيتباع بسرعة",delEst:"التوصيل تقريبًا في",days:"أيام",coupon:"كوبون تخفيض إضافي",off:"تخفيض",sort:"الترتيب",offers:"العروض",filters:"فلاتر",langT:"اللغة",contactUs:"تواصلي معانا",policies:"التوصيل والتبديل",searchFor:"قلّبي على",subCats:"أقسام فرعية"},ar:{forYou:"مختارات <i>لك</i>",popT:"الأكثر <i>طلبًا</i>",seeAll:"شاهدي الكل",left:"تبقّى فقط",fast:"يُباع بسرعة",delEst:"التوصيل تقريبًا خلال",days:"أيام",coupon:"كوبون خصم إضافي",off:"خصم",sort:"الترتيب",offers:"العروض",filters:"فلاتر",langT:"اللغة",contactUs:"تواصلي معنا",policies:"التوصيل والاستبدال",searchFor:"ابحثي عن",subCats:"فئات فرعية"},fr:{forYou:"Sélection <i>pour vous</i>",popT:"Les plus <i>demandés</i>",seeAll:"Tout voir",left:"Plus que",fast:"Se vend vite",delEst:"Livraison estimée sous",days:"jours",coupon:"Coupon de remise supplémentaire",off:"de remise",sort:"Trier",offers:"Offres",filters:"Filtres",langT:"Langue",contactUs:"Contactez-nous",policies:"Livraison et échanges",searchFor:"Rechercher",subCats:"Sous-catégories"},en:{forYou:"Picks <i>for you</i>",popT:"Most <i>ordered</i>",seeAll:"See all",left:"Only",fast:"Selling fast",delEst:"Estimated delivery in",days:"days",coupon:"Extra discount coupon",off:"off",sort:"Sort",offers:"Offers",filters:"Filters",langT:"Language",contactUs:"Contact us",policies:"Delivery & exchanges",searchFor:"Search",subCats:"Subcategories"}};
@@ -648,6 +649,13 @@ ar:{loyalKick:"برنامج الولاء — فراح شوب",loyalT:"مرحبً
 fr:{loyalKick:"Programme de fidélité — Farah Shop",loyalT:"Bienvenue dans la famille Farah",loyalSub:"Inscrivez-vous une fois, vos commandes et vos points restent réunis. Inscription facultative, achat sans compte possible.",benCoupon:"Coupon",benPoints:"Points fidélité",benPointsSub:"1 point par 10 DH",benOffers:"Offres spéciales",benOffersSub:"Soldes et coupons",benTrack:"Suivi de commande",benTrackSub:"Votre commande pas à pas",welcome:"Bienvenue",authSub:"Entrez vos informations pour continuer",register:"Nouveau compte",login:"J'ai un compte",password:"Mot de passe",passHint:"6 caractères minimum",continueB:"Continuer",guestNote:"Pas d'inscription ? Continuez vos achats sans compte.",exists:"Ce Gmail est déjà inscrit. Connectez-vous.",badLogin:"Gmail ou mot de passe incorrect.",authData:"Nom, téléphone, Gmail valide et mot de passe de 6+ requis.",authFail:"Inscription non reçue. Vérifiez internet et réessayez.",welcomeBack:"Bienvenue",yourPoints:"vos points de vos vraies commandes",logout:"Se déconnecter",loggedOut:"Vous êtes déconnectée.",registered:"Inscription réussie ! Bienvenue chez Farah Shop.",loggedIn:"Vous êtes connectée. Bienvenue.",gmailFirst:"Votre Gmail est votre compte",orWith:"ou continuez avec",addrT:"Adresse de livraison",oneForm:"Vos informations remplissent la commande automatiquement.",googleFail:"Connexion Google incomplète. Continuez avec Gmail et mot de passe.",codeT:"Confirmez votre Gmail",codeSub:"Nous avons envoyé un code de 6 chiffres à votre Gmail. Valable 10 minutes.",codePh:"Code de 6 chiffres",confirmB:"Confirmer et ouvrir le compte",resendB:"Renvoyer le code",codeSent:"Code envoyé à votre Gmail. Vérifiez aussi les spams.",codeBad:"Code incorrect. Réessayez.",codeExp:"Code expiré. Recommencez l'inscription.",codeAtt:"Trop d'essais. Recommencez plus tard.",mailOff:"L'envoi du code n'est pas encore activé chez nous, compte impossible pour le moment. Achat sans compte possible.",mailFail:"Le code n'est pas arrivé. Vérifiez votre Gmail et réessayez.",backB:"Retour"},
 en:{loyalKick:"Loyalty program — Farah Shop",loyalT:"Welcome to the Farah family",loyalSub:"Register once and your orders and points stay together. Registration is optional, you can buy without an account.",benCoupon:"Coupon",benPoints:"Loyalty points",benPointsSub:"1 point per 10 DH",benOffers:"Special offers",benOffersSub:"Sales and coupons",benTrack:"Order tracking",benTrackSub:"Your order step by step",welcome:"Welcome",authSub:"Enter your details to continue",register:"New account",login:"I have an account",password:"Password",passHint:"At least 6 characters",continueB:"Continue",guestNote:"No registration? Keep shopping without an account.",exists:"This Gmail is already registered. Log in instead.",badLogin:"Wrong Gmail or password.",authData:"Fill in name, phone, a valid Gmail and a 6+ password.",authFail:"Registration did not arrive. Check internet and retry.",welcomeBack:"Welcome",yourPoints:"your points from your real orders",logout:"Log out",loggedOut:"You logged out.",registered:"Registered! Welcome to Farah Shop.",loggedIn:"Logged in. Welcome.",gmailFirst:"Your Gmail is your account",orWith:"or continue with",addrT:"Delivery address",oneForm:"Your details fill your order automatically, no retyping.",googleFail:"Google sign-in did not complete. Continue with Gmail and password.",codeT:"Confirm your Gmail",codeSub:"We sent a 6-digit code to your Gmail. Valid for 10 minutes.",codePh:"6-digit code",confirmB:"Confirm and open account",resendB:"Resend code",codeSent:"Code sent to your Gmail. Check spam too.",codeBad:"Wrong code. Try again.",codeExp:"Code expired. Register again for a new code.",codeAtt:"Too many tries. Register again later.",mailOff:"Code sending is not activated on our side yet, so accounts cannot open right now. You can still buy without an account.",mailFail:"The code did not reach your Gmail. Check it and retry.",backB:"Back"}};
 function t5(k){return (EXTRA5[lang]&&EXTRA5[lang][k])||EXTRA5.da[k]||k}
+var EXTRA6={
+da:{waBtn:"تواصلي معانا في واتساب",waAsk:"مرحبًا فراح شوب، بغيت نسول على هاد المنتوج: ",availOnly:"المتوفر فقط",inStock:"متوفر",priceConfirm:"كنأكد أن الثمن ديال المنتوجات بلا ثمن غادي يتأكد معايا قبل التوصيل.",priceConfirmErr:"أكّدي أولًا أن الثمن غادي يتأكد معاك قبل التوصيل.",sendingOrder:"كنصيفطو الطلب...",orderFail:"الطلب ما وصلش. تأكدي من الأنترنت وعاودي، السلة ديالك باقية.",reviewFail:"الرأي ما وصلش. تأكدي من الأنترنت وعاودي.",gpsBtn:"حددي موقعي بـ GPS",gpsDoneBtn:"✓ تحدد الموقع",gpsDone:"تحدد الموقع، غادي يوصل مع الطلب.",gpsCity:"موقع GPS",gpsDeniedT:"إذن الموقع مرفوض",gpsOffT:"الموقع طافي في التليفون",gpsDeniedTx:"فعّلي إذن الموقع للتطبيق باش نقدرو نحددو موقعك، ولا كتبي العنوان بيدك.",gpsOffTx:"شعّلي GPS في التليفون وعاودي، ولا كتبي العنوان بيدك.",gpsEnable:"فعّلي الموقع",gpsWrite:"نكتب العنوان",gpsDeniedToast:"إذن الموقع مرفوض. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع، ولا كتبي العنوان.",gpsOffToast:"الموقع طافي في التليفون. شعّلي GPS من الفوق وعاودي، ولا كتبي العنوان.",gpsFailToast:"ما قدرناش نحددو الموقع. عاودي برا الدار ولا حدا الشرجم، ولا كتبي العنوان.",gpsSettingsToast:"فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع.",gpsSettingsFail:"ما قدرناش نفتحو الإعدادات. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع.",gpsLocating:"كنحددو الموقع...",gpsSearching:"باقي كنقلبو على الموقع... قرّبي من الشرجم",invUpdate:"حدّثي التطبيق باش تحمّلي الفاتورة من الهاتف، ولا جرّبي من المتصفح.",invShareFail:"ما قدرناش نشاركو الفاتورة، عاودي المحاولة.",invTitle:"الفاتورة ",invShareTitle:"فاتورة فراح شوب ",invDialog:"حمّلي ولا طبعي الفاتورة",invChoose:"اختاري فين تحفظي ولا تطبعي الفاتورة.",invReady:"الفاتورة كتكون واجدة ملي توصلك الكوموند ويتأكد التوصيل.",invPreparing:"كنوجدو الفاتورة...",invDownload:"تحميل / مشاركة PDF",invPrint:"طبعي",dlApp:"تحميل تطبيق Android"},
+ar:{waBtn:"تواصلي معنا في واتساب",waAsk:"مرحبًا فراح شوب، أريد السؤال عن هذا المنتج: ",availOnly:"المتوفر فقط",inStock:"متوفر",priceConfirm:"أؤكد أن ثمن المنتجات بلا ثمن سيُؤكد معي قبل التوصيل.",priceConfirmErr:"أكّدي أولًا أن الثمن سيُؤكد معك قبل التوصيل.",sendingOrder:"نرسل الطلب...",orderFail:"لم يصل الطلب. تأكدي من الإنترنت وحاولي مجددًا، سلتك باقية.",reviewFail:"لم يصل الرأي. تأكدي من الإنترنت وحاولي مجددًا.",gpsBtn:"حددي موقعي بـ GPS",gpsDoneBtn:"✓ تحدد الموقع",gpsDone:"تحدد الموقع، سيصل مع الطلب.",gpsCity:"موقع GPS",gpsDeniedT:"إذن الموقع مرفوض",gpsOffT:"الموقع مطفأ في الهاتف",gpsDeniedTx:"فعّلي إذن الموقع للتطبيق لنحدد موقعك، أو اكتبي العنوان بنفسك.",gpsOffTx:"شغّلي GPS في الهاتف وحاولي مجددًا، أو اكتبي العنوان بنفسك.",gpsEnable:"فعّلي الموقع",gpsWrite:"سأكتب العنوان",gpsDeniedToast:"إذن الموقع مرفوض. فعّليه من إعدادات الهاتف: التطبيقات ← Farah Shop ← الأذونات ← الموقع، أو اكتبي العنوان.",gpsOffToast:"الموقع مطفأ في الهاتف. شغّلي GPS من الأعلى وحاولي مجددًا، أو اكتبي العنوان.",gpsFailToast:"لم نستطع تحديد الموقع. حاولي خارج البيت أو قرب النافذة، أو اكتبي العنوان.",gpsSettingsToast:"فعّليه من إعدادات الهاتف: التطبيقات ← Farah Shop ← الأذونات ← الموقع.",gpsSettingsFail:"لم نستطع فتح الإعدادات. فعّليه من إعدادات الهاتف: التطبيقات ← Farah Shop ← الأذونات ← الموقع.",gpsLocating:"نحدد الموقع...",gpsSearching:"ما زلنا نبحث عن الموقع... اقتربي من النافذة",invUpdate:"حدّثي التطبيق لتحميل الفاتورة من الهاتف، أو جرّبي من المتصفح.",invShareFail:"لم نستطع مشاركة الفاتورة، حاولي مجددًا.",invTitle:"الفاتورة ",invShareTitle:"فاتورة فراح شوب ",invDialog:"حمّلي أو اطبعي الفاتورة",invChoose:"اختاري أين تحفظين أو تطبعين الفاتورة.",invReady:"الفاتورة تكون جاهزة عندما تصلك الطلبية ويتأكد التوصيل.",invPreparing:"نجهّز الفاتورة...",invDownload:"تحميل / مشاركة PDF",invPrint:"اطبعي",dlApp:"تحميل تطبيق Android"},
+fr:{waBtn:"Contactez-nous sur WhatsApp",waAsk:"Bonjour Farah Shop, je veux me renseigner sur cet article : ",availOnly:"Disponibles seulement",inStock:"Disponible",priceConfirm:"Je confirme que le prix des articles sans prix sera confirmé avec moi avant la livraison.",priceConfirmErr:"Confirmez d'abord que le prix sera confirmé avec vous avant la livraison.",sendingOrder:"Envoi de la commande...",orderFail:"La commande n'est pas arrivée. Vérifiez internet et réessayez, votre panier est conservé.",reviewFail:"L'avis n'est pas arrivé. Vérifiez internet et réessayez.",gpsBtn:"Localiser avec le GPS",gpsDoneBtn:"✓ Position trouvée",gpsDone:"Position trouvée, elle partira avec la commande.",gpsCity:"Position GPS",gpsDeniedT:"Autorisation de localisation refusée",gpsOffT:"Localisation désactivée sur le téléphone",gpsDeniedTx:"Activez l'autorisation de localisation pour l'application, ou écrivez l'adresse vous-même.",gpsOffTx:"Activez le GPS du téléphone et réessayez, ou écrivez l'adresse vous-même.",gpsEnable:"Activer la localisation",gpsWrite:"Écrire l'adresse",gpsDeniedToast:"Autorisation refusée. Activez-la dans les réglages : Applications ← Farah Shop ← Autorisations ← Localisation, ou écrivez l'adresse.",gpsOffToast:"Localisation désactivée. Activez le GPS en haut et réessayez, ou écrivez l'adresse.",gpsFailToast:"Position introuvable. Réessayez dehors ou près d'une fenêtre, ou écrivez l'adresse.",gpsSettingsToast:"Activez-la dans les réglages : Applications ← Farah Shop ← Autorisations ← Localisation.",gpsSettingsFail:"Réglages inaccessibles. Activez-la dans les réglages : Applications ← Farah Shop ← Autorisations ← Localisation.",gpsLocating:"Localisation en cours...",gpsSearching:"Recherche de la position... approchez-vous d'une fenêtre",invUpdate:"Mettez à jour l'application pour télécharger la facture depuis le téléphone, ou essayez depuis le navigateur.",invShareFail:"Partage de la facture impossible, réessayez.",invTitle:"Facture ",invShareTitle:"Facture Farah Shop ",invDialog:"Télécharger ou imprimer la facture",invChoose:"Choisissez où enregistrer ou imprimer la facture.",invReady:"La facture sera prête quand la commande vous sera livrée et confirmée.",invPreparing:"Préparation de la facture...",invDownload:"Télécharger / partager PDF",invPrint:"Imprimer",dlApp:"Télécharger l'application Android"},
+en:{waBtn:"Chat with us on WhatsApp",waAsk:"Hello Farah Shop, I want to ask about this item: ",availOnly:"In stock only",inStock:"In stock",priceConfirm:"I confirm the price of items without a price will be confirmed with me before delivery.",priceConfirmErr:"Please confirm first that the price will be confirmed with you before delivery.",sendingOrder:"Sending your order...",orderFail:"Your order did not arrive. Check your internet and retry, your cart is kept.",reviewFail:"Your review did not arrive. Check your internet and retry.",gpsBtn:"Use GPS location",gpsDoneBtn:"✓ Location found",gpsDone:"Location found, it will go with your order.",gpsCity:"GPS location",gpsDeniedT:"Location permission denied",gpsOffT:"Location is off on this phone",gpsDeniedTx:"Enable location permission for the app so we can locate you, or write the address yourself.",gpsOffTx:"Turn on phone GPS and retry, or write the address yourself.",gpsEnable:"Enable location",gpsWrite:"Write the address",gpsDeniedToast:"Location permission denied. Enable it in phone settings: Apps ← Farah Shop ← Permissions ← Location, or write the address.",gpsOffToast:"Location is off. Turn on GPS from the top and retry, or write the address.",gpsFailToast:"We could not find your location. Retry outside or near a window, or write the address.",gpsSettingsToast:"Enable it in phone settings: Apps ← Farah Shop ← Permissions ← Location.",gpsSettingsFail:"We could not open settings. Enable it in phone settings: Apps ← Farah Shop ← Permissions ← Location.",gpsLocating:"Finding your location...",gpsSearching:"Still searching for location... move near a window",invUpdate:"Update the app to download the invoice from your phone, or try from the browser.",invShareFail:"We could not share the invoice, please retry.",invTitle:"Invoice ",invShareTitle:"Farah Shop invoice ",invDialog:"Download or print the invoice",invChoose:"Choose where to save or print the invoice.",invReady:"The invoice will be ready once your order is delivered and confirmed.",invPreparing:"Preparing the invoice...",invDownload:"Download / share PDF",invPrint:"Print",dlApp:"Download the Android app"}};
+function t6(k){return (EXTRA6[lang]&&EXTRA6[lang][k])||EXTRA6.da[k]||k}
+
 window.addEventListener("scroll",function(){var b=document.getElementById("toTop");if(!b)return;b.textContent="↑ "+t4("toTop");b.classList.toggle("show",window.scrollY>650&&!document.body.classList.contains("admin")&&(typeof page==="undefined"||page==="home"||page==="cats")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))},{passive:true});
 function stockOf(p){return (p.stock==null||p.stock==="")?null:Number(p.stock)}
 function t2(k){return (EXTRA2[lang]&&EXTRA2[lang][k])||EXTRA2.da[k]||k}
@@ -704,7 +712,7 @@ function cardHtml(p){
   var dots=imgs.length>1?'<span class="pdots">'+imgs.map(function(_,i){return '<i class="'+(i===0?"on":"")+'"></i>'}).join("")+"</span>":"";
   var stock=(p.stock==null||p.stock==="")?null:Number(p.stock);
   var meta="";
-  if(stock!=null&&stock>0&&stock<=5)meta+='<div class="lowstock">'+t2("left")+" "+stock+"</div>";
+  if(stock!=null&&stock>0&&stock<=5)meta+='<div class="lowstock">'+t2("left")+" "+stock+"</div>";else if(stock!=null&&stock>5)meta+='<div class="lowstock" style="color:var(--ok)">'+t6("inStock")+"</div>";
   if(Number(p.ordered||0)>=3)meta+='<div class="fast">'+t2("fast")+"</div>";
   var pr2=promoCfg();
   if(discPct(p)>0&&pr2&&pr2.endsAt)meta+='<div><span class="endsline">'+t("endsIn")+" "+countdownText(pr2.endsAt)+"</span></div>";
@@ -727,11 +735,12 @@ function filteredProducts(st){
   var list=S.products.slice();
   if(st.cat&&st.cat!=="all")list=list.filter(function(p){return p.cat===st.cat});
   if(st.query){var q=st.query.trim().toLowerCase();list=list.filter(function(p){return (p.name+" "+trn(p.name)).toLowerCase().indexOf(q)>=0||catName(p.cat).toLowerCase().indexOf(q)>=0})}
-  if(st.size)list=list.filter(function(p){return (p.sizes||[]).indexOf(st.size)>=0||sizesOf(p).indexOf(st.size)>=0});
+  if(st.size)list=list.filter(function(p){return sizesOf(p).indexOf(st.size)>=0});
   if(st.color)list=list.filter(function(p){return (p.colors||[]).indexOf(st.color)>=0});
   if(st.min!==""&&st.min!=null)list=list.filter(function(p){return p.price!=null&&Number(p.price)>=Number(st.min)});
   if(st.max!==""&&st.max!=null)list=list.filter(function(p){return p.price!=null&&Number(p.price)<=Number(st.max)});
   if(st.discount)list=list.filter(function(p){return discPct(p)>=Number(st.discount)});
+  if(st.avail)list=list.filter(function(p){var _st=stockOf(p);return _st!=null&&_st>0});
   if(st.browse==="new")list=list.filter(function(p){return p.badge==="new"});
   if(st.browse==="sale")list=list.filter(function(p){return discPct(p)>0||p.badge==="sale"});
   if(st.browse==="pop")list=list.filter(function(p){return Number(p.ordered||0)>0});
@@ -741,7 +750,7 @@ function filteredProducts(st){
   else list.sort(function(a,b){var r={women:0,accessories:1,shoes:2,kids:3,men:4,underwear:5};return ((r[a.cat]==null?6:r[a.cat])-(r[b.cat]==null?6:r[b.cat]))||((b.badge==="new")-(a.badge==="new"))});
   return list;
 }
-function visibleProducts(){return filteredProducts({cat:curCat,query:query,size:fSize,color:fColor,min:fPriceMin,max:fPriceMax!==""?fPriceMax:fPrice,discount:fDiscount,browse:fBrowse,sort:curSort})}
+function visibleProducts(){return filteredProducts({cat:curCat,query:query,size:fSize,color:fColor,min:fPriceMin,max:fPriceMax!==""?fPriceMax:fPrice,discount:fDiscount,browse:fBrowse,avail:fAvail,sort:curSort})}
 function renderGrid(){
   var list=visibleProducts(),g=document.getElementById("grid");
   g.innerHTML=list.map(cardHtml).join("");
@@ -804,7 +813,7 @@ function renderHome(){
   var favCats={};S.favs.map(prod).filter(Boolean).forEach(function(p){favCats[p.cat]=1});
   var lastCat="";try{lastCat=localStorage.getItem("fsLastCat")||""}catch(e){}
   var forYou=S.products.filter(function(p){return favCats[p.cat]||(lastCat&&p.cat===lastCat)}).filter(function(p){return S.favs.indexOf(p.id)<0});
-  var _browsing=curCat!=="all"||query||fBrowse||fSize||fColor||fPriceMin!==""||fPriceMax!==""||fDiscount;
+  var _browsing=curCat!=="all"||query||fBrowse||fSize||fColor||fPriceMin!==""||fPriceMax!==""||fDiscount||fAvail;
   var _seen={},_rails=0;
   function _rail(el,title,list,act){
     if(_browsing||_rails>=2){document.getElementById(el).innerHTML="";return}
@@ -818,7 +827,7 @@ function renderHome(){
   _rail("newSec",t("newT"),news,"setBrowse('new')");
   _rail("saleSec",t("saleT"),sales,"setBrowse('sale')");
   document.getElementById("shopTitle").innerHTML=t("shopT");
-  var _fa=[fSize,fColor,fPriceMin,fPriceMax,fDiscount,fBrowse].filter(function(x){return x!==""&&x!==0}).length;
+  var _fa=[fSize,fColor,fPriceMin,fPriceMax,fDiscount,fBrowse,fAvail].filter(function(x){return x!==""&&x!==0}).length;
   var _priced=S.products.filter(function(p){return p.price!=null}).length;
   var _ordered=S.products.some(function(p){return Number(p.ordered||0)>0});
   var sorts=[["new","sortNew"]];
@@ -902,10 +911,7 @@ function closeSheet(){document.getElementById("overlays").innerHTML="";document.
 function sheetHead(title){return '<div class="sheet-h"><h3>'+title+'</h3><button class="xbtn" onclick="closeSheet()">✕</button></div>'}
 var dSel={size:"",color:"",qty:1,stars:0};
 var cSel={};
-function sizesOf(p){
-  if(p.sizes&&p.sizes.length)return p.sizes;
-  return {women:["S","M","L","XL","XXL"],men:["S","M","L","XL","XXL"],underwear:["S","M","L","XL"],shoes:["36","37","38","39","40","41","42","43","44"],kids:["2","4","6","8","10","12"]}[p.cat]||[];
-}
+function sizesOf(p){return (p.sizes&&p.sizes.length)?p.sizes.slice():[]}
 var COLOR_HEX={"عنابي":"#6d1220","أبيض":"#ffffff","أسود":"#1c1c1e","أزرق غامق":"#1e3a5f","أزرق فاتح":"#9fc7e8","أزرق":"#2f6fb2","وردي":"#f2a7bb","رمادي":"#9a9a9a","أخضر زيتوني":"#6b7c3f","أخضر":"#3d7a44","بني":"#7a4a2b","بيج منقوش":"#d9c3a5","بيج":"#dcc7a8","أحمر":"#b3261e","أصفر":"#e8c33a","ذهبي":"#c9a24b","فضي":"#c0c0c8","بنفسجي":"#7a4a9e","برتقالي":"#e07b2a","كريمي":"#f3e9d2","زيتوني":"#6b7c3f"};
 function colorBg(name){
   var parts=String(name).split(/\s+و(?=[\u0600-\u06FF])|\s+و\s+/).map(function(x){return x.trim()}).filter(Boolean);
@@ -1040,8 +1046,22 @@ function revPhotoPick(inp){
   img.src=url;
 }
 
+function setProductLd(p){
+  var el=document.getElementById("productLd");
+  if(!el){el=document.createElement("script");el.type="application/ld+json";el.id="productLd";document.head.appendChild(el)}
+  if(!p||p.price==null||!p.img){el.textContent="";return}
+  var st=stockOf(p);
+  var img=/^https?:\/\//.test(p.img)?p.img:"https://farah-shop-www.vercel.app/"+String(p.img).replace(/^\//,"");
+  el.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product",name:p.name,
+    image:img,category:p.cat||undefined,description:p.desc||undefined,
+    offers:{"@type":"Offer",url:"https://farah-shop-www.vercel.app/?p="+encodeURIComponent(p.id),
+      priceCurrency:"MAD",price:Number(p.price),
+      availability:(st!=null&&st<=0)?"https://schema.org/OutOfStock":"https://schema.org/InStock"}});
+}
+
 function openDetail(id){
   var p=prod(id);if(!p)return;
+  setProductLd(p);
   bundleInit(p);
   var c0=cSel[id]||{};dSel={pid:id,size:c0.size||(sizesOf(p).length===1?sizesOf(p)[0]:""),color:c0.color||((p.colors&&p.colors.length===1)?p.colors[0]:""),qty:1,stars:0};
   var imgs=[p.img,p.img2].filter(Boolean),stock=stockOf(p),r=revOf(id),pr=promoCfg();
@@ -1056,7 +1076,7 @@ function openDetail(id){
   '<h3 class="dtitle">'+esc(trn(p.name))+"</h3>"+(r.length?starsHtml(avgOf(id),r.length):"")+
   (p.price==null?priceHtml(p):'<div class="dprice"><b>'+Number(p.price)+" "+t("dh")+"</b>"+
     (discPct(p)>0?"<s>"+Number(p.oldPrice)+" "+t("dh")+'</s><span class="pct">−'+discPct(p)+"%</span>":"")+"</div>")+
-  (stock!=null?(stock<=0?'<div class="soldout">'+t3("soldOut")+"</div>":stock<=5?'<div class="lowstock">'+t2("left")+" "+stock+"</div>":""):"")+
+  (stock!=null?(stock<=0?'<div class="soldout">'+t3("soldOut")+"</div>":stock<=5?'<div class="lowstock">'+t2("left")+" "+stock+"</div>":'<div class="lowstock" style="color:var(--ok)">'+t6("inStock")+"</div>"):"")+
   (p.desc?'<p style="font-weight:600;color:var(--body2);line-height:1.8">'+esc(p.desc)+"</p>":"")+
   (pr?'<button class="coupon" style="width:100%;text-align:start" onclick="copyPromo()"><span><b>−'+Number(pr.percent)+"%</b> "+t2("coupon")+'</span><span class="code">'+esc(pr.code)+"</span></button>":"")+
   ((sizesOf(p).length||(p.colors&&p.colors.length))?
@@ -1066,6 +1086,7 @@ function openDetail(id){
     (S.settings.deliveryDays?t2("delEst")+" "+esc(S.settings.deliveryDays)+" "+t2("days")+"<br>":"")+
     t3("freeShipT")+"<br>"+t3("codT")+"</div>"+
   (p.ig?'<a class="btn ghost full" href="'+esc(p.ig)+'" target="_blank" rel="noopener">'+t("seeIg")+"</a>":"")+
+  '<a class="btn wa full" style="margin-top:9px" href="https://wa.me/'+WA+'?text='+encodeURIComponent(t6("waAsk")+trn(p.name))+'" target="_blank" rel="noopener">'+t6("waBtn")+"</a>"+
   bundleHtml(p)+relatedHtml(p)+
   '<h3 style="font-family:Amiri,serif;color:var(--wine);margin:24px 0 10px">'+t("reviews")+'</h3>'+revSummaryHtml(id)+'<div id="revList">'+
   (r.length?(revShowAll?r.slice().reverse():r.slice().reverse().slice(0,3)).map(revHtml).join(""):'<p style="color:var(--mut);font-weight:700">'+t("noRev")+"</p>")+"</div>"+
@@ -1105,7 +1126,7 @@ function renderVariant(){
   var h=sheetHead(t3("chooseVar"))+
   '<div class="vhead">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'<span class="noimg" style="width:74px;height:90px;border-radius:13px;background:var(--pink);display:grid;place-items:center;color:var(--wine3);font-family:Amiri,serif;font-size:26px">ف</span>')+
   "<div><h4>"+esc(trn(p.name))+"</h4>"+priceHtml(p)+
-  (out?'<div class="soldout">'+t3("soldOut")+"</div>":stock!=null&&stock<=5?'<div class="lowstock">'+t2("left")+" "+stock+"</div>":"")+"</div></div>";
+  (out?'<div class="soldout">'+t3("soldOut")+"</div>":stock!=null&&stock<=5?'<div class="lowstock">'+t2("left")+" "+stock+"</div>":stock!=null?'<div class="lowstock" style="color:var(--ok)">'+t6("inStock")+"</div>":"")+"</div></div>";
   if(sz.length)h+='<div class="fld"><label>'+t("size")+' <button class="linkbtn" onclick="vSel.guide=!vSel.guide;renderVariant()">'+t3("sizeGuide")+' ›</button></label>'+
     (vSel.guide?guideHtml(p):"")+
     '<div class="optrow">'+sz.map(function(v){return '<button class="opt'+(vSel.size===v?" on":"")+(out?" dis":"")+'" '+(out?"disabled":"")+' onclick="vPick(\'size\',\''+esc(v)+'\')">'+esc(trn(v))+"</button>"}).join("")+"</div></div>";
@@ -1150,7 +1171,7 @@ function sendReview(id){
   S.profile.gmail=g;save();
   api("/api/catalog",{method:"POST",body:{action:"review",pid:id,gmail:g,stars:dSel.stars,text:tx,img:revPhotoData||"",orderCode:(document.getElementById("revOrder")||{}).value||"",phone:(document.getElementById("revPhone")||{}).value||""}}).then(function(x){
     if(x.review)S.reviews.push(x.review);save();toast(t("revSent"));openDetail(id);renderHome();
-  }).catch(function(){toast("الرأي ما وصلش. تأكدي من الأنترنت وعاودي.")});
+  }).catch(function(){toast(t6("reviewFail"))});
 }
 
 function quickAdd(id){
@@ -1278,60 +1299,61 @@ function cartDel(i){S.cart.splice(i,1);save();badges();renderBnav();openCart()}
 var co={zone:0,pay:"cod",via:"wa",promo:""};
 function openCheckout(){
   if(!S.cart.length){openCart();return}
+  co.priceOk=false;
   var pr=S.profile;
   var h=sheetHead(t("coTitle"))+'<div id="coMiss"></div>'+
   '<div class="fld"><label>'+t("fName")+'</label><input id="coName" value="'+esc(pr.name)+'" autocomplete="name"></div>'+
   '<div class="frow"><div class="fld"><label>'+t("fPhone")+'</label><input id="coPhone" type="tel" value="'+esc(pr.phone)+'" autocomplete="tel"></div>'+
   '<div class="fld"><label>'+t("fCity")+'</label><input id="coCity" value="'+esc(pr.city)+'"></div></div>'+
-  '<div class="fld"><label>'+t("fAddr")+'</label><input id="coAddr" value="'+esc(pr.addr)+'"><button type="button" class="btn soft" style="margin-top:6px" onclick="useGps(this)">حددي موقعي بـ GPS</button></div>'+
+  '<div class="fld"><label>'+t("fAddr")+'</label><input id="coAddr" value="'+esc(pr.addr)+'"><button type="button" class="btn soft" style="margin-top:6px" onclick="useGps(this)">'+t6("gpsBtn")+'</button></div>'+
   '<div class="fld"><label>'+t("fNote")+'</label><textarea id="coNote" rows="2"></textarea></div>'+
   (promoCfg()?'<div class="fld"><label>'+t("promoCode")+'</label><input id="coPromo" value="'+esc(co.promo)+'" placeholder="'+esc(promoCfg().code)+'" autocomplete="off" style="text-transform:uppercase"></div>':'')+
   '<div class="fld"><label>'+t("pay")+'</label><div id="payRow"></div><div id="bankBox"></div></div>'+
-  '<div id="coSum"></div><div class="err" id="coErr"></div>'+
-  '<button class="btn gold full" onclick="confirmOrder()">'+t("confirmOrder")+"</button>";
+  '<div id="coSum"></div><div id="coPriceConfirm"></div><div class="err" id="coErr"></div>'+
+  '<button class="btn gold full" id="coConfirmBtn" onclick="confirmOrder()">'+t("confirmOrder")+"</button>";
   openSheet(h);renderCoOpts();updateMiss();["coName","coPhone","coCity","coAddr"].forEach(function(i){document.getElementById(i).addEventListener("input",updateMiss)});var _cp=document.getElementById("coPromo");if(_cp)_cp.addEventListener("input",function(){co.promo=_cp.value;renderCoOpts()});["coCity","coAddr"].forEach(function(i){document.getElementById(i).addEventListener("input",renderCoOpts)});logVisit("checkout");
 }
 function radioCard(on,fn,title,sub){return '<div class="radio-card'+(on?" on":"")+'" onclick="'+fn+'"><span class="dot"></span><span>'+title+(sub?"<small>"+sub+"</small>":"")+"</span></div>"}
 function gpsDone(b,la,lo){
   var c=document.getElementById("coCity"),a=document.getElementById("coAddr");
   if(a)a.value="https://maps.google.com/?q="+Number(la).toFixed(5)+","+Number(lo).toFixed(5);
-  if(c&&!c.value)c.value="موقع GPS";
-  b.textContent="✓ تحدد الموقع";renderCoOpts();updateMiss();
-  toast("تحدد الموقع، غادي يوصل مع الطلب.");
+  if(c&&!c.value)c.value=t6("gpsCity");
+  b.textContent=t6("gpsDoneBtn");renderCoOpts();updateMiss();
+  toast(t6("gpsDone"));
 }
 function gpsFail(b,kind){
-  b.textContent="حددي موقعي بـ GPS";
+  b.textContent=t6("gpsBtn");
   var ns=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeSettings)||null;
   if((kind==="denied"||kind==="off")&&ns){
     var old=document.getElementById("gpsOverlay");if(old)old.remove();
     var d=document.createElement("div");d.id="gpsOverlay";
     d.style.cssText="position:fixed;inset:0;z-index:200;background:#0008;display:flex;align-items:flex-end;justify-content:center";
     d.innerHTML='<div style="background:var(--surface);color:var(--ink);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px">'+
-     '<h3 style="margin:0 0 8px">'+(kind==="denied"?"إذن الموقع مرفوض":"الموقع طافي في التليفون")+"</h3>"+
-     '<p style="font-weight:700;line-height:1.9;margin:0 0 14px">'+(kind==="denied"?"فعّلي إذن الموقع للتطبيق باش نقدرو نحددو موقعك، ولا كتبي العنوان بيدك.":"شعّلي GPS في التليفون وعاودي، ولا كتبي العنوان بيدك.")+"</p>"+
-     '<button class="btn full" onclick="openGpsSettings(\''+kind+'\')">فعّلي الموقع</button>'+
-     '<button class="btn ghost full" style="margin-top:9px" onclick="document.getElementById(\'gpsOverlay\').remove()">نكتب العنوان</button></div>';
+     '<h3 style="margin:0 0 8px">'+(kind==="denied"?t6("gpsDeniedT"):t6("gpsOffT"))+"</h3>"+
+     '<p style="font-weight:700;line-height:1.9;margin:0 0 14px">'+(kind==="denied"?t6("gpsDeniedTx"):t6("gpsOffTx"))+"</p>"+
+     '<button class="btn full" onclick="openGpsSettings(\''+kind+'\')">'+t6("gpsEnable")+'</button>'+
+     '<button class="btn ghost full" style="margin-top:9px" onclick="document.getElementById(\'gpsOverlay\').remove()">'+t6("gpsWrite")+'</button></div>';
     document.body.appendChild(d);
     return;
   }
-  if(kind==="denied")toast("إذن الموقع مرفوض. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع، ولا كتبي العنوان.");
-  else if(kind==="off")toast("الموقع طافي في التليفون. شعّلي GPS من الفوق وعاودي، ولا كتبي العنوان.");
-  else toast("ما قدرناش نحددو الموقع. عاودي برا الدار ولا حدا الشرجم، ولا كتبي العنوان.");
+  if(kind==="denied")toast(t6("gpsDeniedToast"));
+  else if(kind==="off")toast(t6("gpsOffToast"));
+  else toast(t6("gpsFailToast"));
 }
 function openGpsSettings(kind){
   var ns=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeSettings)||null;
   var o=document.getElementById("gpsOverlay");if(o)o.remove();
-  if(!ns){toast("فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع.");return}
+  if(!ns){toast(t6("gpsSettingsToast"));return}
   ns.openAndroid({option:kind==="off"?"location":"application_details"}).catch(function(){
-    toast("ما قدرناش نفتحو الإعدادات. فعّليه من إعدادات التليفون: التطبيقات ← Farah Shop ← الأذونات ← الموقع.");
+    toast(t6("gpsSettingsFail"));
   });
 }
 function useGps(b){
   if(b.disabled)return;
   b.disabled=true;
-  b.textContent="كنحددو الموقع...";
+  b.textContent=t6("gpsLocating");
   var done=false,lastKind="unavailable";
-  var hint=setTimeout(function(){if(!done)b.textContent="باقي كنقلبو على الموقع... قرّبي من الشرجم"},15000);
+  var hint=setTimeout(function(){if(!done)b.textContent=t6("gpsSearching")},15000);
   function ok(la,lo){if(done)return;done=true;clearTimeout(hint);b.disabled=false;gpsDone(b,la,lo)}
   function fail(kind){if(done)return;done=true;clearTimeout(hint);b.disabled=false;gpsFail(b,kind||lastKind)}
   function kindOf(e){
@@ -1427,6 +1449,8 @@ function renderCoOpts(){
    '<div class="sumrow"><span>'+t("delivery")+"</span><b>"+(tot.free?t("free"):tot.delivery+" "+t("dh"))+'</b></div>'+
    '<div class="sumrow tot"><span>'+t("total")+"</span><b>"+tot.total+" "+t("dh")+"</b></div>"+
    (tot.unpriced?'<p style="font-weight:700;color:var(--wine3);font-size:13px">'+t("priceSoonNote")+"</p>":"");
+  var _pc=document.getElementById("coPriceConfirm");
+  if(_pc)_pc.innerHTML=tot.unpriced?'<label style="display:flex;gap:9px;align-items:flex-start;font-weight:800;font-size:13.5px;line-height:1.8;margin:10px 0;cursor:pointer"><input type="checkbox" id="coPriceOk" style="width:20px;height:20px;flex:none;margin-top:3px" '+(co.priceOk?"checked":"")+' onchange="co.priceOk=this.checked"><span>'+t6("priceConfirm")+"</span></label>":"";
 }
 function orderText(o){
   var lines=["طلب جديد — فراح شوب","رقم الطلب: "+o.code,"الاسم: "+o.name,"الهاتف: "+o.phone,"المدينة: "+o.city,"العنوان: "+o.addr];
@@ -1458,18 +1482,35 @@ function confirmOrder(){
   if(_miss.length){updateMiss();document.getElementById("coErr").textContent=t4("missInfo")+": "+_miss.map(function(m){return m.label}).join("، ");
     var _f=document.getElementById(_miss[0].id);if(_f){_f.scrollIntoView({behavior:"smooth",block:"center"});_f.focus()}return}
   co.zone=zoneOf();var tot=cartTotals(co.zone);
+  if(tot.unpriced&&!co.priceOk){
+    document.getElementById("coErr").textContent=t6("priceConfirmErr");
+    var _cb=document.getElementById("coPriceOk");
+    if(_cb){_cb.scrollIntoView({behavior:"smooth",block:"center"});_cb.focus()}
+    return;
+  }
+  var btn=document.getElementById("coConfirmBtn");
+  if(btn&&btn.disabled)return;
+  if(btn){btn.disabled=true;btn.textContent=t6("sendingOrder")}
+  document.getElementById("coErr").textContent="";
   var o={id:"o"+Date.now(),code:"FS-"+String(Date.now()).slice(-6),at:Date.now(),name:name,phone:phone,city:city,addr:addr,note:note,
     zone:co.zone,pay:co.pay,via:co.via,status:0,subtotal:tot.sub,discount:tot.discount,promoCode:tot.promoOk?promoCfg().code:"",delivery:tot.delivery,total:tot.total,
+    priceConfirmed:!!tot.unpriced,
     items:S.cart.map(function(c){var p=prod(c.pid);return{pid:c.pid,name:p?p.name:"",size:c.size,color:c.color,qty:c.qty,price:p?p.price:null}})};
-  S.orders.push(o);
-  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice)o.invoice=x.invoice;if(x.invoiceToken)o.invoiceToken=x.invoiceToken;if(x.total!=null){o.total=x.total;o.subtotal=x.subtotal;o.delivery=x.delivery;o.discount=x.discount||0;o.promoCode=x.promoCode||""}save()}).catch(function(){S.cart=bak;S.orders=S.orders.filter(function(x){return x!==o});save();badges();closeSheet();toast("الطلب ما وصلش. تأكدي من الأنترنت وعاودي.")});
-  S.profile={name:name,phone:phone,city:city,addr:addr,gmail:S.profile.gmail||""};
-  var bak=S.cart;S.cart=[];save();badges();renderBnav();
-  var txt=orderText(o);
-  openSheet(sheetHead(t("orderDone"))+
-   '<div class="empty"><span class="big">'+t("orderCode")+": "+o.code+"</span>"+t("trackHint")+"</div>"+
-   stepsHtml(0)+
-   '<button class="btn full" style="margin-top:9px" onclick="closeSheet();showPage(\'home\')">'+t("home")+"</button>");
+  api("/api/orders",{method:"POST",body:o}).then(function(x){
+    if(x.invoice)o.invoice=x.invoice;if(x.invoiceToken)o.invoiceToken=x.invoiceToken;
+    if(x.total!=null){o.total=x.total;o.subtotal=x.subtotal;o.delivery=x.delivery;o.discount=x.discount||0;o.promoCode=x.promoCode||""}
+    S.orders.push(o);
+    S.profile={name:name,phone:phone,city:city,addr:addr,gmail:S.profile.gmail||""};
+    S.cart=[];save();badges();renderBnav();
+    openSheet(sheetHead(t("orderDone"))+
+     '<div class="empty"><span class="big">'+t("orderCode")+": "+o.code+"</span>"+t("trackHint")+"</div>"+
+     stepsHtml(0)+
+     '<button class="btn full" style="margin-top:9px" onclick="closeSheet();showPage(\'home\')">'+t("home")+"</button>");
+  }).catch(function(){
+    if(btn){btn.disabled=false;btn.textContent=t("confirmOrder")}
+    var e=document.getElementById("coErr");if(e)e.textContent=t6("orderFail");
+    toast(t6("orderFail"));
+  });
 }
 function stepsHtml(st){
   return '<div class="steps">'+[0,1,2,3].map(function(i){return '<div class="step'+(i<=st?" done":"")+'">'+t("st"+i)+"</div>"}).join("")+"</div>";
@@ -1646,10 +1687,10 @@ function invoiceShareError(e){
   if(/cancel/i.test(msg))return;
   var p=nativePlugins();
   if(isNativeApp()&&!(p.Filesystem&&p.Share)){
-    toast("حدّثي التطبيق باش تحمّلي الفاتورة من الهاتف، ولا جرّبي من المتصفح.");
+    toast(t6("invUpdate"));
     return;
   }
-  toast("ما قدرناش نشاركو الفاتورة، عاودي المحاولة.");
+  toast(t6("invShareFail"));
 }
 function shareInvoiceFile(o,both,admin){
   return invoicePdfBlob(o,both,admin).then(function(blob){
@@ -1658,13 +1699,13 @@ function shareInvoiceFile(o,both,admin){
       return blobBase64(blob).then(function(b64){
         return p.Filesystem.writeFile({path:name,data:b64,directory:"CACHE",recursive:true});
       }).then(function(r){
-        return p.Share.share({title:"فاتورة "+(o.invoice||o.code),text:"فاتورة فراح شوب "+(o.invoice||o.code),files:[r.uri],dialogTitle:"حمّلي ولا طبعي الفاتورة"});
-      }).then(function(){toast("اختاري فين تحفظي ولا تطبعي الفاتورة.")});
+        return p.Share.share({title:t6("invTitle")+(o.invoice||o.code),text:t6("invShareTitle")+(o.invoice||o.code),files:[r.uri],dialogTitle:t6("invDialog")});
+      }).then(function(){toast(t6("invChoose"))});
     }
     var file=null;
     try{file=new File([blob],name,{type:"application/pdf"})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-      return navigator.share({title:"فاتورة "+(o.invoice||o.code),files:[file]});
+      return navigator.share({title:t6("invTitle")+(o.invoice||o.code),files:[file]});
     }
     return Promise.reject(new Error("no-share"));
   });
@@ -1672,12 +1713,12 @@ function shareInvoiceFile(o,both,admin){
 /* معاينة الفاتورة داخل التطبيق: تتشاف نيشان قبل التحميل/الطباعة */
 function downloadInvoice(id,admin){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
-  if(!admin&&Number(o.status)<3){toast("الفاتورة كتكون واجدة ملي توصلك الكوموند ويتأكد التوصيل.");return}
-  openSheet(sheetHead("الفاتورة "+esc(o.invoice||o.code))+
-    '<div id="invPrev" style="background:#fff;color:#000;border-radius:14px;padding:16px 12px;text-align:center;max-height:58dvh;overflow-y:auto"><p style="font-weight:800">كنوجدو الفاتورة...</p></div>'+
+  if(!admin&&Number(o.status)<3){toast(t6("invReady"));return}
+  openSheet(sheetHead(t6("invTitle")+esc(o.invoice||o.code))+
+    '<div id="invPrev" style="background:#fff;color:#000;border-radius:14px;padding:16px 12px;text-align:center;max-height:58dvh;overflow-y:auto"><p style="font-weight:800">'+t6("invPreparing")+'</p></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px">'+
-    '<button class="btn gold" style="flex:1" onclick="shareInvoicePdf(\''+o.id+'\','+(admin?1:0)+',0)">تحميل / مشاركة PDF</button>'+
-    '<button class="btn" style="flex:1" onclick="printInvoice(\''+o.id+'\','+(admin?1:0)+')">طبعي</button></div>');
+    '<button class="btn gold" style="flex:1" onclick="shareInvoicePdf(\''+o.id+'\','+(admin?1:0)+',0)">'+t6("invDownload")+'</button>'+
+    '<button class="btn" style="flex:1" onclick="printInvoice(\''+o.id+'\','+(admin?1:0)+')">'+t6("invPrint")+'</button></div>');
   invoiceQrSvg(o,admin).then(function(qrSvg){
     var box=document.getElementById("invPrev");if(!box)return;
     box.innerHTML='<style>#invPrev .tk{font:14px sans-serif;overflow-wrap:anywhere}#invPrev table{width:100%;text-align:start}#invPrev hr{border:0;border-top:1px dashed #000}#invPrev .qr svg{width:190px;height:190px}</style>'+ticket(o,false,qrSvg);
@@ -1685,7 +1726,7 @@ function downloadInvoice(id,admin){
 }
 function shareInvoicePdf(id,admin,both){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
-  if(!admin&&Number(o.status)<3){toast("الفاتورة كتكون واجدة ملي توصلك الكوموند ويتأكد التوصيل.");return}
+  if(!admin&&Number(o.status)<3){toast(t6("invReady"));return}
   if(isNativeApp()||/Android|iPhone|iPad/i.test(navigator.userAgent)){
     shareInvoiceFile(o,!!both,admin).catch(invoiceShareError);
     return;
@@ -1856,10 +1897,10 @@ function renderMe(){
   ((_a&&_a.orders&&_a.orders.length)?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+_a.orders.map(orderCardHtml).join("")+"</div>":
     my.length?'<div class="apanel"><h3>'+t("myOrders")+"</h3>"+my.slice().reverse().map(orderCardHtml).join("")+"</div>":"")+
   '<div class="menulist">'+
-   '<a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp<span class="arr">‹</span></a>'+
+   '<a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">'+t6("waBtn")+'<span class="arr">‹</span></a>'+
    '<a href="https://www.instagram.com/bakhouyafatima2" target="_blank" rel="noopener">Instagram @bakhouyafatima2<span class="arr">‹</span></a>'+
    '<a href="mailto:'+MAIL+'">'+MAIL+'<span class="arr">‹</span></a>'+
-   '<a href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">تحميل تطبيق Android<span class="arr">‹</span></a>'+
+   '<a href="https://github.com/abasboukhadra650-bit/farah-store/releases/latest/download/FarahShop.apk">'+t6("dlApp")+'<span class="arr">‹</span></a>'+
    '<button onclick="showPolicies()">'+t2("policies")+'<span class="arr">‹</span></button></div>';
   initGoogleBtn();
 }
@@ -1888,7 +1929,7 @@ function doTrack(){
 /* ---------- filters / notifications / install ---------- */
 var fDraft=null,fTab="cat";
 function openFilters(){
-  fDraft={cat:curCat,size:fSize,color:fColor,min:fPriceMin,max:fPriceMax,discount:fDiscount,browse:fBrowse};
+  fDraft={cat:curCat,size:fSize,color:fColor,min:fPriceMin,max:fPriceMax,discount:fDiscount,browse:fBrowse,avail:fAvail};
   fTab="cat";renderFilterSheet();
 }
 function fCount(extra){var st=Object.assign({},fDraft,extra||{},{query:query,sort:curSort});return filteredProducts(st).length}
@@ -1907,6 +1948,7 @@ function renderFilterSheet(){
   if(colors.length)tabs.push(["color",t("fColor"),!!fDraft.color]);
   if(sizes.length)tabs.push(["size",t("fSize"),!!fDraft.size]);
   if(_hasDisc)tabs.push(["disc",t("fDisc"),!!fDraft.discount]);
+  if(S.products.some(function(p){var _s=stockOf(p);return _s!=null}))tabs.push(["avail",t6("availOnly"),!!fDraft.avail]);
   if(_hasBrowse)tabs.push(["browse",t("fBrowse"),!!fDraft.browse]);
   if(!tabs.some(function(x){return x[0]===fTab}))fTab="cat";
   var pane="";
@@ -1929,6 +1971,9 @@ function renderFilterSheet(){
   }else if(fTab==="size"){
     pane=fOpt(!fDraft.size,"fPick('size','')",t("any"),fCount({size:""}))+
      sizes.map(function(x){return fOpt(fDraft.size===x,"fPick('size','"+esc(x)+"')",esc(trn(x)),fCount({size:x}))}).join("");
+  }else if(fTab==="avail"){
+    pane=fOpt(!fDraft.avail,"fPick('avail',0)",t("any"),fCount({avail:0}))+
+     fOpt(!!fDraft.avail,"fPick('avail',1)",t6("availOnly"),fCount({avail:1}));
   }else if(fTab==="disc"){
     pane=fOpt(!fDraft.discount,"fPick('discount',0)",t("any"),fCount({discount:0}))+
      [10,20,30,50].map(function(d){var n=fCount({discount:d});
@@ -1948,10 +1993,10 @@ function renderFilterSheet(){
 }
 function fPick(k,v){fDraft[k]=v;renderFilterSheet()}
 function fPickPrice(mn,mx){fDraft.min=mn;fDraft.max=mx;renderFilterSheet()}
-function fClear(){fDraft={cat:"all",size:"",color:"",min:"",max:"",discount:0,browse:""};renderFilterSheet()}
+function fClear(){fDraft={cat:"all",size:"",color:"",min:"",max:"",discount:0,browse:"",avail:0};renderFilterSheet()}
 function applyFilters(){
   curCat=fDraft.cat;fSize=fDraft.size;fColor=fDraft.color;fPriceMin=fDraft.min;fPriceMax=fDraft.max;
-  fPrice="";fDiscount=fDraft.discount;fBrowse=fDraft.browse;
+  fPrice="";fDiscount=fDraft.discount;fBrowse=fDraft.browse;fAvail=fDraft.avail||0;
   closeSheet();showPage("home");renderHome();
   document.getElementById("shopSec").scrollIntoView({behavior:"smooth"});
 }
@@ -2480,7 +2525,7 @@ try{
 document.getElementById("langSel").value=lang;
 setLang(lang);
 logVisit("home");fetchIp();
-try{var _pid=new URLSearchParams(location.search).get("p");if(_pid&&prod(_pid))setTimeout(function(){openDetail(_pid)},400)}catch(e){}
+try{var _q=new URLSearchParams(location.search),_pid=_q.get("p"),_cat=_q.get("cat");if(_cat&&S.cats.some(function(c){return c.id===_cat}))setTimeout(function(){setCat(_cat)},300);if(_pid&&prod(_pid))setTimeout(function(){openDetail(_pid)},400)}catch(e){}
 
 /* App admin : ouvre directement la page du code */
 if(/FarahAdmin/.test(navigator.userAgent))setTimeout(openAdminLogin,600);

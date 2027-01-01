@@ -89,6 +89,9 @@ module.exports = async (req, res) => {
       items.forEach(i => { wanted[i.name] = (wanted[i.name] || 0) + i.qty; });
       for (const [name, qty] of Object.entries(wanted))
         if (stock[name] != null && Number(stock[name]) < qty) return res.status(409).json({ error: 'stock', name });
+      // منتوج بلا ثمن: الطلب ما يتقبلش بلا تأكيد واضح من الزبونة أن الثمن يتأكد قبل التوصيل
+      if (items.some(i => i.price == null) && input.priceConfirmed !== true)
+        return res.status(400).json({ error: 'price-confirm' });
       const subtotal = items.reduce((a, i) => a + (i.price == null ? 0 : i.price * i.qty), 0);
       const qtyTotal = items.reduce((a, i) => a + i.qty, 0);
       // كود التخفيض يتحقق منو الخادم من إعدادات الأدمين، ماشي من الزبونة
@@ -105,7 +108,7 @@ module.exports = async (req, res) => {
         name: str(input.name, 120), phone: str(input.phone, 40), city: str(input.city, 120),
         addr: str(input.addr, 300), note: str(input.note, 500), zone,
         pay: ['cod', 'before', 'bank'].includes(input.pay) ? input.pay : 'cod', via: 'admin',
-        items, subtotal, discount, promoCode: promoOk ? pr.code : '', delivery, total: subtotal - discount + delivery, invoiceToken: newInvoiceToken()
+        items, priceConfirmed: items.some(i => i.price == null), subtotal, discount, promoCode: promoOk ? pr.code : '', delivery, total: subtotal - discount + delivery, invoiceToken: newInvoiceToken()
       };
       await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
       for (const [name, qty] of Object.entries(wanted))
