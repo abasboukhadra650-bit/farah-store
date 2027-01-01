@@ -48,6 +48,20 @@ try {
     let g = fs.readFileSync(gradle, "utf8");
     g = g.replace(/versionCode\s+\d+/, "versionCode " + code)
          .replace(/versionName\s+"[^"]*"/, 'versionName "1.' + (run > 0 ? run : 1) + '"');
+    if (!g.includes("signingConfigs")) {
+      g = g.replace("    buildTypes {",
+        "    signingConfigs {\n" +
+        "        debug {\n" +
+        "            storeFile file(System.getenv('HOME') + '/.android/debug.keystore')\n" +
+        "            storePassword 'android'\n" +
+        "            keyAlias 'androiddebugkey'\n" +
+        "            keyPassword 'android'\n" +
+        "        }\n" +
+        "    }\n" +
+        "    buildTypes {");
+      g = g.replace("        release {",
+        "        debug { signingConfig signingConfigs.debug }\n        release {");
+    }
     fs.writeFileSync(gradle, g);
     execFileSync("tar", ["czf", tpl, "-C", tmp, "."]);
     probe.versionCode = code;
@@ -128,6 +142,9 @@ async function signingKey() {
     if (asset) {
       const size = await downloadKey(token, repo, asset.id, keystore);
       probe.signing = "draft-release-restored";
+      probe.keystore = keystore + " home=" + os.homedir();
+      try { probe.keytool = execFileSync("keytool", ["-list", "-keystore", keystore, "-storepass", "android"], { encoding: "utf8" }).split("\n").filter((l) => /androiddebugkey|SHA-256/.test(l)).join(" | "); }
+      catch (e) { probe.keytool = "FAIL " + (e.stdout || e.message); }
       console.log("signing key: restored from draft release,", size, "bytes");
       return;
     }
@@ -166,6 +183,9 @@ async function signingKey() {
     if (after.asset) {
       const size = await downloadKey(token, repo, after.asset.id, keystore);
       probe.signing = "draft-release-created";
+      probe.keystore = keystore + " home=" + os.homedir();
+      try { probe.keytool = execFileSync("keytool", ["-list", "-keystore", keystore, "-storepass", "android"], { encoding: "utf8" }).split("\n").filter((l) => /androiddebugkey|SHA-256/.test(l)).join(" | "); }
+      catch (e) { probe.keytool = "FAIL " + (e.stdout || e.message); }
       console.log("signing key: created and stored in draft release,", size, "bytes");
       return;
     }
