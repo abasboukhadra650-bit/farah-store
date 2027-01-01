@@ -3,6 +3,7 @@
   "dependencies": {
     "redis": "^4.7.0",
     "nodemailer": "^11.4.0",
-    "@vercel/functions": "^2.0.0"
+    "@vercel/functions": "^2.0.0",
+    "qrcode": "^1.5.4"
   }
 }

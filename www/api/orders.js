@@ -1,4 +1,15 @@
 const { db, cors, isAdmin, body, notifyOrder, rateLimit, getCatalog } = require('./_lib');
+const crypto = require('crypto');
+// رمز سري خاص بكل طلب: هو مفتاح رابط الفاتورة QR، ما كيتخمنش من رقم الطلب
+const newInvoiceToken = () => crypto.randomBytes(24).toString('base64url');
+const digits = v => String(v || '').replace(/\D/g, '');
+async function ensureInvoiceToken(r, o) {
+  if (!/^[A-Za-z0-9_-]{32,}$/.test(String(o.invoiceToken || ''))) {
+    o.invoiceToken = newInvoiceToken();
+    await r.hSet('orders', o.id, JSON.stringify(o));
+  }
+  return o.invoiceToken;
+}
 // numéro de facture unique et croissant
 async function number(r, o) {
   if (!o.invoice) o.invoice = 'F-' + new Date(o.at).getFullYear() + '-' + String(await r.incr('invoiceSeq')).padStart(5, '0');
@@ -38,12 +49,26 @@ module.exports = async (req, res) => {
         await r.set('ordersSeenAt', String(last || Date.now()));
         return res.status(200).json({ ok: true, unread: 0 });
       }
+      if (input.action === 'invoiceToken') {
+        // الزبونة القديمة كتجيب رمز فاتورتها برقم هاتفها، غير بعد «وصل»
+        if (!(await rateLimit(r, req, 'invoiceToken', 20, 3600))) return res.status(429).json({ error: 'limit' });
+        if (!/^o\d+$/.test(String(input.id || ''))) return res.status(400).json({ error: 'data' });
+        const raw = await r.hGet('orders', String(input.id));
+        if (!raw) return res.status(404).json({ error: 'not-found' });
+        const o = JSON.parse(raw);
+        const phone9 = digits(input.phone).slice(-9);
+        if (phone9.length !== 9 || digits(o.phone).slice(-9) !== phone9)
+          return res.status(403).json({ error: 'phone' });
+        if (Number(o.status) < 3) return res.status(403).json({ error: 'not-delivered' });
+        if (!o.invoice) { await number(r, o); await r.hSet('orders', o.id, JSON.stringify(o)); }
+        return res.status(200).json({ ok: true, invoice: o.invoice, invoiceToken: await ensureInvoiceToken(r, o) });
+      }
       if (!(await rateLimit(r, req, 'order', 10, 3600))) return res.status(429).json({ error: 'limit' });
       if (!/^o\d+$/.test(input.id) || !input.name || !input.phone || !Array.isArray(input.items) ||
           !input.items.length || input.items.length > 50 || JSON.stringify(input).length > 8000)
         return res.status(400).json({ error: 'data' });
       const old = await r.hGet('orders', input.id);
-      if (old) { const o = JSON.parse(old); return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal: o.subtotal, discount: o.discount || 0, promoCode: o.promoCode || '', delivery: o.delivery }); }
+      if (old) { const o = JSON.parse(old); const samePhone = digits(input.phone).slice(-9).length === 9 && digits(o.phone).slice(-9) === digits(input.phone).slice(-9); return res.status(200).json({ ok: true, invoice: o.invoice, invoiceToken: samePhone ? await ensureInvoiceToken(r, o) : undefined, total: o.total, subtotal: o.subtotal, discount: o.discount || 0, promoCode: o.promoCode || '', delivery: o.delivery }); }
       // Prix et total recalculés depuis le catalogue partagé, jamais depuis la cliente.
       const catalog = await getCatalog(r);
       if (!catalog) return res.status(409).json({ error: 'seed' });
@@ -80,7 +105,7 @@ module.exports = async (req, res) => {
         name: str(input.name, 120), phone: str(input.phone, 40), city: str(input.city, 120),
         addr: str(input.addr, 300), note: str(input.note, 500), zone,
         pay: ['cod', 'before', 'bank'].includes(input.pay) ? input.pay : 'cod', via: 'admin',
-        items, subtotal, discount, promoCode: promoOk ? pr.code : '', delivery, total: subtotal - discount + delivery
+        items, subtotal, discount, promoCode: promoOk ? pr.code : '', delivery, total: subtotal - discount + delivery, invoiceToken: newInvoiceToken()
       };
       await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
       for (const [name, qty] of Object.entries(wanted))
@@ -95,7 +120,7 @@ module.exports = async (req, res) => {
         .catch(() => {});
       try { require('@vercel/functions').waitUntil(notifyPromise); }
       catch (e) { await notifyPromise; }
-      return res.status(200).json({ ok: true, invoice: o.invoice, total: o.total, subtotal, discount, promoCode: o.promoCode, delivery, zone });
+      return res.status(200).json({ ok: true, invoice: o.invoice, invoiceToken: o.invoiceToken, total: o.total, subtotal, discount, promoCode: o.promoCode, delivery, zone });
     }
     // suivi public : seulement le statut et le numéro de facture
     const ids = req.method === 'GET' && req.query && req.query.ids;
@@ -130,8 +155,12 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
     const all = Object.values(await r.hGetAll('orders')).map(x => JSON.parse(x));
-    for (const o of all.sort((a, b) => a.at - b.at))
-      if (!o.invoice) await r.hSet('orders', o.id, JSON.stringify(await number(r, o)));
+    for (const o of all.sort((a, b) => a.at - b.at)) {
+      let dirty = false;
+      if (!o.invoice) { await number(r, o); dirty = true; }
+      if (!/^[A-Za-z0-9_-]{32,}$/.test(String(o.invoiceToken || ''))) { o.invoiceToken = newInvoiceToken(); dirty = true; }
+      if (dirty) await r.hSet('orders', o.id, JSON.stringify(o));
+    }
     res.status(200).json(all.reverse());
   } catch (e) { res.status(500).json({ error: 'db' }); }
 };

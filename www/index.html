@@ -1462,7 +1462,7 @@ function confirmOrder(){
     zone:co.zone,pay:co.pay,via:co.via,status:0,subtotal:tot.sub,discount:tot.discount,promoCode:tot.promoOk?promoCfg().code:"",delivery:tot.delivery,total:tot.total,
     items:S.cart.map(function(c){var p=prod(c.pid);return{pid:c.pid,name:p?p.name:"",size:c.size,color:c.color,qty:c.qty,price:p?p.price:null}})};
   S.orders.push(o);
-  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice)o.invoice=x.invoice;if(x.total!=null){o.total=x.total;o.subtotal=x.subtotal;o.delivery=x.delivery;o.discount=x.discount||0;o.promoCode=x.promoCode||""}save()}).catch(function(){S.cart=bak;S.orders=S.orders.filter(function(x){return x!==o});save();badges();closeSheet();toast("الطلب ما وصلش. تأكدي من الأنترنت وعاودي.")});
+  api("/api/orders",{method:"POST",body:o}).then(function(x){if(x.invoice)o.invoice=x.invoice;if(x.invoiceToken)o.invoiceToken=x.invoiceToken;if(x.total!=null){o.total=x.total;o.subtotal=x.subtotal;o.delivery=x.delivery;o.discount=x.discount||0;o.promoCode=x.promoCode||""}save()}).catch(function(){S.cart=bak;S.orders=S.orders.filter(function(x){return x!==o});save();badges();closeSheet();toast("الطلب ما وصلش. تأكدي من الأنترنت وعاودي.")});
   S.profile={name:name,phone:phone,city:city,addr:addr,gmail:S.profile.gmail||""};
   var bak=S.cart;S.cart=[];save();badges();renderBnav();
   var txt=orderText(o);
@@ -1474,24 +1474,50 @@ function confirmOrder(){
 function stepsHtml(st){
   return '<div class="steps">'+[0,1,2,3].map(function(i){return '<div class="step'+(i<=st?" done":"")+'">'+t("st"+i)+"</div>"}).join("")+"</div>";
 }
-function ticket(o,book){
+function invoiceUrl(o){
+  return "https://farah-shop-www.vercel.app/api/facture?id="+encodeURIComponent(o.id)+"&t="+encodeURIComponent(o.invoiceToken||"");
+}
+var _qrCache={};
+function ensureInvoiceToken(o,admin){
+  if(o.invoiceToken)return Promise.resolve(o.invoiceToken);
+  if(admin)return syncOrders().then(function(){
+    var fresh=S.orders.filter(function(x){return x.id===o.id})[0];
+    if(fresh&&fresh.invoiceToken){o.invoiceToken=fresh.invoiceToken;save();return o.invoiceToken}
+    return "";
+  }).catch(function(){return ""});
+  return api("/api/orders",{method:"POST",body:{action:"invoiceToken",id:o.id,phone:o.phone}})
+    .then(function(x){if(x.invoice)o.invoice=x.invoice;if(x.invoiceToken)o.invoiceToken=x.invoiceToken;save();return o.invoiceToken||""})
+    .catch(function(){return ""});
+}
+function invoiceQrSvg(o,admin){
+  if(_qrCache[o.id])return Promise.resolve(_qrCache[o.id]);
+  return ensureInvoiceToken(o,admin).then(function(tok){
+    if(!tok)return "";
+    return fetch(invoiceUrl(o)+"&qr=1").then(function(r){return r.ok?r.text():""})
+      .then(function(svg){if(svg&&svg.indexOf("<svg")===0)_qrCache[o.id]=svg;return _qrCache[o.id]||""})
+      .catch(function(){return ""});
+  });
+}
+function ticket(o,book,qrSvg){
   var rows=o.items.map(function(it){return "<tr><td>"+it.qty+"× "+esc(it.name)+" "+esc([it.size,it.color].filter(Boolean).join(" · "))+"</td><td>"+(it.price!=null?it.price*it.qty:"—")+"</td></tr>"}).join("");
+  var qr=qrSvg?'<hr><div class="qr">'+qrSvg+'</div><div>سكاني هاد الكود بالهاتف باش تفتح الفاتورة<br><b>'+esc(o.code)+"</b></div>":"";
   return '<div class="tk"><b>فراح شوب — Farah Shop</b><br>'+(book?"نسخة دفتر المبيعات":"حي المصلى، القباب<br>+212 646-529098")+
     "<hr>"+esc(o.invoice||o.code)+" · "+o.code+"<br>"+new Date(o.at).toLocaleString("fr-MA")+"<br>"+esc(o.name)+" · "+esc(o.phone)+
     (book?"":"<br>"+esc(o.city)+" — "+esc(o.addr))+"<hr><table>"+rows+"</table><hr>"+
-    (book?"":"المنتوجات: "+o.subtotal+" DH<br>"+(o.discount?"تخفيض الكود: −"+o.discount+" DH<br>":"")+"التوصيل: "+o.delivery+" DH<br>")+"<b>المجموع: "+o.total+" DH</b>"+(book?"":"<br>شكرًا على ثقتك")+"</div>";
+    (book?"":"المنتوجات: "+o.subtotal+" DH<br>"+(o.discount?"تخفيض الكود: −"+o.discount+" DH<br>":"")+"التوصيل: "+o.delivery+" DH<br>")+"<b>المجموع: "+o.total+" DH</b>"+qr+(book?"":"<br>شكرًا على ثقتك")+"</div>";
 }
-function invoiceHtml(o,both){
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(o.invoice||o.code)+'</title><style>@page{size:80mm auto;margin:0}body{margin:0;font:12px sans-serif;color:#000}.tk{width:72mm;margin:auto;padding:4mm;text-align:center;overflow-wrap:anywhere}table{width:100%;text-align:start}hr{border:0;border-top:1px dashed #000}.tk+.tk{page-break-before:always;border-top:2px dashed #000}</style></head><body>'+
-    ticket(o)+(both?ticket(o,true):"")+"</body></html>";
+function invoiceHtml(o,both,qrSvg){
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(o.invoice||o.code)+'</title><style>@page{size:80mm auto;margin:0}body{margin:0;font:12px sans-serif;color:#000}.tk{width:72mm;margin:auto;padding:4mm;text-align:center;overflow-wrap:anywhere}table{width:100%;text-align:start}hr{border:0;border-top:1px dashed #000}.tk+.tk{page-break-before:always;border-top:2px dashed #000}.qr svg{width:190px;height:190px}</style></head><body>'+
+    ticket(o,false,qrSvg)+(both?ticket(o,true,qrSvg):"")+"</body></html>";
 }
 function invoiceName(o){return "facture-"+String(o.invoice||o.code).replace(/[^\w-]+/g,"-")+".html"}
 function nativePlugins(){return (window.Capacitor&&Capacitor.Plugins)||{}}
 function isNativeApp(){return /FarahAdmin|FarahClient/.test(navigator.userAgent)||!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
 /* الفاتورة في الهاتف: WebView كيتجاهل تحميل الملفات والطباعة ديال PC،
    فكنكتبو الملف في التطبيق وكنفتحو مشاركة النظام (حفظ/طباعة/إرسال). */
-function shareInvoiceFile(o,both){
-  var p=nativePlugins(),name=invoiceName(o),html=invoiceHtml(o,both);
+function shareInvoiceFile(o,both,admin){
+  return invoiceQrSvg(o,admin).then(function(qrSvg){
+  var p=nativePlugins(),name=invoiceName(o),html=invoiceHtml(o,both,qrSvg);
   if(p.Filesystem&&p.Share){
     return p.Filesystem.writeFile({path:name,data:html,directory:"CACHE",encoding:"utf8",recursive:true})
       .then(function(r){return p.Share.share({title:"فاتورة "+(o.invoice||o.code),text:"فاتورة فراح شوب "+(o.invoice||o.code),files:[r.uri],dialogTitle:"حمّلي ولا طبعي الفاتورة"})})
@@ -1503,20 +1529,23 @@ function shareInvoiceFile(o,both){
     return navigator.share({title:"فاتورة "+(o.invoice||o.code),files:[file]});
   }
   return Promise.reject("no-share");
+  });
 }
 function downloadInvoice(id,admin){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
   if(!admin&&Number(o.status)<3){toast("الفاتورة كتكون واجدة ملي توصلك الكوموند ويتأكد التوصيل.");return}
   if(isNativeApp()||/Android|iPhone|iPad/i.test(navigator.userAgent)){
-    shareInvoiceFile(o).catch(function(e){
+    shareInvoiceFile(o,false,admin).catch(function(e){
       if(e&&e.name==="AbortError")return;
       toast("حدّثي التطبيق باش تحمّلي الفاتورة من الهاتف، ولا جرّبي من المتصفح.");
     });
     return;
   }
-  var blob=new Blob([invoiceHtml(o)],{type:"text/html;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=invoiceName(o);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  invoiceQrSvg(o,admin).then(function(qrSvg){
+    var blob=new Blob([invoiceHtml(o,false,qrSvg)],{type:"text/html;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=invoiceName(o);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  });
 }
 /* ---------- account / tracking ---------- */
 
@@ -1999,14 +2028,14 @@ function delOrder(id){
 function printInvoice(id){
   var o=S.orders.filter(function(x){return x.id===id})[0];if(!o)return;
   if(isNativeApp()||/Android|iPhone|iPad/i.test(navigator.userAgent)){
-    shareInvoiceFile(o,true).catch(function(e){
+    shareInvoiceFile(o,true,1).catch(function(e){
       if(e&&e.name==="AbortError")return;
       toast("حدّثي التطبيق باش تطبعي من الهاتف، ولا جرّبي من المتصفح.");
     });
     return;
   }
   var w=window.open("","_blank");
-  if(w){w.document.write(invoiceHtml(o,true));w.document.close();w.focus();setTimeout(function(){w.print()},400)}
+  if(w){invoiceQrSvg(o,1).then(function(qrSvg){w.document.write(invoiceHtml(o,true,qrSvg));w.document.close();w.focus();setTimeout(function(){w.print()},400)})}
   else downloadInvoice(id,1);
 }
 function aReviews(){
@@ -2239,6 +2268,7 @@ function refreshOrders(){
     var changed=false;
     list.forEach(function(x){S.orders.forEach(function(o){
       if(o.id===x.id&&(o.status!==x.status||o.invoice!==x.invoice)){o.status=x.status;o.invoice=x.invoice;changed=true}
+      if(o.id===x.id&&Number(o.status)>=3&&!o.invoiceToken&&!o._tokAsk){o._tokAsk=1;ensureInvoiceToken(o,false)}
     })});
     if(!changed)return;
     save();
