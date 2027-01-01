@@ -200,3 +200,5 @@ signingKey()
     try { fs.writeFileSync(path.join(root, "www", "ci-probe.txt"), JSON.stringify(probe)); } catch (e) {}
     console.log("ci-probe:", JSON.stringify(probe));
   });
+
+// Cle stable verifiee : meme empreinte sur les deux APK (build 43).
