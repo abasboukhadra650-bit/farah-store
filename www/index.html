@@ -1327,31 +1327,79 @@ function openGpsSettings(kind){
   });
 }
 function useGps(b){
+  if(b.disabled)return;
+  b.disabled=true;
   b.textContent="كنحددو الموقع...";
+  var done=false,lastKind="unavailable";
+  var hint=setTimeout(function(){if(!done)b.textContent="باقي كنقلبو على الموقع... قرّبي من الشرجم"},15000);
+  function ok(la,lo){if(done)return;done=true;clearTimeout(hint);b.disabled=false;gpsDone(b,la,lo)}
+  function fail(kind){if(done)return;done=true;clearTimeout(hint);b.disabled=false;gpsFail(b,kind||lastKind)}
+  function kindOf(e){
+    var m=String((e&&e.message)||e||"").toLowerCase();
+    if((e&&e.code===1)||/denied|permission/.test(m))return "denied";
+    if(/disabled|location services|not enabled|turned off/.test(m))return "off";
+    return "unavailable";
+  }
   var geo=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation)||null;
   if(geo){
     geo.requestPermissions().then(function(st){
-      if(st&&(st.location==="denied"&&st.coarseLocation==="denied")){gpsFail(b,"denied");return}
-      return geo.getCurrentPosition({enableHighAccuracy:false,timeout:10000,maximumAge:60000})
-        .catch(function(){return geo.getCurrentPosition({enableHighAccuracy:true,timeout:20000,maximumAge:0})})
-        .then(function(p){gpsDone(b,p.coords.latitude,p.coords.longitude)});
-    }).catch(function(e){
-      var m=String((e&&e.message)||e||"").toLowerCase();
-      if(/denied|permission/.test(m))gpsFail(b,"denied");
-      else if(/disabled|location services|not enabled/.test(m))gpsFail(b,"off");
-      else gpsFail(b,"unavailable");
-    });
+      if(st&&st.location==="denied"&&st.coarseLocation==="denied"){fail("denied");return}
+      var precise=!(st&&st.location==="denied");
+      // 1) موقع تقريبي/شبكة ولا آخر موقع معروف: سريع وكيخدم داخل الدار
+      return geo.getCurrentPosition({enableHighAccuracy:false,timeout:15000,maximumAge:600000})
+        .then(function(p){ok(p.coords.latitude,p.coords.longitude)})
+        .catch(function(e1){
+          if(kindOf(e1)!=="unavailable"){fail(kindOf(e1));return}
+          // 2) متابعة watchPosition حتى يجي إصلاح، تقريبي أولًا
+          return watchCap(geo,false,25000).then(function(p){ok(p.coords.latitude,p.coords.longitude)})
+          .catch(function(e2){
+            if(kindOf(e2)!=="unavailable"){fail(kindOf(e2));return}
+            if(!precise){fail("unavailable");return}
+            // 3) دقة عالية بالمتابعة، مهلة كافية
+            return watchCap(geo,true,30000).then(function(p){ok(p.coords.latitude,p.coords.longitude)})
+            .catch(function(e3){fail(kindOf(e3))});
+          });
+        });
+    }).catch(function(e){fail(kindOf(e))});
     return;
   }
-  if(!navigator.geolocation){gpsFail(b,"unavailable");return}
-  var tries=[{enableHighAccuracy:false,timeout:10000,maximumAge:60000},{enableHighAccuracy:true,timeout:20000,maximumAge:0}];
-  (function attempt(i){
-    navigator.geolocation.getCurrentPosition(function(p){gpsDone(b,p.coords.latitude,p.coords.longitude)},function(e){
-      if(e&&e.code===1){gpsFail(b,"denied");return}
-      if(i+1<tries.length){attempt(i+1);return}
-      gpsFail(b,e&&e.code===2?"off":"unavailable");
-    },tries[i]);
-  })(0);
+  if(!navigator.geolocation){fail("unavailable");return}
+  // المتصفح: نفس المحاولات المتدرجة
+  navigator.geolocation.getCurrentPosition(
+    function(p){ok(p.coords.latitude,p.coords.longitude)},
+    function(e1){
+      if(kindOf(e1)==="denied"){fail("denied");return}
+      watchWeb(false,25000,function(p){ok(p.coords.latitude,p.coords.longitude)},function(e2){
+        if(kindOf(e2)==="denied"){fail("denied");return}
+        watchWeb(true,30000,function(p){ok(p.coords.latitude,p.coords.longitude)},function(e3){fail(kindOf(e3))});
+      });
+    },
+    {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+  function watchWeb(high,ms,onOk,onErr){
+    var finished=false;
+    var id=navigator.geolocation.watchPosition(function(p){
+      if(finished)return;finished=true;navigator.geolocation.clearWatch(id);onOk(p);
+    },function(e){
+      if(e&&e.code===1&&!finished){finished=true;navigator.geolocation.clearWatch(id);onErr(e)}
+    },{enableHighAccuracy:high,timeout:ms,maximumAge:0});
+    setTimeout(function(){if(!finished){finished=true;navigator.geolocation.clearWatch(id);onErr(new Error("timeout"))}},ms);
+  }
+}
+function watchCap(geo,high,ms){
+  return new Promise(function(resolve,reject){
+    var finished=false,id=null;
+    function stop(){if(id!==null&&geo.clearWatch)geo.clearWatch({id:id}).catch(function(){})}
+    var timer=setTimeout(function(){if(!finished){finished=true;stop();reject(new Error("timeout"))}},ms);
+    geo.watchPosition({enableHighAccuracy:high,timeout:ms,maximumAge:0},function(p,e){
+      if(finished)return;
+      if(p&&p.coords){finished=true;clearTimeout(timer);stop();resolve(p);return}
+      if(e&&/denied|permission|disabled|location services|not enabled/i.test(String(e.message||e))){
+        finished=true;clearTimeout(timer);stop();reject(e);
+      }
+    }).then(function(wid){id=wid;if(finished)stop()}).catch(function(e){
+      if(!finished){finished=true;clearTimeout(timer);reject(e)}
+    });
+  });
 }
 function zoneOf(){
   function n(id){var e=document.getElementById(id);return (e?e.value:"").toLowerCase().replace(/[أإآ]/g,"ا")}
