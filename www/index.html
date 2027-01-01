@@ -27,11 +27,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--wine:#5b1220;--wine2:#7a1e2e;--wine3:#96283c;--cream:#fff9f2;--surface:#fff;--headerbg:rgba(255,249,242,.96);--adminbg:#f7ecec;--body2:#5c3a40;--pink:#fbe9ee;--pink2:#f6d3dd;--gold:#c9a24b;--gold2:#e6c87a;--ink:#2b1418;--mut:#8a6a70;--line:#f0dde1;--ok:#1d7a4f;--shadow:0 10px 30px rgba(91,18,32,.14)}
+:root{color-scheme:light;--wine:#5b1220;--wine2:#7a1e2e;--wine3:#96283c;--cream:#fff9f2;--surface:#fff;--headerbg:rgba(255,249,242,.96);--adminbg:#f7ecec;--body2:#5c3a40;--pink:#fbe9ee;--pink2:#f6d3dd;--gold:#c9a24b;--gold2:#e6c87a;--ink:#2b1418;--mut:#8a6a70;--line:#f0dde1;--ok:#1d7a4f;--shadow:0 10px 30px rgba(91,18,32,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}html,body{overflow-x:clip;max-width:100%}
 body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 button,input,select,textarea{font:inherit}
+input,select,textarea{color:var(--ink);caret-color:var(--wine3);-webkit-text-fill-color:currentColor}
+::placeholder{color:var(--mut);opacity:1;-webkit-text-fill-color:var(--mut)}
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);caret-color:var(--wine3);box-shadow:inset 0 0 0 1000px var(--surface);transition:background-color 9999s ease-in-out 0s}
 button{cursor:pointer;border:0;background:none;color:inherit}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
