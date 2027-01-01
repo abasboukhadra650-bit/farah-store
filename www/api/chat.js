@@ -27,12 +27,23 @@ module.exports = async (req, res) => {
     };
     const b = req.method === 'POST' ? body(req) : req.query || {};
     const id = /^c[a-z0-9]{16,30}$/.test(b.id) ? b.id : null;
+    if (req.method === 'POST' && b.admin && b.read) {
+      if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
+      const ids = Array.isArray(b.ids) ? b.ids.filter(x => /^c[a-z0-9]{16,30}$/.test(x)).slice(0, 30) : (id ? [id] : []);
+      for (const c of ids) {
+        const m = await read(c);
+        const last = m.filter(x => x.f === 'c').reduce((a, x) => Math.max(a, x.at || 0), 0);
+        if (last) await r.hSet('chatread', c, String(last));
+      }
+      return res.status(200).json({ ok: true });
+    }
     if (req.method === 'POST') {
       const text = String(b.text || '').trim().slice(0, 500);
       if (!id || !text) return res.status(400).json({ error: 'data' });
       if (b.admin) {
         if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
         await add(id, 'a', text);
+        await r.hSet('chatread', id, String(Date.now()));
         return res.status(200).json(await read(id));
       }
       const day = new Date().toISOString().slice(0, 10);
@@ -55,8 +66,17 @@ module.exports = async (req, res) => {
     if (id) return res.status(200).json(await read(id));
     if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
     const chats = Object.entries(await r.hGetAll('chats')).sort((a, b) => b[1] - a[1]).slice(0, 30);
+    const seen = await r.hGetAll('chatread');
     const out = [];
-    for (const [c] of chats) { const m = await read(c); if (m.length) out.push({ id: c, m }); }
+    let unread = 0;
+    for (const [c] of chats) {
+      const m = await read(c);
+      if (!m.length) continue;
+      const u = m.filter(x => x.f === 'c' && (x.at || 0) > Number(seen[c] || 0)).length;
+      unread += u;
+      out.push({ id: c, m, unread: u });
+    }
+    if (b.unread) return res.status(200).json({ unread });
     res.status(200).json(out);
   } catch (e) { res.status(500).json({ error: 'db' }); }
 };
