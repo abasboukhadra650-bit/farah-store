@@ -74,10 +74,10 @@ function jobToken() {
   return process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null;
 }
 
-async function api(token, method, url, body, raw) {
+async function api(token, method, url, body, raw, acceptOctet) {
   const headers = {
     Authorization: "Bearer " + token,
-    Accept: raw ? "application/octet-stream" : "application/vnd.github+json",
+    Accept: acceptOctet ? "application/octet-stream" : "application/vnd.github+json",
     "User-Agent": "farah-signing-key",
   };
   if (body && !raw) headers["Content-Type"] = "application/json";
@@ -103,7 +103,7 @@ async function findKeyAsset(token, repo) {
 
 async function downloadKey(token, repo, assetId, dest) {
   const res = await api(token, "GET",
-    `https://api.github.com/repos/${repo}/releases/assets/${assetId}`, null, true);
+    `https://api.github.com/repos/${repo}/releases/assets/${assetId}`, null, true, true);
   if (!res.ok) throw new Error("download key " + res.status);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length < 500) throw new Error("downloaded key too small: " + buf.length);
