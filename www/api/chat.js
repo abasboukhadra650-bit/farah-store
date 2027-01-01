@@ -1,27 +1,12 @@
-const { db, cors, isAdmin, body, mail } = require('./_lib');
-const SYSTEM = `أنت مساعد متجر "فراح شوب" (حي المصلى، القباب، إقليم خنيفرة). جاوب باختصار وبلغة الزبونة (الدارجة غالباً).
-معلومات: حوايج نساء ورجال ودراري، أحذية، ساكات وأكسسوارات. الطلب من الموقع. التوصيل للمغرب كامل، والثمن كيبان عند الطلب حسب المدينة. الدفع عند التوصيل ممكن. التبديل في 3 أيام. الهاتف +212 646-529098.
-ما تخترعش أثمنة ولا توفر السلعة ولا مواعيد. إلا ما عرفتيش، قول بلي مولات المحل غادي تجاوب هنا.`;
-const WELCOME = 'مرحبا بيك فـ فراح شوب 🌸 توصلنا برسالتك، ومولات المحل غادي تجاوبك هنا.';
-
-async function ai(history) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', signal: AbortSignal.timeout(8000),
-    headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 400, system: SYSTEM,
-      messages: history.slice(-8).map(m => ({ role: m.f === 'c' ? 'user' : 'assistant', content: m.t })).filter((m, i, a) => a.slice(0, i + 1).some(x => x.role === 'user')) })
-  });
-  if (!res.ok) throw new Error(res.status);
-  return (await res.json()).content.filter(c => c.type === 'text').map(c => c.text).join('');
-}
-
+const { db, cors, isAdmin, body, notifyOrder, getCatalog } = require('./_lib');
+const { answer } = require('./_bot');
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
   try {
     const r = await db();
     const read = async id => (await r.lRange('chat:' + id, -50, -1)).map(x => JSON.parse(x));
-    const add = async (id, f, t) => {
-      await r.rPush('chat:' + id, JSON.stringify({ f, t, at: Date.now() }));
+    const add = async (id, f, t, extra) => {
+      await r.rPush('chat:' + id, JSON.stringify({ f, t, at: Date.now(), ...(extra || {}) }));
       await r.expire('chat:' + id, 2592000);
       await r.hSet('chats', id, String(Date.now()));
     };
@@ -65,15 +50,27 @@ module.exports = async (req, res) => {
       const total = await r.incr('chatall:' + day);
       if (count > 30 || total > 300) return res.status(429).json({ error: 'limit' });
       await add(id, 'c', text);
-      if (await r.set('chatmail:' + id, '1', { NX: true, EX: 3600 }))
-        await mail('💬 رسالة جديدة فالموقع', text);
       const h = await read(id);
-      // ما يجاوبش الذكاء الاصطناعي إلا كانت مولات المحل كتهضر
+      // الروبو كيجاوب من بيانات التطبيق، إلا كانت مولات المحل كتهضر دابا
       if (!h.some(m => m.f === 'a' && Date.now() - m.at < 600000)) {
-        let answer = '';
-        if (process.env.ANTHROPIC_API_KEY) { try { answer = await ai(h); } catch (e) { console.error('ai', e.message); } }
-        if (!answer && !h.some(m => m.f === 'ai')) answer = WELCOME;
-        if (answer) await add(id, 'ai', answer);
+        const catalog = await getCatalog(r).catch(() => null);
+        if (catalog) {
+          const stock = await r.hGetAll('stock').catch(() => ({}));
+          const counts = {};
+          const orders = Object.values(await r.hGetAll('orders').catch(() => ({})))
+            .map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+          orders.forEach(o => (o.items || []).forEach(i => { counts[i.pid] = (counts[i.pid] || 0) + (Number(i.qty) || 0); }));
+          catalog.products = (catalog.products || []).map(p => ({ ...p, ordered: counts[p.id] || 0,
+            stock: stock[p.name] == null ? null : Number(stock[p.name]) }));
+          const a = answer(text, catalog, orders, h.slice(0, -1));
+          await add(id, 'ai', a.t, { pids: a.pids, sugg: a.sugg });
+          if (a.known) {
+            // تجاوب من التطبيق: ما تبقاش شارة جداد عند فاطمة
+            await r.hSet('chatread', id, String(Date.now()));
+          } else if (await r.set('chatmail:' + id, '1', { NX: true, EX: 3600 })) {
+            await notifyOrder(catalog.settings, 'رسالة جديدة في محادثة فراح شوب', [text]).catch(() => {});
+          }
+        }
       }
       return res.status(200).json(await read(id));
     }
