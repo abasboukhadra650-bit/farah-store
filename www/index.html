@@ -2828,23 +2828,39 @@ setInterval(function(){
   if(/FarahAdmin/.test(navigator.userAgent))return;
   var id=localStorage.getItem("fsChat");
   if(!id){id="c"+Array.from(crypto.getRandomValues(new Uint8Array(20)),function(n){return (n%36).toString(36)}).join("");localStorage.setItem("fsChat",id)}
-  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60" aria-label="المحادثة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg></button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:var(--surface);border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
+  document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60" aria-label="المحادثة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg><span id="chatBadge" style="display:none;position:absolute;top:-7px;inset-inline-end:-7px;min-width:21px;height:21px;line-height:21px;padding:0 5px;border-radius:999px;background:#c62828;color:#fff;font-size:12px;font-weight:900;text-align:center"></span></button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:var(--surface);border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button id="chatNotif" class="btn ghost" hidden style="padding:5px 12px;font-size:13px"></button></div><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
   var box=document.getElementById("chatBox"),log=document.getElementById("chatLog"),inp=document.getElementById("chatIn"),last="";
-  var CHATUI={da:{w:"مرحبا بيك في فراح شوب! سوليني على أي حاجة في التطبيق وغادي نجاوبك من المعلومات اللي فيه.",ph:"كتبي رسالتك...",send:"صيفطي",fail:"الرسالة ما وصلاتش."},
-   ar:{w:"مرحبًا بك في فراح شوب! اسأليني عن أي شيء في التطبيق وسأجيبك من معلوماته.",ph:"اكتبي رسالتك...",send:"أرسلي",fail:"لم تصل الرسالة."},
-   fr:{w:"Bienvenue chez Farah Shop ! Posez-moi une question sur l'application, je réponds à partir de ses informations.",ph:"Écrivez votre message...",send:"Envoyer",fail:"Le message n'est pas arrivé."},
-   en:{w:"Welcome to Farah Shop! Ask me anything about the app and I will answer from its information.",ph:"Write your message...",send:"Send",fail:"The message did not arrive."}};
+  var CHATUI={da:{w:"مرحبا بيك في فراح شوب! سوليني على أي حاجة في التطبيق وغادي نجاوبك من المعلومات اللي فيه.",ph:"كتبي رسالتك...",send:"صيفطي",fail:"الرسالة ما وصلاتش.",notif:"وصلك جواب من فراح شوب",enable:"فعّلي الإشعارات"},
+   ar:{w:"مرحبًا بك في فراح شوب! اسأليني عن أي شيء في التطبيق وسأجيبك من معلوماته.",ph:"اكتبي رسالتك...",send:"أرسلي",fail:"لم تصل الرسالة.",notif:"وصلك رد من فراح شوب",enable:"فعّلي الإشعارات"},
+   fr:{w:"Bienvenue chez Farah Shop ! Posez-moi une question sur l'application, je réponds à partir de ses informations.",ph:"Écrivez votre message...",send:"Envoyer",fail:"Le message n'est pas arrivé.",notif:"Vous avez reçu une réponse de Farah Shop",enable:"Activer les notifications"},
+   en:{w:"Welcome to Farah Shop! Ask me anything about the app and I will answer from its information.",ph:"Write your message...",send:"Send",fail:"The message did not arrive.",notif:"You received a reply from Farah Shop",enable:"Enable notifications"}};
   function cui(){return CHATUI[lang]||CHATUI.da}
   function show(m){var u=cui();box.dir=(lang==="fr"||lang==="en")?"ltr":"rtl";inp.placeholder=u.ph;document.getElementById("chatSend").textContent=u.send;
     var h=bubbles([{f:"ai",t:u.w}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
   window._chatProd=function(pid){box.hidden=true;openDetail(pid)};
-  function load(){if(!box.hidden&&!document.hidden)api("/api/chat?id="+id).then(show).catch(function(){})}
-  document.getElementById("chatBtn").onclick=function(){box.hidden=!box.hidden;show([]);load()};
+  var badge=document.getElementById("chatBadge"),notifBtn=document.getElementById("chatNotif"),unreadPrev=null;
+  function paintBadge(n){badge.textContent=n||"";badge.style.display=n?"block":"none"}
+  function markRead(){paintBadge(0);unreadPrev=0;api("/api/chat",{method:"POST",body:{id:id,clientRead:true}}).catch(function(){})}
+  function sysNotif(){try{if(window.Notification&&Notification.permission==="granted"){
+    var n=new Notification(cui().notif);n.onclick=function(){window.focus();box.hidden=false;show([]);load();markRead()}}}catch(e){}}
+  function pollUnread(){if(document.hidden||document.body.classList.contains("admin"))return;
+    api("/api/chat?id="+id+"&unread=1").then(function(d){var n=(d&&d.unread)||0;
+      if(!box.hidden){if(n)markRead();return}
+      paintBadge(n);
+      if(n&&(unreadPrev===null||n>unreadPrev)){toast(cui().notif);sysNotif()}
+      unreadPrev=n}).catch(function(){})}
+  function paintNotifBtn(){var ok=window.Notification&&Notification.permission==="default";
+    notifBtn.hidden=!ok;if(ok)notifBtn.textContent=cui().enable}
+  notifBtn.onclick=function(){if(window.Notification)Notification.requestPermission().then(paintNotifBtn).catch(function(){})};
+  function load(){if(!box.hidden&&!document.hidden)api("/api/chat?id="+id).then(function(m){show(m);if(badge.style.display!=="none")markRead()}).catch(function(){})}
+  document.getElementById("chatBtn").onclick=function(){box.hidden=!box.hidden;paintNotifBtn();show([]);load();if(box.hidden)pollUnread()};
   function send(){var v=inp.value.trim();if(!v)return;inp.value="";
     api("/api/chat",{method:"POST",body:{id:id,text:v,lang:lang}}).then(show).catch(function(){inp.value=v;toast(cui().fail)})}
   document.getElementById("chatSend").onclick=send;
   inp.onkeydown=function(e){if(e.key==="Enter")send()};
   setInterval(load,8000);
+  pollUnread();setInterval(pollUnread,20000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)pollUnread()});
 })();
 </script>
 </body>

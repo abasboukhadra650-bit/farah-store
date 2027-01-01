@@ -22,6 +22,7 @@ module.exports = async (req, res) => {
         deleted += await r.del('chat:' + c);
         await r.hDel('chats', c);
         await r.hDel('chatread', c);
+        await r.hDel('chatcread', c);
         await r.del('chatmail:' + c);
       }
       return res.status(200).json({ ok: true, deleted });
@@ -35,6 +36,13 @@ module.exports = async (req, res) => {
         if (last) await r.hSet('chatread', c, String(last));
       }
       return res.status(200).json({ ok: true });
+    }
+    if (req.method === 'POST' && b.clientRead) {
+      if (!id) return res.status(400).json({ error: 'data' });
+      const m = await read(id);
+      const last = m.filter(x => x.f === 'a').reduce((a, x) => Math.max(a, x.at || 0), 0);
+      if (last) await r.hSet('chatcread', id, String(last));
+      return res.status(200).json({ ok: true, unread: 0 });
     }
     if (req.method === 'POST') {
       const text = String(b.text || '').trim().slice(0, 500);
@@ -74,6 +82,12 @@ module.exports = async (req, res) => {
         }
       }
       return res.status(200).json(await read(id));
+    }
+    if (id && b.unread) {
+      const m = await read(id);
+      const seen = Number(await r.hGet('chatcread', id) || 0);
+      const unread = m.filter(x => x.f === 'a' && (x.at || 0) > seen).length;
+      return res.status(200).json({ unread });
     }
     if (id) return res.status(200).json(await read(id));
     if (!isAdmin(req)) return res.status(401).json({ error: 'code' });
