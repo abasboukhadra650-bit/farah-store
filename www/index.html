@@ -2718,9 +2718,9 @@ function delDebt(id){
 function bubbles(m,admin){
   return m.map(function(x){var mine=admin?x.f!=="c":x.f==="c";
     var extra="";
-    if(!admin&&x.pids&&x.pids.length)extra+='<div style="margin:4px 0;text-align:right">'+x.pids.map(function(pid){var p=prod(pid);return p?'<button class="mini goldb" style="margin:2px" onclick="window._chatProd(\''+pid+'\')">'+esc(p.name)+(p.price!=null?" · "+p.price+" درهم":"")+"</button>":""}).join("")+"</div>";
-    if(!admin&&x.sugg&&x.sugg.length)extra+='<div style="margin:4px 0;text-align:right">'+x.sugg.map(function(q){return '<button class="mini" style="margin:2px" onclick="window._chatAsk(this.textContent)">'+esc(q)+"</button>"}).join("")+"</div>";
-    return '<div style="margin:6px 0;text-align:'+(mine?"left":"right")+'"><span style="display:inline-block;max-width:85%;padding:7px 11px;border-radius:14px;white-space:pre-wrap;background:'+(mine?"var(--pink)":"#eee")+';color:#222">'+esc(x.t)+"</span></div>"+extra}).join("");
+    if(!admin&&x.pids&&x.pids.length)extra+='<div style="margin:4px 0;text-align:start">'+x.pids.map(function(pid){var p=prod(pid);return p?'<button class="mini goldb" style="margin:2px" onclick="window._chatProd(\''+pid+'\')">'+esc(p.name)+(p.price!=null?" · "+p.price+" درهم":"")+"</button>":""}).join("")+"</div>";
+    var ltr=(lang==="fr"||lang==="en");
+    return '<div style="margin:6px 0;text-align:'+(mine?(ltr?"right":"left"):(ltr?"left":"right"))+'"><span style="display:inline-block;max-width:85%;padding:7px 11px;border-radius:14px;white-space:pre-wrap;text-align:start;'+(mine?"background:#7a1e2e;color:#fff":"background:var(--surface);color:var(--ink);border:1px solid var(--line)")+'">'+esc(x.t)+"</span></div>"+extra}).join("");
 }
 function aChat(){
   var box=document.getElementById("aBody");
@@ -2782,13 +2782,18 @@ setInterval(function(){
   if(!id){id="c"+Array.from(crypto.getRandomValues(new Uint8Array(20)),function(n){return (n%36).toString(36)}).join("");localStorage.setItem("fsChat",id)}
   document.body.insertAdjacentHTML("beforeend",'<style>body.admin #chatBtn,body.admin #chatBox{display:none!important}</style><button id="chatBtn" class="btn" style="position:fixed;bottom:84px;left:12px;z-index:60" aria-label="المحادثة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg></button><div id="chatBox" hidden style="position:fixed;bottom:140px;left:12px;right:12px;max-width:360px;z-index:60;background:var(--surface);border:1px solid var(--pink2);border-radius:16px;padding:10px;box-shadow:0 8px 30px #0003"><div id="chatLog" style="height:260px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="500" style="flex:1;min-width:0" placeholder="كتبي رسالتك..."><button class="btn" id="chatSend">صيفطي</button></div></div>');
   var box=document.getElementById("chatBox"),log=document.getElementById("chatLog"),inp=document.getElementById("chatIn"),last="";
-  function show(m){var h=bubbles([{f:"ai",t:"مرحبا بيك في فراح شوب! سوليني على منتوج، التوصيل، ولا الدفع، وغادي نجاوبك من التطبيق.",sugg:["شنو المنتوجات اللي عندكم؟","بشحال التوصيل؟","كيفاش نخلّص؟","فين كاين المحل؟"]}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
+  var CHATUI={da:{w:"مرحبا بيك في فراح شوب! سوليني على أي حاجة في التطبيق وغادي نجاوبك من المعلومات اللي فيه.",ph:"كتبي رسالتك...",send:"صيفطي",fail:"الرسالة ما وصلاتش."},
+   ar:{w:"مرحبًا بك في فراح شوب! اسأليني عن أي شيء في التطبيق وسأجيبك من معلوماته.",ph:"اكتبي رسالتك...",send:"أرسلي",fail:"لم تصل الرسالة."},
+   fr:{w:"Bienvenue chez Farah Shop ! Posez-moi une question sur l'application, je réponds à partir de ses informations.",ph:"Écrivez votre message...",send:"Envoyer",fail:"Le message n'est pas arrivé."},
+   en:{w:"Welcome to Farah Shop! Ask me anything about the app and I will answer from its information.",ph:"Write your message...",send:"Send",fail:"The message did not arrive."}};
+  function cui(){return CHATUI[lang]||CHATUI.da}
+  function show(m){var u=cui();box.dir=(lang==="fr"||lang==="en")?"ltr":"rtl";inp.placeholder=u.ph;document.getElementById("chatSend").textContent=u.send;
+    var h=bubbles([{f:"ai",t:u.w}].concat(m));if(h!==last){last=h;log.innerHTML=h;log.scrollTop=log.scrollHeight}}
   window._chatProd=function(pid){box.hidden=true;openDetail(pid)};
-  window._chatAsk=function(q){inp.value=q;send()};
   function load(){if(!box.hidden&&!document.hidden)api("/api/chat?id="+id).then(show).catch(function(){})}
   document.getElementById("chatBtn").onclick=function(){box.hidden=!box.hidden;show([]);load()};
   function send(){var v=inp.value.trim();if(!v)return;inp.value="";
-    api("/api/chat",{method:"POST",body:{id:id,text:v}}).then(show).catch(function(){inp.value=v;toast("الرسالة ما وصلاتش.")})}
+    api("/api/chat",{method:"POST",body:{id:id,text:v,lang:lang}}).then(show).catch(function(){inp.value=v;toast(cui().fail)})}
   document.getElementById("chatSend").onclick=send;
   inp.onkeydown=function(e){if(e.key==="Enter")send()};
   setInterval(load,8000);

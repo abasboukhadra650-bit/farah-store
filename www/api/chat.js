@@ -62,7 +62,8 @@ module.exports = async (req, res) => {
           orders.forEach(o => (o.items || []).forEach(i => { counts[i.pid] = (counts[i.pid] || 0) + (Number(i.qty) || 0); }));
           catalog.products = (catalog.products || []).map(p => ({ ...p, ordered: counts[p.id] || 0,
             stock: stock[p.name] == null ? null : Number(stock[p.name]) }));
-          const a = answer(text, catalog, orders, h.slice(0, -1));
+          const a = answer(text, catalog, orders, h.slice(0, -1),
+            ['da', 'ar', 'fr', 'en'].includes(b.lang) ? b.lang : undefined);
           await add(id, 'ai', a.t, { pids: a.pids, sugg: a.sugg });
           if (a.known) {
             // تجاوب من التطبيق: ما تبقاش شارة جداد عند فاطمة
