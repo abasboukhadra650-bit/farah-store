@@ -1729,14 +1729,14 @@ function syncOrders(){
 function exitAdmin(){document.body.classList.remove("admin");renderHome();showPage("home")}
 function renderAdmin(){
   var _main=[["orders","الطلبات"],["products","المنتوجات"],["stats","نظرة عامة"],["settings","الإعدادات"]];
-  var _more=[["cats","الأقسام"],["stock","المخزون"],["customers","الزبونات"],["reviews","الآراء"],["visitors","الزوار"],["chat","المحادثة"]];
+  var _more=[["cats","الأقسام"],["stock","المخزون"],["debts","الدين"],["customers","الزبونات"],["reviews","الآراء"],["visitors","الزوار"],["chat","المحادثة"]];
   var _showMore=_more.some(function(x){return x[0]===aTab})||window._aMore;
   var tabs=_main.concat(_showMore?_more.concat([["less","أقل"]]):[["more","المزيد"]]);
   var h='<div class="abar"><div class="wrap"><img src="assets/logo.jpg" alt=""><div style="flex:1"><h2>أدمين فاطمة</h2><small>فراح شوب — القباب</small></div>'+
    '<button class="mini goldb" onclick="exitAdmin()">المتجر</button><button class="mini" onclick="adminLogout()">خروج</button></div></div>'+
    '<div class="wrap"><nav class="atabs">'+tabs.map(function(x){return '<button class="atab'+(aTab===x[0]?" on":"")+'" onclick="'+(x[0]==="more"||x[0]==="less"?"window._aMore="+(x[0]==="more")+";renderAdmin()":"aTab='"+x[0]+"';renderAdmin()")+'">'+x[1]+"</button>"}).join("")+"</nav><div id=\"aBody\" style=\"padding-bottom:40px\"></div></div>";
   document.getElementById("adminView").innerHTML=h;
-  ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,customers:aCustomers,stock:aStock,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
+  ({stats:aStats,products:aProducts,cats:aCats,orders:aOrders,reviews:aReviews,visitors:aVisitors,customers:aCustomers,stock:aStock,debts:aDebts,chat:aChat,settings:aSettings}[aTab]||aStats)();if(aTab==="stats")salesChart();associateLabels();
 }
 function aStats(){
   var sales=S.orders.reduce(function(a,o){return a+o.total},0);
@@ -1752,7 +1752,9 @@ function aStats(){
    '<div class="apanel"><h3>الأكثر مبيعًا</h3><p style="font-weight:800">'+(best?esc(best)+" — "+sold[best]+" مرة":"باقي ما كاين حتى بيع.")+"</p></div>"+
    '<div class="apanel"><h3>آخر الطلبات</h3>'+(S.orders.length?S.orders.slice(-5).reverse().map(function(o){
      return '<div class="arow"><div class="grow"><h4>'+o.code+" — "+esc(o.name)+'</h4><div class="meta">'+esc(o.city)+" · "+o.total+" درهم · "+t("st"+o.status)+"</div></div></div>"}).join(""):'<p style="font-weight:700;color:var(--mut)">باقي ما كاين حتى طلب.</p>')+"</div>"+
+   '<div id="lowStockBox"></div>'+
    '<button class="btn gold full" onclick="aTab=\'products\';renderAdmin();openProductForm()">+ زيدي منتوج</button>';
+  lowStockAlert();
 }
 function stat(v,l){return '<div class="stat"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>"}
 function aProducts(){
@@ -1842,6 +1844,7 @@ function aOrders(){
      '<button class="mini goldb" onclick="downloadInvoice(\''+o.id+'\')">الفاتورة</button>'+
      '<button class="mini" onclick="printInvoice(\''+o.id+'\')">طبعي</button>'+
      '<a class="mini" style="display:inline-flex;align-items:center" href="https://wa.me/'+o.phone.replace(/\D/g,"").replace(/^0/,"212")+'" target="_blank" rel="noopener">واتساب الزبونة</a>'+
+     invoiceWaBtn(o)+
      '<button class="mini danger" onclick="delOrderAsk(\''+o.id+'\')">مسحي الطلب</button></div></div>'}).join("")
    :'<p style="font-weight:700;color:var(--mut)">باقي ما كاين حتى طلب.</p>')+"</div>";
 }
@@ -2105,12 +2108,122 @@ function aStock(){
     var list=S.products.map(function(p){return {n:p.name,q:st[p.name]}});
     list.sort(function(a,b){return (a.q==null?1e9:+a.q)-(b.q==null?1e9:+b.q)});
     var low=list.filter(function(x){return x.q!=null&&x.q<=3}).length;
-    box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>المخزون — '+low+' قربو يساليو</h3>'+list.map(function(x){
+    var out=list.filter(function(x){return x.q!=null&&x.q<=0}).length;
+    box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>المخزون</h3>'+(low?'<p style="font-weight:900;color:#c0182f;line-height:1.9">تنبيه: '+out+' سالاو و'+(low-out)+' قربو يساليو (3 أو أقل). المخزون كينقص بوحدو ملي يوصل طلب.</p>':'<p style="font-weight:700;color:var(--mut);line-height:1.9">المخزون كينقص بوحدو ملي يوصل طلب. اللي قرب يسالي غادي يبان هنا بالأحمر.</p>')+list.map(function(x){
       return '<div style="display:flex;gap:8px;align-items:center;padding:4px 0'+(x.q!=null&&x.q<=3?";color:#c0182f;font-weight:800":"")+'"><span style="flex:1">'+esc(x.n)+(x.q!=null&&x.q<=3?" — كوموندي":"")+'</span><input type="number" min="0" style="width:70px" data-n="'+esc(x.n)+'" value="'+(x.q!=null?+x.q:"")+'"></div>'}).join("")+"</div>";
     box.querySelectorAll("input").forEach(function(i){i.onchange=function(){
       adminApi("/api/stock",{method:"POST",body:{name:i.dataset.n,qty:i.value}}).then(show).catch(toast)}});
   }
   adminApi("/api/stock").then(show).catch(function(e){box.textContent=e});
+}
+
+/* ---------- دفتر الدين + فاتورة واتساب + تنبيه المخزون (أدمين بوحدو) ---------- */
+function waNum(phone){
+  var d=String(phone||"").replace(/\D/g,"");
+  if(d.indexOf("00")===0)d=d.slice(2);
+  if(d.indexOf("0")===0)d="212"+d.slice(1);
+  else if(d.length===9&&/^[67]/.test(d))d="212"+d;
+  return d.length>=11?d:"";
+}
+function invoiceWaBtn(o){
+  var num=waNum(o.phone);
+  if(!num)return '<span class="mini" style="display:inline-flex;align-items:center;color:var(--mut)">الفاتورة واتساب: ما كاينش رقم</span>';
+  var lines=["مرحبًا "+o.name+"، هادي فاتورة طلبك من فراح شوب.","رقم الطلب: "+o.code+(o.invoice?" · الفاتورة: "+o.invoice:""),""];
+  o.items.forEach(function(it){lines.push("- "+it.name+(it.color?" — "+it.color:"")+(it.size?" — "+it.size:"")+" × "+it.qty+(it.price!=null?" = "+(it.price*it.qty)+" درهم":""))});
+  lines.push("");
+  if(o.subtotal!=null)lines.push("المجموع قبل التوصيل: "+o.subtotal+" درهم");
+  if(o.discount)lines.push("التخفيض: -"+o.discount+" درهم");
+  lines.push("التوصيل: "+(o.delivery?o.delivery+" درهم":"مجاني"));
+  lines.push("المجموع كامل: "+o.total+" درهم");
+  lines.push("الدفع: "+({cod:"كاش عند التوصيل",before:"قبل التوصيل",bank:"تحويل بنكي"}[o.pay]||"كاش عند التوصيل"));
+  lines.push("شكرًا على ثقتك في فراح شوب.");
+  return '<a class="mini goldb" style="display:inline-flex;align-items:center" href="https://wa.me/'+num+'?text='+encodeURIComponent(lines.join("\n"))+'" target="_blank" rel="noopener">صيفطي الفاتورة واتساب</a>';
+}
+function lowStockAlert(){
+  adminApi("/api/stock").then(function(st){
+    var box=document.getElementById("lowStockBox");if(!box||aTab!=="stats")return;
+    var low=S.products.map(function(p){return {n:p.name,q:st[p.name]}}).filter(function(x){return x.q!=null&&x.q<=3});
+    if(!low.length){box.innerHTML="";return}
+    low.sort(function(a,b){return a.q-b.q});
+    box.innerHTML='<div class="apanel"><h3>تنبيه المخزون</h3>'+low.slice(0,8).map(function(x){
+      return '<div style="display:flex;gap:8px;padding:4px 0;font-weight:800;color:#c0182f"><span style="flex:1">'+esc(x.n)+'</span><span>'+(+x.q<=0?"سالى":"باقي "+x.q)+'</span></div>'}).join("")+
+      (low.length>8?'<p style="font-weight:700;color:var(--mut)">و'+(low.length-8)+' آخرين…</p>':"")+
+      '<button class="mini goldb" style="margin-top:8px" onclick="aTab=\'stock\';window._aMore=true;renderAdmin()">شوفي المخزون</button></div>';
+  }).catch(function(){});
+}
+var _debts=[];
+function debtLeft(d){return Math.round((d.amount-(d.paid||0))*100)/100}
+function aDebts(){
+  var box=document.getElementById("aBody");
+  box.innerHTML='<div class="apanel" style="margin-top:12px"><h3>دفتر الدين</h3><p style="font-weight:700;color:var(--mut)">كنجيبو الديون…</p></div>';
+  adminApi("/api/debts").then(function(list){
+    if(aTab!=="debts")return;
+    _debts=list;
+    var open=list.filter(function(d){return debtLeft(d)>0});
+    var total=open.reduce(function(a,d){return a+debtLeft(d)},0);
+    var today=new Date().toISOString().slice(0,10);
+    box.innerHTML=
+     '<div class="apanel" style="margin-top:12px"><h3>دفتر الدين</h3>'+
+     '<div class="stats"><div class="stat"><div class="v">'+total+' درهم</div><div class="l">مجموع اللي باقي</div></div>'+
+     '<div class="stat"><div class="v">'+open.length+'</div><div class="l">ديون باقية</div></div></div>'+
+     '<h3 style="margin-top:14px">زيدي دين</h3>'+
+     '<div class="fld"><label>اسم الزبونة *</label><input id="dbName" autocomplete="off"></div>'+
+     '<div class="fld"><label>رقم الواتساب (اختياري، للتذكير)</label><input id="dbPhone" type="tel" inputmode="tel" placeholder="06…"></div>'+
+     '<div class="fld"><label>المبلغ بالدرهم *</label><input id="dbAmount" type="number" min="0" step="any" inputmode="decimal"></div>'+
+     '<div class="fld"><label>السبب / المنتوج</label><input id="dbNote" autocomplete="off"></div>'+
+     '<div class="fld"><label>التاريخ</label><input id="dbDate" type="date" value="'+today+'"></div>'+
+     '<button class="btn gold full" onclick="addDebt()">زيدي الدين</button></div>'+
+     '<div class="apanel"><h3>الديون ('+list.length+')</h3>'+
+     (list.length?list.map(function(d){
+       var left=debtLeft(d),num=waNum(d.phone);
+       var remind=num&&left>0?'<a class="mini goldb" style="display:inline-flex;align-items:center" href="https://wa.me/'+num+'?text='+encodeURIComponent("مرحبًا "+d.name+"، كنذكّرك بلطف بالباقي ديالك عند فراح شوب: "+left+" درهم"+(d.note?" ("+d.note+")":"")+". ملي تكوني واجدة مرحبا بيك في المحل. شكرًا.")+'" target="_blank" rel="noopener">تذكير واتساب</a>':
+         (left>0?'<span class="mini" style="display:inline-flex;align-items:center;color:var(--mut)">التذكير: ما كاينش رقم</span>':"");
+       return '<div style="border-bottom:1px solid var(--line);padding:12px 0"><b>'+esc(d.name)+'</b>'+
+        '<div class="meta" style="color:var(--mut);font-weight:700;font-size:13px;line-height:1.9">'+
+        (d.note?esc(d.note)+" · ":"")+esc(d.date)+(d.phone?" · "+esc(d.phone):"")+"<br>"+
+        "الدين: "+d.amount+" درهم"+(d.paid?" · خلّصات: "+d.paid+" درهم":"")+" · "+
+        (left>0?'<b style="color:#c0182f">باقي: '+left+' درهم</b>':'<b style="color:var(--ok)">خلّصات كامل</b>')+"</div>"+
+        '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">'+
+        (left>0?'<button class="mini goldb" onclick="payDebtAsk(\''+d.id+'\')">خلّصات</button>':"")+remind+
+        '<button class="mini danger" onclick="delDebtAsk(\''+d.id+'\')">مسحي</button></div></div>'}).join("")
+      :'<p style="font-weight:700;color:var(--mut)">باقي ما كاين حتى دين مسجل.</p>')+"</div>";
+    associateLabels();
+  }).catch(function(e){box.innerHTML='<div class="apanel" style="margin-top:12px">'+esc(e)+'</div>'});
+}
+function addDebt(){
+  var name=document.getElementById("dbName").value.trim();
+  var amount=Number(document.getElementById("dbAmount").value);
+  if(!name||!(amount>0)){toast("عمّري الاسم والمبلغ.");return}
+  adminApi("/api/debts",{method:"POST",body:{name:name,phone:document.getElementById("dbPhone").value.trim(),
+    amount:amount,note:document.getElementById("dbNote").value.trim(),date:document.getElementById("dbDate").value}})
+   .then(function(){toast("تزاد الدين.");aDebts()}).catch(function(e){toast(e)});
+}
+function payDebtAsk(id){
+  var d=_debts.filter(function(x){return x.id===id})[0];if(!d)return;
+  var left=debtLeft(d);
+  openSheet(sheetHead("خلاص الدين")+
+   '<p style="font-weight:800;line-height:1.9">'+esc(d.name)+" — باقي عليها "+left+' درهم.<br>شحال خلّصات دابا؟</p>'+
+   '<div class="fld"><label>المبلغ المدفوع بالدرهم</label><input id="dbPay" type="number" min="0" step="any" inputmode="decimal" value="'+left+'"></div>'+
+   '<button class="btn full" onclick="payDebt(\''+id+'\')">سجّلي الخلاص</button>'+
+   '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا، من بعد</button>');
+}
+function payDebt(id){
+  var v=Number(document.getElementById("dbPay").value);
+  if(!(v>0)){toast("دخّلي مبلغ صحيح.");return}
+  adminApi("/api/debts",{method:"PATCH",body:{id:id,pay:v}}).then(function(r){
+    closeSheet();toast(r.left>0?"تسجل الخلاص، باقي "+r.left+" درهم.":"خلّصات كامل، صافي.");aDebts();
+  }).catch(function(e){toast(e==="مشكل فالسيرفر (400)"?"المبلغ أكبر من الباقي.":e)});
+}
+function delDebtAsk(id){
+  var d=_debts.filter(function(x){return x.id===id})[0];if(!d)return;
+  openSheet(sheetHead("مسح دين")+'<p style="font-weight:800;line-height:1.9">متأكدة تمسحي دين '+esc(d.name)+" (باقي "+debtLeft(d)+' درهم)؟<br>المسح نهائي، الدين ما غاديش يرجع.</p>'+
+   '<button class="btn full" style="background:#b3261e;color:#fff" onclick="delDebt(\''+id+'\')">إيه، مسحي</button>'+
+   '<button class="btn ghost full" style="margin-top:9px" onclick="closeSheet()">لا، خليه</button>');
+}
+function delDebt(id){
+  adminApi("/api/debts",{method:"DELETE",body:{id:id,confirm:true}}).then(function(){
+    closeSheet();toast("تمسح الدين.");aDebts();
+  }).catch(function(e){toast(e)});
 }
 /* ---------- المحادثة ---------- */
 function bubbles(m,admin){
