@@ -454,7 +454,7 @@ html.dark .missbar{background:#38301c;color:#eed18c}
 <div class="topbar" id="topbar"></div>
 <header class="site"><div class="wrap">
   <div class="hrow">
-    <a class="logo" href="#" onclick="onLogoTap(event)"><img src="assets/logo.jpg" alt="Farah Shop"><span class="nm"><b>فراح شوب</b><span>FARAH SHOP</span></span></a>
+    <a class="logo" href="#" onclick="onLogoTap(event)"><img src="assets/logo.jpg" alt="Farah Shop"><span class="nm"><b id="brandName">فراح شوب</b><span id="brandSub">FARAH SHOP</span></span></a>
     <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInp" type="search" oninput="onSearch(this.value)"></label>
     <select class="langsel" id="langSel" onchange="setLang(this.value)" aria-label="Language">
       <option value="da">دارجة</option><option value="ar">عربية</option><option value="fr">FR</option><option value="en">EN</option>
@@ -511,7 +511,7 @@ html.dark .missbar{background:#38301c;color:#eed18c}
 
 <footer class="site"><div class="wrap">
 
-  <div class="fl">فراح شوب</div>
+  <div class="fl" id="footName">فراح شوب</div>
   <p id="footAddr"></p>
   <p id="footHours"></p>
 </div></footer>
@@ -795,7 +795,10 @@ function renderBanner(){
     '</div><div class="dots" id="carDots">'+slides.map(function(_,i){return '<i class="'+(i===0?"on":"")+'"></i>'}).join("")+"</div>";
 }
 function carDots(el){var i=Math.round(el.scrollLeft/(el.clientWidth*0.88));var d=document.getElementById("carDots");if(d)Array.prototype.forEach.call(d.children,function(x,j){x.classList.toggle("on",j===Math.abs(i))})}
+function shopName(){return (lang==="fr"||lang==="en")?"Farah Shop":"فراح شوب"}
+function renderBrand(){var bn=document.getElementById("brandName"),bs=document.getElementById("brandSub"),fn=document.getElementById("footName");if(bn)bn.textContent=shopName();if(bs)bs.textContent=(lang==="fr"||lang==="en")?"EL KBABE":"FARAH SHOP";if(fn)fn.textContent=shopName();document.title=lang==="fr"?"Farah Shop | Vêtements femmes et sacs à El Kbabe":lang==="en"?"Farah Shop | Women's clothing and bags in El Kbabe":"فراح شوب | حوايج نساء وسيكان في القباب"}
 function renderHome(){
+  renderBrand();
   renderTopbar();
   document.getElementById("searchInp").placeholder=t("search");
   document.getElementById("heroKick").textContent=t("heroKick");
@@ -1516,7 +1519,7 @@ function stepsHtml(st){
   return '<div class="steps">'+[0,1,2,3].map(function(i){return '<div class="step'+(i<=st?" done":"")+'">'+t("st"+i)+"</div>"}).join("")+"</div>";
 }
 function invoiceUrl(o){
-  return "https://farah-shop-www.vercel.app/api/facture?id="+encodeURIComponent(o.id)+"&t="+encodeURIComponent(o.invoiceToken||"");
+  return "https://farah-shop-www.vercel.app/api/facture?id="+encodeURIComponent(o.id)+"&t="+encodeURIComponent(o.invoiceToken||"")+"&lang="+encodeURIComponent(lang);
 }
 var _qrCache={};
 function ensureInvoiceToken(o,admin){
@@ -1542,7 +1545,7 @@ function invoiceQrSvg(o,admin){
 function ticket(o,book,qrSvg){
   var rows=o.items.map(function(it){return "<tr><td>"+it.qty+"× "+esc(it.name)+" "+esc([it.size,it.color].filter(Boolean).join(" · "))+"</td><td>"+(it.price!=null?it.price*it.qty:"—")+"</td></tr>"}).join("");
   var qr=qrSvg?'<hr><div class="qr">'+qrSvg+'</div><div>سكاني هاد الكود بالهاتف باش تفتح الفاتورة<br><b>'+esc(o.code)+"</b></div>":"";
-  return '<div class="tk"><b>فراح شوب — Farah Shop</b><br>'+(book?"نسخة دفتر المبيعات":"حي المصلى، القباب<br>+212 646-529098")+
+  return '<div class="tk"><b>'+shopName()+'</b><br>'+(book?"نسخة دفتر المبيعات":"حي المصلى، القباب<br>+212 646-529098")+
     "<hr>"+esc(o.invoice||o.code)+" · "+o.code+"<br>"+new Date(o.at).toLocaleString("fr-MA")+"<br>"+esc(o.name)+" · "+esc(o.phone)+
     (book?"":"<br>"+esc(o.city)+" — "+esc(o.addr))+"<hr><table>"+rows+"</table><hr>"+
     (book?"":"المنتوجات: "+o.subtotal+" DH<br>"+(o.discount?"تخفيض الكود: −"+o.discount+" DH<br>":"")+"التوصيل: "+o.delivery+" DH<br>")+"<b>المجموع: "+o.total+" DH</b>"+qr+(book?"":"<br>شكرًا على ثقتك")+"</div>";
@@ -1557,7 +1560,7 @@ function isNativeApp(){return /FarahAdmin|FarahClient/.test(navigator.userAgent)
 /* الفاتورة PDF: كنرسموها في canvas (العربية كتتشكل مزيان) وكنحطو الصورة
    داخل PDF، باش تفتح في أي هاتف، ماشي HTML بلا عارض. */
 function invoiceLines(o,book){
-  var L=[{t:"فراح شوب — Farah Shop",b:1,s:30}];
+  var L=[{t:shopName(),b:1,s:30}];
   if(book)L.push({t:"نسخة دفتر المبيعات",s:24});
   else{L.push({t:"حي المصلى، القباب",s:24});L.push({t:"+212 646-529098",s:24})}
   L.push({hr:1});
