@@ -43,10 +43,15 @@ const expand = toks => {
     if (vs.some(v => toks.includes(norm(v)))) { out.add(norm(k)); vs.forEach(v => out.add(norm(v))); }
   return [...out];
 };
+// كلمات عامة على المحل/التطبيق: ما تطلقش بحث منتوجات بوحدها وما تحسبش
+// صلة بمنتوج غير حيت سميتو فيها «المحل» بحال «سيكان في المحل».
+const GENERIC = new Set(('محل متجر بوتيك تطبيق فراح شوب magasin boutique shop store application app ' +
+  'شكون مول مولات صاحب صاحبه ديالمن لمن').split(' ').map(norm));
 const STOP = new Set(('واش كاين كاينه عندكم عندك بغيت بغينا نشري الثمن ثمن بشحال شحال مقاس مقاسات لون الوان متوفر متوفره موجود موجوده هي هو هما انا نتي نتوما ' +
   'في ف من على ديال هاد هادي هادا شنو اشنو كيفاش امتى وقتاش فين علاش لو سمحت عفاك مرحبا السلام عليكم اهلا لي اللي ' +
   'est ce que vous avez je veux prix combien taille couleur disponible bonjour salut merci pour les des une un dans avec quel quelle quels quelles ' +
   'the a an is are do you have i want price how much size color colour available hello please for in of').split(' ').map(norm));
+GENERIC.forEach(w => STOP.add(w));
 
 const CATNAMES = {
   da: { women: 'نساء', men: 'رجال', kids: 'دراري', shoes: 'أحذية', accessories: 'أكسسوارات', underwear: 'ملابس داخلية' },
@@ -110,6 +115,39 @@ function answer(text, catalog, orders, history, lang) {
     pids: [], sugg: [], known: false
   });
   const line = (p, withCat) => prodLine(p, withCat ? catName(p.cat) : '', L, cur);
+
+  // صاحبة المحل: قبل أي بحث في المنتوجات، باش «شكون مول المحال» ما تجيبش
+  // منتوجات سميتها فيها «المحل».
+  const shopWord = has('محل', 'متجر', 'بوتيك', 'فراح', 'magasin', 'boutique', 'shop', 'store');
+  if (has('proprietaire', 'propriétaire', 'owner', 'who owns', 'a qui appartient', 'à qui appartient') ||
+      (shopWord && has('شكون', 'مول', 'مولات', 'صاحب', 'صاحبه', 'ديال من', 'ديالمن', 'لمن', 'سميت', 'اسم')) ||
+      has('شكون فاطمه', 'من هي فاطمه', 'qui est fatima', 'who is fatima')) {
+    let t = L('مولات المحل هي فاطمة، صاحبة فراح شوب في القباب. المحل في ' + SHOP.addr.da + '، وكيفتح ' + SHOP.hours.da + '.',
+      'صاحبة المحل هي فاطمة، صاحبة فراح شوب في القباب. المحل في ' + SHOP.addr.ar + '، ويفتح ' + SHOP.hours.ar + '.',
+      'La propriétaire est Fatima, de Farah Shop à El Kbabe. La boutique est à ' + SHOP.addr.fr + ', ouverte ' + SHOP.hours.fr + '.',
+      'The owner is Fatima, of Farah Shop in El Kbabe. The shop is at ' + SHOP.addr.en + ', open ' + SHOP.hours.en + '.');
+    if (has('توصيل', 'livraison', 'delivery')) {
+      const d = Array.isArray(settings.delivery) && settings.delivery.length ? settings.delivery : [30, 50, 70, 100];
+      t += L(' والتوصيل على حساب البعد: ' + d.join(' / ') + ' درهم، ومجاني فوق 500 درهم مع 3 منتوجات أو أكثر.',
+        ' والتوصيل حسب البعد: ' + d.join(' / ') + ' درهم، ومجاني فوق 500 درهم مع 3 منتجات أو أكثر.',
+        ' Livraison selon la distance : ' + d.join(' / ') + ' DH, gratuite au-delà de 500 DH avec 3 articles ou plus.',
+        ' Delivery by distance: ' + d.join(' / ') + ' MAD, free over 500 MAD with 3+ items.');
+    }
+    return ok(t);
+  }
+  // سؤال عام على المحل/التطبيق: جواب من معلومات التطبيق، ماشي لائحة منتوجات
+  if ((shopWord || has('تطبيق', 'application', 'app')) &&
+      has('شنو', 'معلومات', 'على', 'عرف', 'تقديم', 'quoi', 'about', 'presentation', 'présentation') &&
+      !has('عندكم', 'منتوج', 'منتجات', 'produits', 'products')) {
+    return ok(L('فراح شوب محل فاطمة في القباب: ' + SHOP.addr.da + '، كيفتح ' + SHOP.hours.da +
+        '. في التطبيق تلقاي المنتوجات والأثمنة والتوصيل للمغرب كامل، وتقدري تطلبي وتتبعي طلبك.',
+      'فراح شوب محل فاطمة في القباب: ' + SHOP.addr.ar + '، يفتح ' + SHOP.hours.ar +
+        '. في التطبيق تجدين المنتجات والأثمنة والتوصيل لكل المغرب، ويمكنك الطلب وتتبع طلبك.',
+      'Farah Shop est la boutique de Fatima à El Kbabe : ' + SHOP.addr.fr + ', ouverte ' + SHOP.hours.fr +
+        ". Dans l'application : produits, prix, livraison partout au Maroc, commande et suivi.",
+      'Farah Shop is Fatima\'s shop in El Kbabe: ' + SHOP.addr.en + ', open ' + SHOP.hours.en +
+        '. In the app: products, prices, delivery all over Morocco, ordering and tracking.'));
+  }
 
   // تتبع الطلب
   const codeM = String(text).toUpperCase().match(/FS[-\s]?(\d{4,8})/);
@@ -266,8 +304,9 @@ function answer(text, catalog, orders, history, lang) {
   }
 
   // الأقسام / شنو عندكم / شحال من منتوج
-  const catHit = Object.keys(CATNAMES.da).find(id => expand(toks).includes(norm(CATNAMES.da[id])) || toks.includes(id) ||
-    Object.values(CATNAMES).some(m => expand(toks).includes(norm(m[id]))));
+  const expandedStems = expand(toks.map(stem)).map(stem);
+  const catHit = Object.keys(CATNAMES.da).find(id => expandedStems.includes(stem(norm(CATNAMES.da[id]))) || toks.includes(id) ||
+    Object.values(CATNAMES).some(m => expandedStems.includes(stem(norm(m[id])))));
   if (has('شنو عندكم', 'شنو المنتوجات', 'الاقسام', 'categories', 'produits', 'products', 'تشكيله', 'شحال من منتوج', 'combien de produits', 'how many products') ||
       (catHit && has('عندكم', 'كاين', 'شنو', 'وريني', 'بغيت', 'avez', 'montrez', 'show'))) {
     if (catHit && !has('الاقسام', 'categories')) {
@@ -337,18 +376,23 @@ function answer(text, catalog, orders, history, lang) {
     : has('متوفر', 'باقي', 'مخزون', 'disponible', 'stock', 'available') ? 'stock' : null;
 
   // البحث على منتوج بالاسم/الكلمات في الكتالوج كامل
-  const keys = expand(toks.filter(t => !STOP.has(t) && t.length > 1)).map(stem);
-  let scored = [];
+  const meaningful = toks.filter(t => !STOP.has(t) && !STOP.has(stem(t)) && !GENERIC.has(stem(t)) && t.length > 1);
+  const keys = [...new Set(expand(meaningful).map(stem))].filter(k => !GENERIC.has(k));
+  let scored = [], weakMatch = false;
   if (keys.length) {
-    const words = s => new Set(norm(s).split(' ').filter(Boolean).map(stem));
-    scored = products.map(p => {
+    const words = s => new Set(norm(s).split(' ').filter(Boolean).map(stem).filter(w => !GENERIC.has(w)));
+    const all = products.map(p => {
       const hay = words([catName(p.cat), CATNAMES.da[p.cat] || '', p.desc || '',
         (p.colors || []).join(' '), (p.sizes || []).join(' ')].join(' '));
       const nameW = words(p.name);
-      let s = 0;
-      for (const k of keys) { if (nameW.has(k)) s += 3; else if (hay.has(k)) s += 1; }
-      return { p, s };
-    }).filter(x => x.s >= 3).sort((a, b) => b.s - a.s);
+      let nameHits = 0, hayHits = 0;
+      for (const k of keys) { if (nameW.has(k)) nameHits++; else if (hay.has(k)) hayHits++; }
+      return { p, s: nameHits * 3 + hayHits, nameHits, hayHits };
+    });
+    // صلة بصح: كلمة من سمية المنتوج، ولا جوج كلمات من الوصف/القسم.
+    // كلمة عامة وحدة ولا تشابه خفيف ما يكفيش باش نعرضو لائحة.
+    scored = all.filter(x => x.nameHits >= 1 || x.hayHits >= 2).sort((a, b) => b.s - a.s);
+    weakMatch = !scored.length && all.some(x => x.hayHits === 1);
   }
   if (scored.length) {
     const top = scored.slice(0, 4).map(x => x.p);
@@ -451,6 +495,20 @@ function answer(text, catalog, orders, history, lang) {
     if (s > bestScore) { bestScore = s; bestKb = e; }
   }
   if (bestKb && bestScore >= 1) return ok(bestKb.a);
+
+  // سؤال غامض ولا صلة ضعيفة: سؤال توضيحي قصير بلاصة جواب غلط
+  const clarify = () => ok(L('باش نجاوبك مزيان، شنو بغيتي تعرفي بالضبط: منتوج معين بسميتو، ولا التوصيل، ولا أوقات المحل؟',
+    'لأجيبك بدقة، ماذا تريدين بالضبط: منتجًا معينًا باسمه، أم التوصيل، أم أوقات المحل؟',
+    'Pour bien vous répondre, que cherchez-vous exactement : un article précis par son nom, la livraison, ou les horaires de la boutique ?',
+    'To answer well, what exactly do you mean: a specific item by name, delivery, or shop hours?'));
+  if (weakMatch) return clarify();
+  if (!meaningful.length && toks.length) return clarify();
+  if (meaningful.every(t => ['هادشي', 'هذا', 'هادي', 'شي', 'حاجه', 'حاجة', 'quoi', 'what'].includes(t))) return clarify();
+  if (follow && !lastProd && meaningful.length <= 2) return ok(L(
+    'على أي منتوج كتسولي؟ قولي ليا سميتو وغادي نجاوبك من التطبيق.',
+    'عن أي منتج تسألين؟ قولي لي اسمه وسأجيبك من التطبيق.',
+    'De quel article parlez-vous ? Dites-moi son nom et je répondrai depuis l\'application.',
+    'Which item do you mean? Tell me its name and I will answer from the app.'));
 
   // سؤال على منتوج ما كاينش
   if (has('عندكم', 'كاين', 'بغيت', 'كنقلب', 'avez', 'cherche', 'looking for') && keys.length) {
