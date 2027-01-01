@@ -60,10 +60,10 @@ const CATNAMES = {
   en: { women: 'Women', men: 'Men', kids: 'Kids', shoes: 'Shoes', accessories: 'Accessories', underwear: 'Underwear' }
 };
 const STATUS = {
-  da: ['توصلنا بالطلب', 'كيتحضّر', 'خرج للتوصيل', 'وصل'],
-  ar: ['تم استلام الطلب', 'قيد التحضير', 'خرج للتوصيل', 'تم التوصيل'],
-  fr: ['Commande reçue', 'En préparation', 'En cours de livraison', 'Livrée'],
-  en: ['Order received', 'Being prepared', 'Out for delivery', 'Delivered']
+  da: ['توصلنا بالطلب', 'كيتحضّر', 'خرج للتوصيل', 'وصل', 'ملغي'],
+  ar: ['تم استلام الطلب', 'قيد التحضير', 'خرج للتوصيل', 'تم التوصيل', 'ملغي'],
+  fr: ['Commande reçue', 'En préparation', 'En cours de livraison', 'Livrée', 'Annulée'],
+  en: ['Order received', 'Being prepared', 'Out for delivery', 'Delivered', 'Cancelled']
 };
 const SHOP = {
   hours: { da: 'كل نهار 10:00–12:00 و14:00–22:00', ar: 'كل يوم 10:00–12:00 و14:00–22:00',
@@ -180,7 +180,7 @@ function answer(text, catalog, orders, history, lang) {
       'No order ' + code + ' in the app. Check the number or leave a message for Fatima here.'));
     return ok(L('الطلب ', 'الطلب ', 'Commande ', 'Order ') + code + ' : ' +
       L('الحالة دابا «', 'الحالة الآن «', 'statut «', 'status "') +
-      STATUS[lang][Math.min(3, Math.max(0, o.status || 0))] + L('».', '».', '».', '".'));
+      STATUS[lang][Math.min(4, Math.max(0, o.status || 0))] + L('».', '».', '».', '".'));
   }
 
   // أوقات المحل / واش حالين دابا

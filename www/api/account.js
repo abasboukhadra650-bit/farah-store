@@ -19,10 +19,12 @@ async function accountView(r, acc) {
       try {
         const o = JSON.parse(raw);
         if (digits(o.phone).slice(-9) === phone9 && phone9.length === 9) {
-          points += Math.floor((Number(o.total) || 0) / 10);
+          if (Number(o.status) !== 4) points += Math.floor((Number(o.total) || 0) / 10);
           orders.push({ id: o.id, code: o.code, invoice: o.invoice || '', total: Number(o.total) || 0,
-            at: Number(o.at) || 0, status: Number(o.status) || 0,
-            items: (o.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0) });
+            subtotal: Number(o.subtotal) || 0, discount: Number(o.discount) || 0, delivery: Number(o.delivery) || 0,
+            phone: o.phone || '', at: Number(o.at) || 0, status: Number(o.status) || 0,
+            confirmedAt: Number(o.confirmedAt) || 0, cancelledAt: Number(o.cancelledAt) || 0,
+            items: o.items || [] });
         }
       } catch (e) {}
     });
